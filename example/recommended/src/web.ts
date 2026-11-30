@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import { configs } from '@/configs';
 import { routers, WebApp } from '@aomex/web';
 // import { envelope } from '@aomex/web';
 import { globalErrorRewrite } from '@/middleware/format-error.md';
@@ -11,8 +11,6 @@ import { helmet } from '@aomex/helmet';
 import { docs } from '@/middleware/docs.md';
 import { logger } from '@/services/logger.service';
 import { services } from '@/services';
-
-const isProduction = process.env['NODE_ENV'] === 'production';
 
 export const app = new WebApp({
   services,
@@ -30,7 +28,7 @@ export const app = new WebApp({
   //   },
   // },
   mount: [
-    httpAccessLog.skip(isProduction),
+    httpAccessLog.skip(configs.environment === 'production'),
     responseTime(),
     cors({
       // 前端请求需携带 Cookies 时解开
@@ -49,7 +47,7 @@ export const app = new WebApp({
     etag(),
     globalErrorRewrite,
     slowTrace,
-    docs.skip(isProduction),
+    docs.skip(configs.environment === 'production'),
     helmet(),
     routers('./src/routers'),
   ],
@@ -59,7 +57,7 @@ process.on('uncaughtException', (err) => {
   void logger.fatal(err);
 });
 
-const port = process.env['PORT'] || 3000;
+const port = configs.http_port;
 app
   .http({
     // 对应 nginx upstream.keepalive_timeout=60s

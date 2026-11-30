@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import { configs } from '@/configs';
 import { routers, WebApp } from '@aomex/web';
 // import { envelope } from '@aomex/web';
 import { globalErrorRewrite } from '@/middleware/format-error.md';
@@ -51,7 +51,7 @@ process.on('uncaughtException', (err) => {
   void logger.fatal(err);
 });
 
-const port = process.env['PORT'] || 3000;
+const port = configs.http_port;
 app
   .http({
     // 对应 nginx upstream.keepalive_timeout=60s

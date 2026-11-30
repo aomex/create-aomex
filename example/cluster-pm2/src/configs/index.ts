@@ -1,9 +1,7 @@
-import 'dotenv/config';
-import type { AppConfig } from './shared';
+import { baseConfig, type AppConfig } from './shared';
 
-const env = (process.env['NODE_ENV'] || 'development') as
-  'development' | 'production' | 'integration';
+const nodeEnv = baseConfig.environment;
 
-const configList = await import(`./${env}.js`);
+const configList = await import(`./${nodeEnv}.js`);
 
-export const configs = configList[env] as AppConfig;
+export const configs = configList[nodeEnv] as AppConfig;

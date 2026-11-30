@@ -1,4 +1,3 @@
-import 'dotenv/config';
 import { commanders, ConsoleApp } from '@aomex/console';
 import { services } from '@/services';
 import { crons } from '@aomex/cron';

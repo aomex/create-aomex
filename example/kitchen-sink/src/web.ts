@@ -1,6 +1,6 @@
-import 'dotenv/config';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { configs } from '@/configs';
 import { clusterListen, routers, WebApp } from '@aomex/web';
 // import { envelope } from '@aomex/web';
 import { globalErrorRewrite } from '@/middleware/format-error.md';
@@ -15,15 +15,12 @@ import { etag } from '@aomex/etag';
 import { slowTrace } from '@/middleware/slow-trace.md';
 import { prettyJson } from '@aomex/pretty-json';
 import { helmet } from '@aomex/helmet';
-import { configs } from '@/configs';
 import { abuse } from '@/middleware/abuse.md';
 import { ws } from '@/ws';
 import { docs } from '@/middleware/docs.md';
 import { asyncapiDocs } from '@/middleware/asyncapi.md';
 import { logger } from '@/services/logger.service';
 import { services } from '@/services';
-
-const isProduction = process.env['NODE_ENV'] === 'production';
 
 export const app = new WebApp({
   services,
@@ -41,7 +38,7 @@ export const app = new WebApp({
   //   },
   // },
   mount: [
-    httpAccessLog.skip(isProduction),
+    httpAccessLog.skip(configs.environment === 'production'),
     abuse.web(),
     responseTime(),
     cors({
@@ -64,8 +61,8 @@ export const app = new WebApp({
     globalErrorRewrite,
     slowTrace,
     prettyJson(),
-    docs.skip(isProduction),
-    asyncapiDocs.skip(isProduction),
+    docs.skip(configs.environment === 'production'),
+    asyncapiDocs.skip(configs.environment === 'production'),
     helmet(),
     routers('./src/routers'),
   ],
@@ -84,7 +81,7 @@ if (isMain) {
     // 勿与 PM2 -i / 容器多副本叠用；容器 / K8s 优先单进程 + 副本扩缩
     workers: 'max',
     listen: () => {
-      const port = process.env['PORT'] || 3000;
+      const port = configs.http_port;
       const server = app.http({
         // 对应 nginx upstream.keepalive_timeout=60s
         // 注意 nginx upstream.keepalive=N 必须主动配置，否则无法复用连接

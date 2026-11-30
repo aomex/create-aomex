@@ -337,18 +337,28 @@ ${prismaSkillsDeny}`,
     : '';
   const databaseAppField = hasDatabaseConfig ? '  database: string;\n' : '';
   const databaseConfigValue = hasDatabaseConfig
-    ? "  database: secrets.DATABASE_URL || '',\n"
+    ? "  database: secrets('DATABASE_URL'),\n"
     : '';
   add(
     'src/configs/shared.ts',
-    text(`import type { RedisOptions } from '@aomex/cache-redis-adapter';
+    text(`import process from 'node:process';
+import { createEnvReader } from '@aomex/common';
+import type { RedisOptions } from '@aomex/cache-redis-adapter';
+
+const env = createEnvReader<{
+  AOMEX_RUNTIME: typeof process.env.AOMEX_RUNTIME;
+  NODE_ENV?: 'development' | 'production' | 'integration';
+  PORT?: string;
+}>(process.env);
 
 /**
  * 多环境共用的基底配置。
  * 各环境文件通过 \`...baseConfig\` 展开后，再覆盖本环境特有项。
  */
 export const baseConfig = {
-  // timeout: 30_000,
+  environment: env('NODE_ENV', 'development'),
+  runtime: env.optional('AOMEX_RUNTIME'),
+  http_port: Number(env('PORT', '3000')),
 };
 
 type BaseConfig = typeof baseConfig;
@@ -356,9 +366,9 @@ type BaseConfig = typeof baseConfig;
 /**
  * 各环境密钥配置，来自.env*、Aws Secret Manager、Vault 等。
  */
-export interface EnvSecrets {
+export type EnvSecrets = {
 ${databaseSecretField}  REDIS_PASSWORD: string;
-${oauthSecretsFields}${loggerSecretsFields}}
+${oauthSecretsFields}${loggerSecretsFields}};
 
 /**
  * 应用运行时配置
@@ -370,20 +380,22 @@ ${oauthAppConfigType}${loggerAppConfigType}}
   );
   add(
     'src/configs/production.ts',
-    text(`import { baseConfig, type AppConfig, type EnvSecrets } from './shared';
+    text(`import process from 'node:process';
+import { createEnvReader } from '@aomex/common';
+import { baseConfig, type AppConfig, type EnvSecrets } from './shared';
 
 /**
  * 密钥配置请放 .env.production，需在生产服务器手动创建文件。
- * 有条件请用 AWS Secret Manager 或者 Vault 存储密钥。
+ * 有条件请用 AWS Secret Manager 或者 Vault 配合IP白名单存储密钥。
  */
-const secrets = process.env as unknown as EnvSecrets;
+const secrets = createEnvReader<EnvSecrets>(process.env);
 
 export const production: AppConfig = {
   ...baseConfig,
 ${databaseConfigValue}  redis: {
     host: '',
     port: 6379,
-    password: secrets.REDIS_PASSWORD || '',
+    password: secrets('REDIS_PASSWORD'),
     db: 0,
   },
 ${oauthConfigDeploy}${loggerConfigValue}};
@@ -391,19 +403,21 @@ ${oauthConfigDeploy}${loggerConfigValue}};
   );
   add(
     'src/configs/development.ts',
-    text(`import { baseConfig, type EnvSecrets, type AppConfig } from './shared';
+    text(`import process from 'node:process';
+import { createEnvReader } from '@aomex/common';
+import { baseConfig, type AppConfig, type EnvSecrets } from './shared';
 
-/**
- * 密钥配置请放 .env
- */
-const secrets = process.env as unknown as EnvSecrets;
+/** 加载项目根目录 .env 到 process.env */
+process.loadEnvFile('.env');
+
+const secrets = createEnvReader<EnvSecrets>(process.env);
 
 export const development: AppConfig = {
   ...baseConfig,
 ${databaseConfigValue}  redis: {
     host: 'localhost',
     port: 6379,
-    password: secrets.REDIS_PASSWORD || 'abcde',
+    password: secrets('REDIS_PASSWORD'),
     db: 0,
   },
 ${oauthConfigLocal}${loggerConfigValue}};
@@ -411,20 +425,22 @@ ${oauthConfigLocal}${loggerConfigValue}};
   );
   add(
     'src/configs/integration.ts',
-    text(`import { baseConfig, type EnvSecrets, type AppConfig } from './shared';
+    text(`import process from 'node:process';
+import { createEnvReader } from '@aomex/common';
+import { baseConfig, type AppConfig, type EnvSecrets } from './shared';
 
 /**
  * 密钥配置请放 .env.integration，需在集成服务器手动创建文件。
- * 有条件请用 AWS Secret Manager 或者 Vault 存储密钥。
+ * 有条件请用 AWS Secret Manager 或者 Vault 配合IP白名单存储密钥。
  */
-const secrets = process.env as unknown as EnvSecrets;
+const secrets = createEnvReader<EnvSecrets>(process.env);
 
 export const integration: AppConfig = {
   ...baseConfig,
 ${databaseConfigValue}  redis: {
     host: '',
     port: 6379,
-    password: secrets.REDIS_PASSWORD || '',
+    password: secrets('REDIS_PASSWORD'),
     db: 0,
   },
 ${oauthConfigDeploy}${loggerConfigValue}};
@@ -432,15 +448,13 @@ ${oauthConfigDeploy}${loggerConfigValue}};
   );
   add(
     'src/configs/index.ts',
-    text(`import 'dotenv/config';
-import type { AppConfig } from './shared';
+    text(`import { baseConfig, type AppConfig } from './shared';
 
-const env = (process.env['NODE_ENV'] || 'development') as
-  'development' | 'production' | 'integration';
+const nodeEnv = baseConfig.environment;
 
-const configList = await import(\`./\${env}.js\`);
+const configList = await import(\`./\${nodeEnv}.js\`);
 
-export const configs = configList[env] as AppConfig;
+export const configs = configList[nodeEnv] as AppConfig;
 `),
   );
 
@@ -676,8 +690,14 @@ commander.create('hello', {
     );
     add(
       'prisma.config.ts',
-      text(`import 'dotenv/config';
+      text(`import process from 'node:process';
 import { defineConfig, env } from 'prisma/config';
+
+try {
+  process.loadEnvFile('.env');
+} catch {
+  // 生产 / CI 等环境可能没有 .env，依赖已注入的环境变量
+}
 
 export default defineConfig({
   schema: 'prisma/schema.prisma',

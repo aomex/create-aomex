@@ -95,7 +95,7 @@ const adapter = new PrismaMariaDb({
   user: parsed.username,
   password: parsed.password,
   database: parsed.pathname.slice(1),
-  connectionLimit: process.env['AOMEX_RUNTIME'] === 'cli' ? 15 : 80,
+  connectionLimit: configs.runtime === 'cli' ? 15 : 80,
   acquireTimeout: 10_000,
   allowPublicKeyRetrieval: true,
 });`,
@@ -587,19 +587,18 @@ export const generateOAuthAppConfigType = (presets: OAuth2Preset[]): string => {
 
 /**
  * 各环境 AppConfig.oauth 赋值（仅已选厂商）。
- * local：缺省 `change-me`；deploy：缺省空串。
+ * 密钥一律 `secrets(...)` required 读取。
  */
 export const generateOAuthAppConfigValue = (
   presets: OAuth2Preset[],
-  mode: 'local' | 'deploy',
+  _mode: 'local' | 'deploy' = 'deploy',
 ): string => {
   const metas = oauth2PresetMetas(presets);
   if (metas.length === 0) return '';
-  const fallback = mode === 'local' ? "'change-me'" : "''";
   const providers = metas
     .map((meta) => {
       const fields = meta.configFields
-        .map((f) => `      ${f.key}: secrets.${f.env} || ${fallback},`)
+        .map((f) => `      ${f.key}: secrets('${f.env}'),`)
         .join('\n');
       return `    ${meta.serviceKey}: {\n${fields}\n    },`;
     })
@@ -878,15 +877,15 @@ export const generateLoggerAppConfigValue = (
   if (!loggerNeedsSecrets(transports)) return '';
   const fields: string[] = [];
   if (transports.includes('webhook')) {
-    fields.push(`    webhookUrl: secrets.LOG_WEBHOOK_URL || '',`);
+    fields.push(`    webhookUrl: secrets('LOG_WEBHOOK_URL'),`);
   }
   if (transports.includes('sentry')) {
-    fields.push(`    sentryDsn: secrets.SENTRY_DSN || '',`);
+    fields.push(`    sentryDsn: secrets('SENTRY_DSN'),`);
   }
   if (transports.includes('telegram')) {
     fields.push(`    telegram: {`);
-    fields.push(`      botToken: secrets.TELEGRAM_BOT_TOKEN || '',`);
-    fields.push(`      chatId: secrets.TELEGRAM_CHAT_ID || '',`);
+    fields.push(`      botToken: secrets('TELEGRAM_BOT_TOKEN'),`);
+    fields.push(`      chatId: secrets('TELEGRAM_CHAT_ID'),`);
     fields.push(`    },`);
   }
   return `  logger: {\n${fields.join('\n')}\n  },\n`;
@@ -1310,6 +1309,7 @@ export const docs = swaggerUI({
       routers: './src/routers',
       app,
       docs: {
+        openapi: '3.2.1',
         ${infoBlock},
         ${serversBlock},
       },
@@ -1335,6 +1335,7 @@ export const docs = redocUI({
       routers: './src/routers',
       app,
       docs: {
+        openapi: '3.2.1',
         ${infoBlock},
         ${serversBlock},
       },
@@ -1359,6 +1360,7 @@ export const docs = scalarUI({
       routers: './src/routers',
       app,
       docs: {
+        openapi: '3.2.1',
         ${infoBlock},
         ${serversBlock},
         ${docsTagsBlock(language)},
@@ -1436,7 +1438,7 @@ const pluginMount = (
         : `    // 生产亦可交给 nginx limit_req / limit_conn（多实例勿只靠进程内限流）
     rateLimit(),`;
     case 'access-log':
-      return `    httpAccessLog.skip(isProduction),`;
+      return `    httpAccessLog.skip(configs.environment === 'production'),`;
     case 'async-trace':
       return `    slowTrace,`;
     case 'csrf':
@@ -1514,7 +1516,6 @@ export const generateWeb = (opts: {
       .map((p) => pluginImport(p, pluginCtx)),
   ];
   if (opts.websocket) {
-    imports.push(`import { configs } from '@/configs';`);
     imports.push(`import { abuse } from '@/middleware/abuse.md';`);
     imports.push(`import { ws } from '@/ws';`);
   }
@@ -1553,11 +1554,13 @@ export const generateWeb = (opts: {
   const docsMounts: string[] = [];
   if (opts.docsUI !== 'none') {
     imports.push(`import { docs } from '@/middleware/docs.md';`);
-    docsMounts.push(`    docs.skip(isProduction),`);
+    docsMounts.push(`    docs.skip(configs.environment === 'production'),`);
   }
   if (opts.asyncapiDocs) {
     imports.push(`import { asyncapiDocs } from '@/middleware/asyncapi.md';`);
-    docsMounts.push(`    asyncapiDocs.skip(isProduction),`);
+    docsMounts.push(
+      `    asyncapiDocs.skip(configs.environment === 'production'),`,
+    );
   }
 
   // 文档 UI 挂在 helmet 之前（与官方模板一致）
@@ -1571,7 +1574,7 @@ export const generateWeb = (opts: {
   }
 
   const httpChain = opts.websocket
-    ? `const port = process.env['PORT'] || 3000;
+    ? `const port = configs.http_port;
 const server = app.http({
   // 对应 nginx upstream.keepalive_timeout=60s
   // 注意 nginx upstream.keepalive=N 必须主动配置，否则无法复用连接
@@ -1584,7 +1587,7 @@ server.listen(port, () => {
   console.log(\`HTTP server is listening, visit http://localhost:\${port}\`);
   console.log(\`WebSocket endpoint: ws://localhost:\${port}/ws\`);
 });`
-    : `const port = process.env['PORT'] || 3000;
+    : `const port = configs.http_port;
 app
   .http({
     // 对应 nginx upstream.keepalive_timeout=60s
@@ -1628,13 +1631,7 @@ import { fileURLToPath } from 'node:url';
 `
     : '';
 
-  const needsIsProduction =
-    opts.docsUI !== 'none' ||
-    opts.asyncapiDocs ||
-    opts.plugins.includes('access-log');
-  const isProductionDecl = needsIsProduction
-    ? `\nconst isProduction = process.env['NODE_ENV'] === 'production';\n`
-    : '\n';
+  imports.unshift(`import { configs } from '@/configs';`);
 
   // 默认注释掉：需要时解开本块，并取消上方 envelope 的 import 注释
   const envelopeBlock = `  // 如果要把所有请求都封装成固定格式并调整状态码为200，请解开下面的注释
@@ -1647,11 +1644,10 @@ import { fileURLToPath } from 'node:url';
   // },
 `;
 
-  return `import 'dotenv/config';
-${headImports}${imports.join('\n')}
+  return `${headImports}${imports.join('\n')}
 import { logger } from '@/services/logger.service';
 import { services } from '@/services';
-${isProductionDecl}
+
 export const app = new WebApp({
   services,
   logger,
@@ -1711,12 +1707,13 @@ export const generateCli = (opts: {
     }),`);
   }
   if (hasOpenapi) {
-    mounts.push(`    openapi({ routers: './src/routers', app: webApp }),`);
+    mounts.push(
+      `    openapi({ routers: './src/routers', app: webApp, docs: { openapi: '3.2.1' } }),`,
+    );
   }
   mounts.push(`    commanders('./src/commanders'),`);
 
-  return `import 'dotenv/config';
-${imports.join('\n')}
+  return `${imports.join('\n')}
 import { logger } from '@/services/logger.service';
 
 const app = new ConsoleApp({
@@ -2634,8 +2631,7 @@ if (existsSync('prisma/migrations')) {
   const fsImport =
     opts.orm === 'prisma' ? `import { existsSync } from 'node:fs';\n` : '';
 
-  return `import 'dotenv/config';
-import { execSync, spawn } from 'node:child_process';
+  return `import { execSync, spawn } from 'node:child_process';
 ${fsImport}import process from 'node:process';
 
 execSync('docker compose -f docker-compose.yml up --wait', { stdio: 'inherit' });
@@ -3516,7 +3512,6 @@ export const buildDependencyGroups = (
     aomex('@aomex/cache'),
     aomex('@aomex/cache-redis-adapter'),
     aomex('@aomex/logger'),
-    'dotenv@^18.0.10',
   ]);
   if (enableWeb) deps.add(aomex('@aomex/web'));
   if (enableConsole) deps.add(aomex('@aomex/console'));

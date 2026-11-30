@@ -1,4 +1,3 @@
-import 'dotenv/config';
 import { commanders, ConsoleApp } from '@aomex/console';
 import { services } from '@/services';
 import { crons } from '@aomex/cron';
@@ -18,7 +17,7 @@ const app = new ConsoleApp({
       port: 23456,
       store: cache,
     }),
-    openapi({ routers: './src/routers', app: webApp }),
+    openapi({ routers: './src/routers', app: webApp, docs: { openapi: '3.2.1' } }),
     commanders('./src/commanders'),
   ],
 });

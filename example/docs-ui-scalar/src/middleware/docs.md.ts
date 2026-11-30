@@ -11,6 +11,7 @@ export const docs = scalarUI({
       routers: './src/routers',
       app,
       docs: {
+        openapi: '3.2.1',
         info: {
           title: 'snapshot-demo',
           // 支持 Markdown（内容见项目根目录 openapi.md）

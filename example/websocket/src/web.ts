@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import { configs } from '@/configs';
 import { routers, WebApp } from '@aomex/web';
 // import { envelope } from '@aomex/web';
 import { globalErrorRewrite } from '@/middleware/format-error.md';
@@ -10,14 +10,11 @@ import { RateLimitRedisStore } from '@aomex/rate-limit-redis-store';
 import { etag } from '@aomex/etag';
 import { slowTrace } from '@/middleware/slow-trace.md';
 import { helmet } from '@aomex/helmet';
-import { configs } from '@/configs';
 import { abuse } from '@/middleware/abuse.md';
 import { ws } from '@/ws';
 import { asyncapiDocs } from '@/middleware/asyncapi.md';
 import { logger } from '@/services/logger.service';
 import { services } from '@/services';
-
-const isProduction = process.env['NODE_ENV'] === 'production';
 
 export const app = new WebApp({
   services,
@@ -35,7 +32,7 @@ export const app = new WebApp({
   //   },
   // },
   mount: [
-    httpAccessLog.skip(isProduction),
+    httpAccessLog.skip(configs.environment === 'production'),
     abuse.web(),
     responseTime(),
     cors({
@@ -56,7 +53,7 @@ export const app = new WebApp({
     etag(),
     globalErrorRewrite,
     slowTrace,
-    asyncapiDocs.skip(isProduction),
+    asyncapiDocs.skip(configs.environment === 'production'),
     helmet(),
     routers('./src/routers'),
   ],
@@ -66,7 +63,7 @@ process.on('uncaughtException', (err) => {
   void logger.fatal(err);
 });
 
-const port = process.env['PORT'] || 3000;
+const port = configs.http_port;
 const server = app.http({
   // 对应 nginx upstream.keepalive_timeout=60s
   // 注意 nginx upstream.keepalive=N 必须主动配置，否则无法复用连接
