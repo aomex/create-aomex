@@ -280,6 +280,10 @@ const buildTree = (opts: ReadmeOpts, zh: boolean): string => {
 
   lines.push(
     note('package.json', zh ? '依赖与脚本' : 'Dependencies and scripts'),
+    note(
+      'node.config.json',
+      zh ? 'Node.js 运行时配置' : 'Node.js runtime config',
+    ),
     '└─ tsconfig.json'.padEnd(37) +
       (zh ? ' TypeScript 配置' : ' TypeScript config'),
   );
@@ -529,7 +533,7 @@ ${docsParts.join('\n')}
 
 ## 环境准备
 
-1. Node.js 版本见 \`package.json\` → \`engines.node\`
+1. Node.js 版本见 \`package.json\` → \`engines.node\`；共用运行参数见 \`node.config.json\`（启动需 \`--config-file=node.config.json\`）
 2. 安装 [Docker](https://www.docker.com/) 或 [OrbStack](https://orbstack.dev/)（本地 \`docker-compose.yml\` 用于数据库 / Redis）
 3. 复制环境变量：\`cp .env.example .env\`（按需修改）
 4. 安装依赖：
@@ -602,7 +606,7 @@ Node.js server scaffolded with [aomex](https://aomex.js.org). Read the docs befo
 
 ## Prerequisites
 
-1. Node.js version: \`package.json\` → \`engines.node\`
+1. Node.js version: \`package.json\` → \`engines.node\`; shared runtime flags: \`node.config.json\` (start with \`--config-file=node.config.json\`)
 2. Install [Docker](https://www.docker.com/) or [OrbStack](https://orbstack.dev/) (local \`docker-compose.yml\` for DB / Redis)
 3. Copy env: \`cp .env.example .env\` (edit as needed)
 4. Install deps:

@@ -2612,7 +2612,7 @@ if (existsSync('prisma/migrations')) {
       : '';
 
   const apiSpawn = opts.hasWeb
-    ? `const api = spawn('node', ['--import', 'tsx/esm', '--watch', 'src/web.ts'], {
+    ? `const api = spawn('node', ['--config-file=node.config.json', '--import', 'tsx/esm', '--watch', 'src/web.ts'], {
   stdio: 'inherit',
   env: process.env,
 });
@@ -2792,8 +2792,8 @@ export const generatePm2Ecosystem = (opts: { docker: boolean }): string => {
   // Docker 镜像内已是编译后的 JS；无 Docker 与本地一致直接跑 TS
   const script = opts.docker ? 'src/web.js' : 'src/web.ts';
   const nodeArgs = opts.docker
-    ? '--enable-source-maps --stack-trace-limit=30'
-    : '--import tsx/esm --stack-trace-limit=30';
+    ? '--config-file=node.config.json'
+    : '--config-file=node.config.json --import tsx/esm';
   return `module.exports = {
   apps: [
     {
@@ -3138,7 +3138,7 @@ export const generateDockerfile = (
   const cmd =
     cluster === 'pm2'
       ? `CMD ["pm2-runtime", "ecosystem.config.cjs"]`
-      : `CMD ["node", "--enable-source-maps", "--stack-trace-limit=30", "src/web.js"]`;
+      : `CMD ["node", "--config-file=node.config.json", "src/web.js"]`;
 
   return `FROM node:{{nodeVersion}}
 COPY . /codes
@@ -3324,7 +3324,7 @@ run('pm2 startOrReload ecosystem.config.cjs --update-env');
       : `
 const child = spawn(
   'node',
-  ['--import', 'tsx/esm', '--stack-trace-limit=30', 'src/web.ts'],
+  ['--config-file=node.config.json', '--import', 'tsx/esm', 'src/web.ts'],
   { stdio: 'inherit', env: { ...process.env, NODE_ENV: env } },
 );
 child.on('exit', (code, signal) => {

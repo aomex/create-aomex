@@ -26,10 +26,11 @@ writeFileSync(
     : `${envContent.trimEnd()}\nNODE_ENV=${env}\n`,
 );
 
-const child = spawn('node', ['--import', 'tsx/esm', '--stack-trace-limit=30', 'src/web.ts'], {
-  stdio: 'inherit',
-  env: { ...process.env, NODE_ENV: env },
-});
+const child = spawn(
+  'node',
+  ['--config-file=node.config.json', '--import', 'tsx/esm', 'src/web.ts'],
+  { stdio: 'inherit', env: { ...process.env, NODE_ENV: env } },
+);
 child.on('exit', (code, signal) => {
   if (signal) process.exit(1);
   process.exit(code ?? 1);

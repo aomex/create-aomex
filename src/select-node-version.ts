@@ -1,3 +1,15 @@
+const MIN_NODE: [number, number, number] = [26, 13, 0];
+
+const isAtLeastMinNode = (versions: [number, number, number]): boolean => {
+  for (let i = 0; i < 3; i++) {
+    const a = versions[i]!;
+    const b = MIN_NODE[i]!;
+    if (a > b) return true;
+    if (a < b) return false;
+  }
+  return true;
+};
+
 export const selectNodeVersion = async (
   argv: Record<string, any>,
 ): Promise<string> => {
@@ -8,7 +20,7 @@ export const selectNodeVersion = async (
     const nodes = await promise;
     const latest = nodes[0];
     if (!latest) {
-      throw new Error('未找到可用的 Node.js LTS 版本（需 >= 24）');
+      throw new Error('未找到可用的 Node.js LTS 版本（需 >= 26.13.0）');
     }
     nodeVersion = latest.version;
   }
@@ -40,8 +52,8 @@ const fetchNodes = async () => {
     }))
     .filter((item) => {
       if (!item.lts) return false;
-      // 生成项目依赖 @aomex/*，要求 Node >= 24
-      return item.versions[0]! >= 24;
+      // 生成项目依赖 @aomex/*，要求 Node >= 26.13.0
+      return isAtLeastMinNode(item.versions);
     });
 };
 

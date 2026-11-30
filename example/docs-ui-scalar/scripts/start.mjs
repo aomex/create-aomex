@@ -13,10 +13,14 @@ if (existsSync('prisma/migrations')) {
   execSync('pnpm prisma db push', { stdio: 'inherit' });
 }
 
-const api = spawn('node', ['--import', 'tsx/esm', '--watch', 'src/web.ts'], {
-  stdio: 'inherit',
-  env: process.env,
-});
+const api = spawn(
+  'node',
+  ['--config-file=node.config.json', '--import', 'tsx/esm', '--watch', 'src/web.ts'],
+  {
+    stdio: 'inherit',
+    env: process.env,
+  },
+);
 const cron = spawn('pnpm', ['aomex', 'cron:start'], { stdio: 'inherit', env: process.env });
 
 process.on('SIGINT', () => {

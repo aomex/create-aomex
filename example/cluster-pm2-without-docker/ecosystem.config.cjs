@@ -6,7 +6,7 @@ module.exports = {
       instances: 'max',
       exec_mode: 'cluster',
       // 勿与 clusterListen / 容器多副本叠用
-      node_args: '--import tsx/esm --stack-trace-limit=30',
+      node_args: '--config-file=node.config.json --import tsx/esm',
     },
   ],
 };

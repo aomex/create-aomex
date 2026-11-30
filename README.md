@@ -2,7 +2,7 @@
 
 交互式脚手架，用于生成基于 [aomex](https://aomex.js.org) 的 TypeScript 项目（Web + Console / Cron、可选 Prisma / Mongoose、Docker / 裸机部署等）。
 
-脚手架要求 **Node.js `^22.22.2 || ^24.15.0 || >=26`**。
+脚手架要求 **Node.js `>=26.13.0`**。
 
 ## 快速开始
 
@@ -30,7 +30,7 @@ pnpm start   # 或 yarn start / npm start
 | 参数                    | 说明                                                                                                                                             | 示例                                                           |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
 | `--project`             | 项目目录名                                                                                                                                       | `--project=my-api`                                             |
-| `--node`                | Node 版本（不询问；默认最新 LTS ≥24）                                                                                                            | `--node=24.22.0`                                               |
+| `--node`                | Node 版本（不询问；默认最新 LTS ≥26.13.0）                                                                                                       | `--node=26.13.0`                                               |
 | `--pm`                  | 包管理器（默认跟 create 命令走）                                                                                                                 | `--pm=pnpm` \| `yarn` \| `npm`                                 |
 | `--platforms`           | 平台（可多选；默认询问且 Web+Console 勾选；`websocket` 会自动带上 `web`）                                                                        | `--platforms=web,console` \| `web,console,websocket`           |
 | `--orm`                 | ORM                                                                                                                                              | `--orm=prisma` \| `mongoose` \| `none`                         |

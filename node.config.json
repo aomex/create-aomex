@@ -1,0 +1,7 @@
+{
+  "$schema": "https://nodejs.org/dist/latest-v26.x/docs/node-config-schema.json",
+  "nodeOptions": {
+    "enable-source-maps": true,
+    "stack-trace-limit": 30
+  }
+}

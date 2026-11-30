@@ -17,7 +17,7 @@ Node.js server scaffolded with [aomex](https://aomex.js.org). Read the docs befo
 
 ## Prerequisites
 
-1. Node.js version: `package.json` → `engines.node`
+1. Node.js version: `package.json` → `engines.node`; shared runtime flags: `node.config.json` (start with `--config-file=node.config.json`)
 2. Install [Docker](https://www.docker.com/) or [OrbStack](https://orbstack.dev/) (local `docker-compose.yml` for DB / Redis)
 3. Copy env: `cp .env.example .env` (edit as needed)
 4. Install deps:
@@ -89,5 +89,6 @@ See `Dockerfile.*` and `docker-compose-*.yml` for images and orchestration.
 ├─ docker-compose-*.yml               Integration / production compose
 ├─ Dockerfile.*                       Integration / production images
 ├─ package.json                       Dependencies and scripts
+├─ node.config.json                   Node.js runtime config
 └─ tsconfig.json                      TypeScript config
 ```

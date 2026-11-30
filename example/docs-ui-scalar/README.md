@@ -17,7 +17,7 @@
 
 ## 环境准备
 
-1. Node.js 版本见 `package.json` → `engines.node`
+1. Node.js 版本见 `package.json` → `engines.node`；共用运行参数见 `node.config.json`（启动需 `--config-file=node.config.json`）
 2. 安装 [Docker](https://www.docker.com/) 或 [OrbStack](https://orbstack.dev/)（本地 `docker-compose.yml` 用于数据库 / Redis）
 3. 复制环境变量：`cp .env.example .env`（按需修改）
 4. 安装依赖：
@@ -100,5 +100,6 @@ pnpm deploy:production
 ├─ Dockerfile.*                       集成 / 生产镜像
 ├─ prisma.config.ts                   Prisma 配置
 ├─ package.json                       依赖与脚本
+├─ node.config.json                   Node.js 运行时配置
 └─ tsconfig.json                      TypeScript 配置
 ```

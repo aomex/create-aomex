@@ -46,7 +46,7 @@ const AOMEX_CONTRIB_VERSIONS: Record<string, string> = {
 const PRISMA_VERSION = '7.10.1';
 const PROJECT_NAME = 'snapshot-demo';
 /** 示例固定值，与真实脚手架写入磁盘后的内容对齐 */
-const NODE_VERSION = '24.22.0';
+const NODE_VERSION = '26.13.0';
 /** 示例固定 cron 端口（真实脚手架：1024–65535 随机） */
 const CRON_PORT = 23456;
 /** 示例固定文档路径后缀（真实脚手架用 crypto.randomBytes） */

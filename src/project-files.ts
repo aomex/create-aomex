@@ -236,6 +236,7 @@ ${exec} commitlint --edit $1
     text(
       JSON.stringify(
         {
+          'json.schemaDownload.enable': true,
           'editor.formatOnSave': true,
           'editor.defaultFormatter': 'esbenp.prettier-vscode',
           ...(options.orm === 'prisma'
@@ -278,6 +279,23 @@ ${exec} commitlint --edit $1
     ),
   );
   add('tsconfig.json', text(generateTsconfig({ orm: options.orm })));
+  add(
+    'node.config.json',
+    text(
+      JSON.stringify(
+        {
+          $schema:
+            'https://nodejs.org/dist/v{{nodeVersion}}/docs/node-config-schema.json',
+          nodeOptions: {
+            'enable-source-maps': true,
+            'stack-trace-limit': 30,
+          },
+        },
+        null,
+        2,
+      ) + '\n',
+    ),
+  );
 
   if (options.packageManager === 'pnpm') {
     const prismaSkillsDeny =
