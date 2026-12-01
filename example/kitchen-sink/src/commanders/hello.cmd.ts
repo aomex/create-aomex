@@ -23,6 +23,6 @@ commander.create('hello', {
   ],
   action: async (ctx) => {
     const { user } = ctx.options;
-    await ctx.logger.info(`Hello ${user}`);
+    ctx.logger.info(`Hello ${user}`);
   },
 });

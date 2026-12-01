@@ -1,6 +1,7 @@
 import { Service } from '@aomex/common';
 import { prisma } from '@/services/prisma.service';
 import type { Prisma } from '@/generated/prisma/client';
+import { remember } from './cache.service';
 
 export default class ArticleService extends Service {
   async findArticles() {
@@ -9,6 +10,7 @@ export default class ArticleService extends Service {
     });
   }
 
+  @remember(2_000)
   async findArticleById(id: number) {
     return await prisma.article.findUnique({
       where: {

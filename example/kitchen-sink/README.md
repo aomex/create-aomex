@@ -92,7 +92,7 @@ pnpm deploy:production
    ├─ middleware/                   中间件
    ├─ routers/                      HTTP 路由
    ├─ channels/                     WebSocket Channel
-   ├─ schemas/                      Prisma 验证器入口
+   ├─ schemas/                      业务 schema（Prisma 派生等）
    ├─ generated/                    Prisma / aomex 生成代码
    ├─ services/                     业务服务
    ├─ cli.ts                        Console 入口

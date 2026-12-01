@@ -6,8 +6,8 @@ import {
   WebhookTransport,
 } from '@aomex/logger';
 import { configs } from '@/configs';
-import { SentryTransport } from '@aomex/logger-sentry';
-import { TelegramTransport } from '@aomex/logger-telegram';
+import { SentryTransport } from '@aomex/logger-sentry-transport';
+import { TelegramTransport } from '@aomex/logger-telegram-transport';
 
 export const logger = new Logger({
   transports: [

@@ -10,7 +10,7 @@ const adapter = new PrismaMariaDb({
   user: parsed.username,
   password: parsed.password,
   database: parsed.pathname.slice(1),
-  connectionLimit: configs.runtime === 'cli' ? 15 : 80,
+  connectionLimit: configs.runtime === 'cli' ? 15 : 60,
   acquireTimeout: 10_000,
   allowPublicKeyRetrieval: true,
 });

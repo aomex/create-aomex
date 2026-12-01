@@ -216,7 +216,7 @@ const buildTree = (opts: ReadmeOpts, zh: boolean): string => {
   }
   if (opts.orm === 'prisma') {
     lines.push(
-      `   ├─ schemas/                      ${zh ? 'Prisma 验证器入口' : 'Prisma validator entry'}`,
+      `   ├─ schemas/                      ${zh ? '业务 schema（Prisma 派生等）' : 'App schemas (Prisma-derived, etc.)'}`,
     );
     lines.push(
       `   ├─ generated/                    ${zh ? 'Prisma / aomex 生成代码' : 'Generated Prisma / aomex code'}`,

@@ -2,7 +2,7 @@ import { rule } from '@aomex/common';
 import { body, params, response, Router } from '@aomex/web';
 import { services } from '@/services';
 
-const articleSchema = rule.object({
+const articleResponse = rule.object({
   _id: rule.string(),
   title: rule.string(),
   content: rule.string(),
@@ -19,7 +19,7 @@ router.get('/', {
   mount: [
     response({
       statusCode: 200,
-      content: rule.array(articleSchema),
+      content: rule.array(articleResponse),
     }),
   ],
   action: async (ctx) => {
@@ -33,7 +33,7 @@ router.get('/:id', {
     params({ id: rule.string() }),
     response({
       statusCode: 200,
-      content: articleSchema,
+      content: articleResponse,
     }),
     response({
       statusCode: 404,
@@ -58,7 +58,7 @@ router.post('/', {
     }),
     response({
       statusCode: 201,
-      content: articleSchema,
+      content: articleResponse,
     }),
   ],
   action: async (ctx) => {
@@ -79,7 +79,7 @@ router.patch('/:id', {
     }),
     response({
       statusCode: 200,
-      content: articleSchema,
+      content: articleResponse,
     }),
     response({
       statusCode: 404,

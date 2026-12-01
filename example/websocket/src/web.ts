@@ -14,14 +14,12 @@ import { abuse } from '@/middleware/abuse.md';
 import { ws } from '@/ws';
 import { asyncapiDocs } from '@/middleware/asyncapi.md';
 import { logger } from '@/services/logger.service';
-import { services } from '@/services';
 
 process.on('uncaughtException', (err) => {
   logger.fatal(err);
 });
 
 export const app = new WebApp({
-  services,
   logger,
   // 按 Accept-Language 自动切换语言时，改用：
   // language: { mode: 'dynamic', header: 'accept-language', fallback: 'zh-CN' },

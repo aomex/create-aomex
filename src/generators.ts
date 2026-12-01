@@ -95,7 +95,7 @@ const adapter = new PrismaMariaDb({
   user: parsed.username,
   password: parsed.password,
   database: parsed.pathname.slice(1),
-  connectionLimit: configs.runtime === 'cli' ? 15 : 80,
+  connectionLimit: configs.runtime === 'cli' ? 15 : 60,
   acquireTimeout: 10_000,
   allowPublicKeyRetrieval: true,
 });`,
@@ -323,7 +323,7 @@ export const generateAuth = (strategies: AuthStrategy[]): string => {
     const emptyHint = hasOAuth2
       ? '已启用 OAuth / 微信登录集成。'
       : '需要时在脚手架中重新选择，或自行往 `strategies` 添加策略。';
-    return `import { Auth, AuthError } from '@aomex/auth';
+    return `import { Auth } from '@aomex/auth';
 
 /**
  * 尚未启用 Auth 策略（bearer / jwt / api-key / session）。${emptyHint}
@@ -332,8 +332,6 @@ export const generateAuth = (strategies: AuthStrategy[]): string => {
 export const auth = new Auth({
   strategies: {},
 });
-
-export { AuthError };
 `;
   }
 
@@ -346,7 +344,7 @@ export { AuthError };
   const needServices = bearer;
 
   const importLines = [
-    `import { Auth, AuthError } from '@aomex/auth';`,
+    `import { Auth } from '@aomex/auth';`,
     maybeComment(
       bearer,
       `import { AuthBearerStrategy } from '@aomex/auth/bearer';`,
@@ -507,8 +505,6 @@ ${indentStrategies(apiKeyBlock)}
 ${indentStrategies(sessionBlock)}
   },
 });
-
-export { AuthError };
 `;
 };
 
@@ -943,7 +939,7 @@ export const generateLogger = (transports: LoggerTransport[]): string => {
 
   if (transports.includes('sentry')) {
     extraImports.push(
-      `import { SentryTransport } from '@aomex/logger-sentry';`,
+      `import { SentryTransport } from '@aomex/logger-sentry-transport';`,
     );
     entries.push(`    {
       transport: new SentryTransport({
@@ -956,7 +952,7 @@ export const generateLogger = (transports: LoggerTransport[]): string => {
 
   if (transports.includes('telegram')) {
     extraImports.push(
-      `import { TelegramTransport } from '@aomex/logger-telegram';`,
+      `import { TelegramTransport } from '@aomex/logger-telegram-transport';`,
     );
     entries.push(`    {
       transport: new TelegramTransport({
@@ -1644,14 +1640,12 @@ import { fileURLToPath } from 'node:url';
 
   return `${headImports}${imports.join('\n')}
 import { logger } from '@/services/logger.service';
-import { services } from '@/services';
 
 process.on('uncaughtException', (err) => {
   logger.fatal(err);
 });
 
 export const app = new WebApp({
-  services,
   logger,
   // 按 Accept-Language 自动切换语言时，改用：
   // language: { mode: 'dynamic', header: 'accept-language', fallback: '${opts.language}' },
@@ -1682,10 +1676,7 @@ export const generateCli = (opts: {
   const hasCron = opts.consoleMiddlewares.includes('cron');
   const hasOpenapi = opts.consoleMiddlewares.includes('openapi');
 
-  const imports = [
-    `import { commanders, ConsoleApp } from '@aomex/console';`,
-    `import { services } from '@/services';`,
-  ];
+  const imports = [`import { commanders, ConsoleApp } from '@aomex/console';`];
 
   if (hasCron) {
     imports.push(`import { crons } from '@aomex/cron';`);
@@ -1720,7 +1711,6 @@ process.on('uncaughtException', (err) => {
 });
 
 const app = new ConsoleApp({
-  services,
   logger,
   language: '${opts.language}',
   mount: [
@@ -1776,6 +1766,7 @@ export const generateArticleService = (
     return `import { Service } from '@aomex/common';
 import { prisma } from '@/services/prisma.service';
 import type { Prisma } from '@/generated/prisma/client';
+import { remember } from './cache.service';
 
 export default class ArticleService extends Service {
   async findArticles() {
@@ -1784,6 +1775,7 @@ export default class ArticleService extends Service {
     });
   }
 
+  @remember(2_000)
   async findArticleById(id: ${idType}) {
     return await prisma.article.findUnique({
       where: {
@@ -1817,6 +1809,7 @@ export default class ArticleService extends Service {
   if (orm === 'mongoose') {
     return `import { Service } from '@aomex/common';
 import { ArticleModel } from '@/models/article.model';
+import { remember } from './cache.service';
 
 type ArticleInput = {
   title: string;
@@ -1856,6 +1849,7 @@ export default class ArticleService extends Service {
     return docs.map(toArticle);
   }
 
+  @remember(2_000)
   async findArticleById(id: string | number) {
     const doc = await ArticleModel.findById(String(id)).lean();
     return doc ? toArticle(doc) : null;
@@ -1909,7 +1903,7 @@ const articleOpenapiBlocks = (language: DefaultLanguage, idExample: string) => {
     listResponse: `    response({
       statusCode: 200,
       description: '${t.articleListResponse}',
-      content: rule.array(articleSchema),
+      content: rule.array(articleResponse),
     }),`,
     get: `  docs: {
     tags: ['${t.articleTag}'],
@@ -1922,7 +1916,7 @@ const articleOpenapiBlocks = (language: DefaultLanguage, idExample: string) => {
     getResponses: `    response({
       statusCode: 200,
       description: '${t.articleGetResponse}',
-      content: articleSchema,
+      content: articleResponse,
     }),
     response({
       statusCode: 404,
@@ -1939,7 +1933,7 @@ const articleOpenapiBlocks = (language: DefaultLanguage, idExample: string) => {
     createResponse: `    response({
       statusCode: 201,
       description: '${t.articleCreateResponse}',
-      content: articleSchema,
+      content: articleResponse,
     }),`,
     update: `  docs: {
     tags: ['${t.articleTag}'],
@@ -1952,7 +1946,7 @@ const articleOpenapiBlocks = (language: DefaultLanguage, idExample: string) => {
     updateResponse: `    response({
       statusCode: 200,
       description: '${t.articleUpdateResponse}',
-      content: articleSchema,
+      content: articleResponse,
     }),`,
     remove: `  docs: {
     tags: ['${t.articleTag}'],
@@ -2026,7 +2020,7 @@ export const ArticleModel = defineMongooseModel('article', {
 import { body, params, response, Router } from '@aomex/web';
 import { services } from '@/services';
 
-const articleSchema = rule.object({
+const articleResponse = rule.object({
   _id: rule.string(),
   title: rule.string(),
   content: rule.string(),
@@ -2125,7 +2119,7 @@ ${oa.removeResponse}
 import { body, params, response, Router } from '@aomex/web';
 import { services } from '@/services';
 
-const articleSchema = rule.object({
+const articleResponse = rule.object({
   _id: rule.string(),
   title: rule.string(),
   content: rule.string(),
@@ -2142,7 +2136,7 @@ router.get('/', {
   mount: [
     response({
       statusCode: 200,
-      content: rule.array(articleSchema),
+      content: rule.array(articleResponse),
     }),
   ],
   action: async (ctx) => {
@@ -2156,7 +2150,7 @@ router.get('/:id', {
     params({ id: rule.string() }),
     response({
       statusCode: 200,
-      content: articleSchema,
+      content: articleResponse,
     }),
     response({
       statusCode: 404,
@@ -2181,7 +2175,7 @@ router.post('/', {
     }),
     response({
       statusCode: 201,
-      content: articleSchema,
+      content: articleResponse,
     }),
   ],
   action: async (ctx) => {
@@ -2202,7 +2196,7 @@ router.patch('/:id', {
     }),
     response({
       statusCode: 200,
-      content: articleSchema,
+      content: articleResponse,
     }),
     response({
       statusCode: 404,
@@ -2246,21 +2240,24 @@ export const generatePrismaArticleRouter = (
   const jsonNeedsDbNull =
     prismaDatabase !== 'sqlserver' && prismaDatabase !== 'mongodb';
   const jsonUtilImport = jsonNeedsDbNull
-    ? `import { nullableJsonFields } from '@/utils/prisma-json';\n`
+    ? `import { nullToDbNull } from '@aomex/prisma';\n`
     : '';
   const createArg = jsonNeedsDbNull
-    ? "nullableJsonFields(ctx.body, ['tags'])"
+    ? "nullToDbNull(ctx.body, ['tags'])"
     : 'ctx.body';
   const updateArg = jsonNeedsDbNull
-    ? "nullableJsonFields(ctx.body, ['tags'])"
+    ? "nullToDbNull(ctx.body, ['tags'])"
     : 'ctx.body';
 
   if (!enrichOpenapi) {
     return `import { rule } from '@aomex/common';
 import { body, params, response, Router } from '@aomex/web';
 import { services } from '@/services';
-import { prismaInput } from '@/schemas/prisma.schema';
-import { articleSchema } from '@/schemas/article.schema';
+import {
+  articleCreateBody,
+  articleResponse,
+  articleUpdateBody,
+} from '@/schemas/article.schema';
 ${jsonUtilImport}
 export const router = new Router({
   prefix: '/articles',
@@ -2270,7 +2267,7 @@ router.get('/', {
   mount: [
     response({
       statusCode: 200,
-      content: rule.array(articleSchema),
+      content: rule.array(articleResponse),
     }),
   ],
   action: async (ctx) => {
@@ -2284,7 +2281,7 @@ router.get('/:id', {
     params({ id: ${idRule} }),
     response({
       statusCode: 200,
-      content: articleSchema,
+      content: articleResponse,
     }),
     response({
       statusCode: 404,
@@ -2300,10 +2297,10 @@ router.get('/:id', {
 
 router.post('/', {
   mount: [
-    body(prismaInput.article.pick('title', 'content', 'summary', 'published', 'tags')),
+    body(articleCreateBody),
     response({
       statusCode: 201,
-      content: articleSchema,
+      content: articleResponse,
     }),
   ],
   action: async (ctx) => {
@@ -2315,10 +2312,10 @@ router.post('/', {
 router.patch('/:id', {
   mount: [
     params({ id: ${idRule} }),
-    body(prismaInput.article.pick('title', 'content', 'summary', 'published', 'tags').partial()),
+    body(articleUpdateBody),
     response({
       statusCode: 200,
-      content: articleSchema,
+      content: articleResponse,
     }),
   ],
   action: async (ctx) => {
@@ -2350,8 +2347,11 @@ router.delete('/:id', {
   return `import { rule } from '@aomex/common';
 import { body, params, response, Router } from '@aomex/web';
 import { services } from '@/services';
-import { prismaInput } from '@/schemas/prisma.schema';
-import { articleSchema } from '@/schemas/article.schema';
+import {
+  articleCreateBody,
+  articleResponse,
+  articleUpdateBody,
+} from '@/schemas/article.schema';
 ${jsonUtilImport}
 export const router = new Router({
   prefix: '/articles',
@@ -2385,7 +2385,7 @@ ${oa.getResponses}
 router.post('/', {
 ${oa.create}
   mount: [
-    body(prismaInput.article.pick('title', 'content', 'summary', 'published', 'tags')),
+    body(articleCreateBody),
 ${oa.createResponse}
   ],
   action: async (ctx) => {
@@ -2398,7 +2398,7 @@ router.patch('/:id', {
 ${oa.update}
   mount: [
     ${idParam},
-    body(prismaInput.article.pick('title', 'content', 'summary', 'published', 'tags').partial()),
+    body(articleUpdateBody),
 ${oa.updateResponse}
   ],
   action: async (ctx) => {
@@ -2421,72 +2421,25 @@ ${oa.removeResponse}
 `;
 };
 
-export const generatePrismaSchemaModule = (): string => {
-  return `import { rule, Validator } from '@aomex/common';
-import { definePrismaSchema } from '@aomex/prisma';
-import { generated } from '@/generated/aomex/prisma';
+export const generateArticleSchema = (): string => {
+  return `import { prismaInput, prismaOutput } from '@/generated/aomex/prisma';
+import { rule, Validator } from '@aomex/common';
 
-const articleTags = rule.array(rule.string());
+const tags = rule.array(rule.string());
+const input = prismaInput.article.extend({ tags: tags.nullable() });
+const output = prismaOutput.article.extend({ tags: tags.nullable() });
 
-/**
- * Prisma 生成结果的业务入口。需要改字段规则时在第二个参数覆盖。
- */
-export const { prismaInput, prismaOutput, prismaEnum } = definePrismaSchema(
-  generated,
-  {
-    article: {
-      input: (s) => s.extend({ tags: articleTags.nullable() }),
-      output: (s) => s.extend({ tags: articleTags.nullable() }),
-    },
-  },
-);
+export const articleResponse = output;
 
-/**
- * Prisma Json 字段类型（prisma-json-types-generator）。
- * schema 里用 \`/// [ArticleTags]\` 引用。
- */
+export const articleCreateBody = input.pick('title', 'content', 'summary', 'published', 'tags');
+
+export const articleUpdateBody = articleCreateBody.partial();
+
 declare global {
   namespace PrismaJson {
-    type ArticleTags = Validator.Infer<typeof articleTags>;
+    type ArticleTags = Validator.Infer<typeof tags>;
   }
 }
-`;
-};
-
-export const generateArticleSchema = (): string => {
-  return `import { prismaOutput } from '@/schemas/prisma.schema';
-
-export const articleSchema = prismaOutput.article;
-`;
-};
-
-/** 可空 Json 写入：接口 null → Prisma.DbNull（字段变多时只扩 fields 列表） */
-export const generatePrismaJsonUtil = (): string => {
-  return `import { Prisma } from '@/generated/prisma/client';
-
-/**
- * 把指定字段上的 JS \`null\` 转成 \`Prisma.DbNull\`，供可空 Json 写入。
- * 新增 Json 字段时把键名加入 \`fields\` 即可。
- */
-export const nullableJsonFields = <
-  T extends Record<string, unknown>,
-  K extends keyof T,
->(
-  data: T,
-  fields: readonly K[],
-) => {
-  const next = { ...data };
-  for (const key of fields) {
-    if (next[key] === null) {
-      (next as Record<string, unknown>)[key as string] = Prisma.DbNull;
-    }
-  }
-  return next as {
-    [P in keyof T]: P extends K
-      ? Exclude<T[P], null> | typeof Prisma.DbNull
-      : T[P];
-  };
-};
 `;
 };
 
@@ -2499,7 +2452,7 @@ import { logger } from '@/services/logger.service';
 export const slowTrace = traceMiddleware('${text.slowTrace}', async (record, ctx: WebContext) => {
   if (record.duration > 1_000) {
     const stack = asyncTrace.toStack(record.children);
-    void logger.warn(
+    logger.warn(
       \`\${ctx.request.method} \${ctx.request.pathname} \${record.duration}ms\\n\\n\${stack}\`,
     );
   }
@@ -3666,10 +3619,10 @@ export const buildDependencyGroups = (
   }
 
   if (opts.loggerTransports.includes('sentry')) {
-    deps.add(aomex('@aomex/logger-sentry'));
+    deps.add(aomex('@aomex/logger-sentry-transport'));
   }
   if (opts.loggerTransports.includes('telegram')) {
-    deps.add(aomex('@aomex/logger-telegram'));
+    deps.add(aomex('@aomex/logger-telegram-transport'));
   }
 
   if (opts.orm === 'prisma' && opts.prismaDatabase) {

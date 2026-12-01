@@ -1,5 +1,4 @@
 import { commanders, ConsoleApp } from '@aomex/console';
-import { services } from '@/services';
 import { crons } from '@aomex/cron';
 import { cache } from '@/services/cache.service';
 import { openapi } from '@aomex/openapi-generator';
@@ -11,7 +10,6 @@ process.on('uncaughtException', (err) => {
 });
 
 const app = new ConsoleApp({
-  services,
   logger,
   language: 'zh-CN',
   mount: [

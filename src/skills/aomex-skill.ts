@@ -52,7 +52,7 @@ export const generateAomexSkill = (): string => `# aomex 开发指引（给 AI�
 | 业务逻辑、DB、外部 API、业务缓存 | \`src/services/<名>.service.ts\`（\`export default class\`），并在 \`services/index.ts\` 注册 |
 | 共享缓存 / \`@remember\` | \`src/services/cache.service.ts\`（\`export const cache\`） |
 | 应用日志 | \`src/services/logger.service.ts\`（\`export const logger\`） |
-| 入参/出参校验复用、Prisma override | \`src/schemas/\`（可 \`*.schema.ts\`） |
+| 入参/出参校验复用、Prisma 派生 | \`src/schemas/\`（可 \`*.schema.ts\`）；生成物见 \`src/generated/aomex/prisma\` |
 | 环境相关配置 | \`src/configs/\`（不要把密钥硬编码进路由） |
 | 一次性/运维指令、定时任务 | \`src/commanders/<名>.cmd.ts\`（定时用 \`cron()\` 挂在指令上，由已有 \`cli.ts\` 调度） |
 | Mongoose 模型（若选了 mongoose） | \`src/models/\` + \`defineMongooseModel\`（与路由共用 \`rule\`） |
@@ -210,36 +210,36 @@ body({
 
 ### Prisma 字段收紧
 
-生成器偏宽松；业务契约用 \`definePrismaSchema\` 的 \`input\` / \`output\` **omit / extend**（藏密码、收紧 Json、Int→业务 enum）：
+\`prisma generate\` 后直接用 \`src/generated/aomex/prisma\` 的 \`prismaInput\` / \`prismaOutput\` / \`prismaEnum\`（不要改生成物）。业务侧在 \`*.schema.ts\` 里 **omit / extend / pick**（藏密码、收紧 Json、Int→业务 enum）：
 
 \`\`\`ts
+import { prismaInput, prismaOutput } from '@/generated/aomex/prisma';
 import { rule, Validator } from '@aomex/common';
-import { definePrismaSchema } from '@aomex/prisma';
-import { generated } from '@/generated/aomex/prisma';
 
-const articleTags = rule.array(rule.string());
+const tags = rule.array(rule.string());
+const input = prismaInput.article.extend({ tags: tags.nullable() });
+const output = prismaOutput.article.extend({ tags: tags.nullable() });
 
-export const { prismaInput, prismaOutput, prismaEnum } = definePrismaSchema(
-  generated,
-  {
-    article: {
-      input: (s) =>
-        s.omit('id', 'created_at', 'updated_at').extend({ tags: articleTags }),
-      output: (s) => s.extend({ tags: articleTags }),
-    },
-  },
+export const articleResponse = output;
+export const articleCreateBody = input.pick(
+  'title',
+  'content',
+  'summary',
+  'published',
+  'tags',
 );
+export const articleUpdateBody = articleCreateBody.partial();
 
 declare global {
   namespace PrismaJson {
-    type ArticleTags = Validator.Infer<typeof articleTags>;
+    type ArticleTags = Validator.Infer<typeof tags>;
   }
 }
 \`\`\`
 
 - Json：\`rule\` + \`Validator.Infer\` → \`PrismaJson\`；schema.prisma 用 \`/// [TypeName]\`。不要手写与 validator 脱节的 interface。
-- 路由：\`body(prismaInput.article.pick(...))\` / \`response({ content: prismaOutput.article })\`；改表后先 \`prisma generate\`。
-- 可空 Json 写入：进 Service 前把 JS \`null\` 转成 \`DbNull\`/\`JsonNull\`（或接口不收 null）。
+- 路由：\`body(articleCreateBody)\` / \`response({ content: articleResponse })\`；改表后先 \`prisma generate\`。
+- 可空 Json 写入：\`import { nullToDbNull } from '@aomex/prisma'\`，进 Service 前 \`nullToDbNull(data, ['tags'])\`（或接口不收 null）。
 
 ### Mongoose（若项目用了）
 
@@ -267,9 +267,9 @@ combineServices({
 });
 \`\`\`
 
-\`services.xxx\` 是**懒加载代理**：从路由 / 其它 Service / commander 调用时**一律 \`await\`**（类型已是 \`Promise\`），即使 Class 里写的是同步方法。Service **内部** \`this.bar()\` 仍同步。互调：\`import { services } from '@/services'\` → \`await services.other....\`。\`onInit\` / \`onDestroy\` / private **不会**出现在 \`services.xxx\` 类型上。
+\`services.xxx\` 是**懒加载代理**：从路由 / 其它 Service / commander 调用时**一律 \`await\`**（类型已是 \`Promise\`），即使 Class 里写的是同步方法。Service **内部** \`this.bar()\` 仍同步。互调：\`import { services } from '@/services'\` → \`await services.other....\`。\`onInit\` / \`onDestroy\` / private **不会**出现在 \`services.xxx\` 类型上。\`combineServices\` 负责登记关停生命周期。
 
-Prisma/Mongoose 连接跟现有 \`*.service.ts\` + \`registerLifecycle\`；连接串读 \`configs.database\`（各环境写入 \`DATABASE_URL\`）。**不要**再塞进 \`combineServices\`。
+Prisma/Mongoose 连接跟现有 \`*.service.ts\` + \`registerLifecycle\`；连接串读 \`configs.database\`（各环境写入 \`DATABASE_URL\`）。**不要**塞进 \`combineServices\`。
 
 ## 鉴权
 
@@ -293,7 +293,7 @@ Prisma/Mongoose 连接跟现有 \`*.service.ts\` + \`registerLifecycle\`；连�
 - 读写：\`import { cache } from '@/services/cache.service'\`；键用 \`cache.key('前缀', 'v1').key(id)\` / \`.keyHash(...)\`，发版改版本号即可整批失效。
 - 方法级缓存：\`@remember(ms|'1 minute')\` / \`@remember({ duration, key, defaultValue })\`——**只挂读多写少**；写库/发短信/扣库存别挂。返回 \`null\` 默认不写缓存。
 - 幂等 / 抢锁：\`cache.setNX\`；计数窗口：\`cache.increment\` + \`cache.expire\`；短时单飞：\`cache.singleFlight\`。
-- 插件复用：session / abuse / cron / oauth2 等 \`store: cache\`，不要再 \`new Caching(...)\`。
+- 插件复用：session / abuse / cron / oauth2 等 \`store: cache\`，不要另 \`new Caching(...)\`。
 - 业务日志：\`import { logger } from '@/services/logger.service'\` 或 \`ctx.logger\`（info/warn/error/fatal）；别 \`console.log\` 打生产。密钥走 \`configs.logger.*\`。
 
 ## SSE（服务端推送）
@@ -363,7 +363,7 @@ commander.create('daily', {
   },
 });
 
-// 旧名并存：commander.create(['flush', 'clear'], { ... })
+// 多别名：commander.create(['flush', 'clear'], { ... })
 // 特性开关：disabled: process.env['FEATURE_X'] !== '1'
 \`\`\`
 

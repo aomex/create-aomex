@@ -46,8 +46,6 @@ import {
   generatePm2Ecosystem,
   generatePrismaClient,
   generatePrismaSchema,
-  generatePrismaSchemaModule,
-  generatePrismaJsonUtil,
   generatePrismaArticleRouter,
   generateServicesIndex,
   generateSlowTrace,
@@ -593,7 +591,7 @@ commander.create('hello', {
   ],
   action: async (ctx) => {
     const { user } = ctx.options;
-    await ctx.logger.info(\`Hello \${user}\`);
+    ctx.logger.info(\`Hello \${user}\`);
   },
 });
 `),
@@ -732,14 +730,7 @@ export default defineConfig({
       'src/services/prisma.service.ts',
       text(generatePrismaClient(options.prismaDatabase)),
     );
-    add('src/schemas/prisma.schema.ts', text(generatePrismaSchemaModule()));
     add('src/schemas/article.schema.ts', text(generateArticleSchema()));
-    if (
-      options.prismaDatabase !== 'sqlserver' &&
-      options.prismaDatabase !== 'mongodb'
-    ) {
-      add('src/utils/prisma-json.ts', text(generatePrismaJsonUtil()));
-    }
     if (enableWeb) {
       add(
         'src/routers/article.router.ts',

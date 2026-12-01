@@ -1,9 +1,8 @@
 import { rule } from '@aomex/common';
 import { body, params, response, Router } from '@aomex/web';
 import { services } from '@/services';
-import { prismaInput } from '@/schemas/prisma.schema';
-import { articleSchema } from '@/schemas/article.schema';
-import { nullableJsonFields } from '@/utils/prisma-json';
+import { articleCreateBody, articleResponse, articleUpdateBody } from '@/schemas/article.schema';
+import { nullToDbNull } from '@aomex/prisma';
 
 export const router = new Router({
   prefix: '/articles',
@@ -13,7 +12,7 @@ router.get('/', {
   mount: [
     response({
       statusCode: 200,
-      content: rule.array(articleSchema),
+      content: rule.array(articleResponse),
     }),
   ],
   action: async (ctx) => {
@@ -27,7 +26,7 @@ router.get('/:id', {
     params({ id: rule.int() }),
     response({
       statusCode: 200,
-      content: articleSchema,
+      content: articleResponse,
     }),
     response({
       statusCode: 404,
@@ -43,14 +42,14 @@ router.get('/:id', {
 
 router.post('/', {
   mount: [
-    body(prismaInput.article.pick('title', 'content', 'summary', 'published', 'tags')),
+    body(articleCreateBody),
     response({
       statusCode: 201,
-      content: articleSchema,
+      content: articleResponse,
     }),
   ],
   action: async (ctx) => {
-    const article = await services.article.createArticle(nullableJsonFields(ctx.body, ['tags']));
+    const article = await services.article.createArticle(nullToDbNull(ctx.body, ['tags']));
     ctx.send(201, article);
   },
 });
@@ -58,16 +57,16 @@ router.post('/', {
 router.patch('/:id', {
   mount: [
     params({ id: rule.int() }),
-    body(prismaInput.article.pick('title', 'content', 'summary', 'published', 'tags').partial()),
+    body(articleUpdateBody),
     response({
       statusCode: 200,
-      content: articleSchema,
+      content: articleResponse,
     }),
   ],
   action: async (ctx) => {
     const article = await services.article.updateArticle(
       ctx.params.id,
-      nullableJsonFields(ctx.body, ['tags']),
+      nullToDbNull(ctx.body, ['tags']),
     );
     ctx.send(article);
   },

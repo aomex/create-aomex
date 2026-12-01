@@ -1,4 +1,4 @@
-import { Auth, AuthError } from '@aomex/auth';
+import { Auth } from '@aomex/auth';
 import { AuthBearerStrategy } from '@aomex/auth/bearer';
 import { AuthJwtStrategy } from '@aomex/auth-jwt-strategy';
 import { AuthApiKeyStrategy } from '@aomex/auth/api-key';
@@ -99,5 +99,3 @@ export const auth = new Auth({
     }),
   },
 });
-
-export { AuthError };

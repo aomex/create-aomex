@@ -1,9 +1,8 @@
 import { rule } from '@aomex/common';
 import { body, params, response, Router } from '@aomex/web';
 import { services } from '@/services';
-import { prismaInput } from '@/schemas/prisma.schema';
-import { articleSchema } from '@/schemas/article.schema';
-import { nullableJsonFields } from '@/utils/prisma-json';
+import { articleCreateBody, articleResponse, articleUpdateBody } from '@/schemas/article.schema';
+import { nullToDbNull } from '@aomex/prisma';
 
 export const router = new Router({
   prefix: '/articles',
@@ -30,7 +29,7 @@ router.get('/', {
     response({
       statusCode: 200,
       description: '文章列表',
-      content: rule.array(articleSchema),
+      content: rule.array(articleResponse),
     }),
   ],
   action: async (ctx) => {
@@ -53,7 +52,7 @@ router.get('/:id', {
     response({
       statusCode: 200,
       description: '文章详情',
-      content: articleSchema,
+      content: articleResponse,
     }),
     response({
       statusCode: 404,
@@ -77,15 +76,15 @@ router.post('/', {
     showInOpenapi: true,
   },
   mount: [
-    body(prismaInput.article.pick('title', 'content', 'summary', 'published', 'tags')),
+    body(articleCreateBody),
     response({
       statusCode: 201,
       description: '创建成功',
-      content: articleSchema,
+      content: articleResponse,
     }),
   ],
   action: async (ctx) => {
-    const article = await services.article.createArticle(nullableJsonFields(ctx.body, ['tags']));
+    const article = await services.article.createArticle(nullToDbNull(ctx.body, ['tags']));
     ctx.send(201, article);
   },
 });
@@ -101,17 +100,17 @@ router.patch('/:id', {
   },
   mount: [
     params({ id: rule.int().docs({ description: '文章 ID', example: 1 }) }),
-    body(prismaInput.article.pick('title', 'content', 'summary', 'published', 'tags').partial()),
+    body(articleUpdateBody),
     response({
       statusCode: 200,
       description: '更新后的文章',
-      content: articleSchema,
+      content: articleResponse,
     }),
   ],
   action: async (ctx) => {
     const article = await services.article.updateArticle(
       ctx.params.id,
-      nullableJsonFields(ctx.body, ['tags']),
+      nullToDbNull(ctx.body, ['tags']),
     );
     ctx.send(article);
   },

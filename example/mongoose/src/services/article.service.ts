@@ -1,5 +1,6 @@
 import { Service } from '@aomex/common';
 import { ArticleModel } from '@/models/article.model';
+import { remember } from './cache.service';
 
 type ArticleInput = {
   title: string;
@@ -39,6 +40,7 @@ export default class ArticleService extends Service {
     return docs.map(toArticle);
   }
 
+  @remember(2_000)
   async findArticleById(id: string | number) {
     const doc = await ArticleModel.findById(String(id)).lean();
     return doc ? toArticle(doc) : null;
