@@ -1482,8 +1482,6 @@ export const generateWeb = (opts: {
   plugins: WebPlugin[];
   docsUI: DocsUI;
   language: DefaultLanguage;
-  /** Console 选了 openapi 时：WebApp 与 listen 分开，便于 CLI import { app } 而不起服 */
-  separateListen: boolean;
   /** 集群方案 */
   cluster: ClusterStrategy;
   /** 启用 Websocket 平台时挂 WebsocketApp */
@@ -1603,28 +1601,6 @@ server.listen(configs.http_port, () => {
 });`
     : httpChain;
 
-  const listenBlock = opts.separateListen
-    ? `
-// 仅直接运行本文件时 listen（Console openapi 会 import { app }，避免副作用起服）
-const isMain =
-  !!process.argv[1] &&
-  fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
-
-if (isMain) {
-${startListen
-  .split('\n')
-  .map((line) => (line.length ? `  ${line}` : line))
-  .join('\n')}
-}`
-    : `
-${startListen}`;
-
-  const headImports = opts.separateListen
-    ? `import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-`
-    : '';
-
   imports.unshift(`import { configs } from '@/configs';`);
 
   // 默认注释掉：需要时解开本块，并取消上方 envelope 的 import 注释
@@ -1638,7 +1614,7 @@ import { fileURLToPath } from 'node:url';
   // },
 `;
 
-  return `${headImports}${imports.join('\n')}
+  return `${imports.join('\n')}
 import { logger } from '@/services/logger.service';
 
 process.on('uncaughtException', (err) => {
@@ -1657,7 +1633,7 @@ ${mounts.join('\n')}
   ],
 });
 
-${listenBlock}
+${startListen}
 
 declare module '@aomex/web' {
   namespace WebApp {

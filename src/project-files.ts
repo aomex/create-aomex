@@ -483,8 +483,6 @@ export const configs = configList[nodeEnv] as AppConfig;
           plugins: options.webPlugins,
           docsUI: options.docsUI,
           language: options.language,
-          separateListen:
-            enableConsole && options.consoleMiddlewares.includes('openapi'),
           cluster: options.cluster,
           websocket: enableWebsocket,
           asyncapiDocs: enableWebsocket,

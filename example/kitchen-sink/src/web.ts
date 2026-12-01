@@ -1,5 +1,3 @@
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { configs } from '@/configs';
 import { clusterListen, routers, WebApp } from '@aomex/web';
 // import { envelope } from '@aomex/web';
@@ -70,30 +68,24 @@ export const app = new WebApp({
   ],
 });
 
-// 仅直接运行本文件时 listen（Console openapi 会 import { app }，避免副作用起服）
-const isMain =
-  !!process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
-
-if (isMain) {
-  clusterListen({
-    // 勿与 PM2 -i / 容器多副本叠用；容器 / K8s 优先单进程 + 副本扩缩
-    workers: 'max',
-    listen: () => {
-      const server = app.http({
-        // 对应 nginx upstream.keepalive_timeout=60s
-        // 注意 nginx upstream.keepalive=N 必须主动配置，否则无法复用连接
-        keepAliveTimeout: 61_000,
-        headersTimeout: 65_000,
-      });
-      // 须在 listen 之前 attach；只在本 HTTP 入口调用一次
-      ws.attach(app, server);
-      server.listen(configs.http_port, () => {
-        console.log(`HTTP server is listening, visit http://localhost:${configs.http_port}`);
-        console.log(`WebSocket endpoint: ws://localhost:${configs.http_port}/ws`);
-      });
-    },
-  });
-}
+clusterListen({
+  // 勿与 PM2 -i / 容器多副本叠用；容器 / K8s 优先单进程 + 副本扩缩
+  workers: 'max',
+  listen: () => {
+    const server = app.http({
+      // 对应 nginx upstream.keepalive_timeout=60s
+      // 注意 nginx upstream.keepalive=N 必须主动配置，否则无法复用连接
+      keepAliveTimeout: 61_000,
+      headersTimeout: 65_000,
+    });
+    // 须在 listen 之前 attach；只在本 HTTP 入口调用一次
+    ws.attach(app, server);
+    server.listen(configs.http_port, () => {
+      console.log(`HTTP server is listening, visit http://localhost:${configs.http_port}`);
+      console.log(`WebSocket endpoint: ws://localhost:${configs.http_port}/ws`);
+    });
+  },
+});
 
 declare module '@aomex/web' {
   namespace WebApp {
