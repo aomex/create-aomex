@@ -7,6 +7,7 @@ import { configs } from '@/configs';
 import { logger } from '@/services/logger.service';
 import { abuse } from '@/middleware/abuse.md';
 import { wsAccessLog } from '@/middleware/access-log.md';
+import { socketSlowTrace } from '@/middleware/trace.md';
 
 /**
  * 与 WebApp 同级的 WebSocket 应用。
@@ -32,6 +33,7 @@ export const ws = new WebsocketApp({
       limit: 60,
       window: '10s',
     }),
+    socketSlowTrace,
     channels('./src/channels'),
   ],
 });

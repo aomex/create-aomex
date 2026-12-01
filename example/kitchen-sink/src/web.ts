@@ -10,7 +10,7 @@ import { rateLimit } from '@aomex/rate-limit';
 import { RateLimitRedisStore } from '@aomex/rate-limit-redis-store';
 import { compress } from '@aomex/compress';
 import { etag } from '@aomex/etag';
-import { slowTrace } from '@/middleware/slow-trace.md';
+import { httpSlowTrace } from '@/middleware/trace.md';
 import { prettyJson } from '@aomex/pretty-json';
 import { helmet } from '@aomex/helmet';
 import { abuse } from '@/middleware/abuse.md';
@@ -59,7 +59,7 @@ export const app = new WebApp({
     compress(),
     etag(),
     globalErrorRewrite,
-    slowTrace,
+    httpSlowTrace,
     prettyJson(),
     docs.skip(configs.environment === 'production'),
     asyncapiDocs.skip(configs.environment === 'production'),

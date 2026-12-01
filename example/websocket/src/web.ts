@@ -8,7 +8,7 @@ import { cors } from '@aomex/cors';
 import { rateLimit } from '@aomex/rate-limit';
 import { RateLimitRedisStore } from '@aomex/rate-limit-redis-store';
 import { etag } from '@aomex/etag';
-import { slowTrace } from '@/middleware/slow-trace.md';
+import { httpSlowTrace } from '@/middleware/trace.md';
 import { helmet } from '@aomex/helmet';
 import { abuse } from '@/middleware/abuse.md';
 import { ws } from '@/ws';
@@ -54,7 +54,7 @@ export const app = new WebApp({
     // compress(),
     etag(),
     globalErrorRewrite,
-    slowTrace,
+    httpSlowTrace,
     asyncapiDocs.skip(configs.environment === 'production'),
     helmet(),
     routers('./src/routers'),

@@ -19,7 +19,8 @@ export const isChineseLanguage = (language: DefaultLanguage) =>
 export const scaffoldText = (language: DefaultLanguage) => {
   if (isChineseLanguage(language)) {
     return {
-      slowTrace: '链路追踪',
+      slowTrace: 'HTTP总时长',
+      socketSlowTrace: 'Socket总时长',
       articleNotFound: '文章不存在',
       articleTag: 'Article',
       articleTagDesc: '文章 CRUD 与查询接口',
@@ -48,7 +49,8 @@ export const scaffoldText = (language: DefaultLanguage) => {
   }
 
   return {
-    slowTrace: 'Slow request',
+    slowTrace: 'HTTP total duration',
+    socketSlowTrace: 'Socket total duration',
     articleNotFound: 'Article not found',
     articleTag: 'Article',
     articleTagDesc: 'Article CRUD and query APIs',

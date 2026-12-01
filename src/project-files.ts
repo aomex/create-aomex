@@ -498,6 +498,7 @@ export const configs = configList[nodeEnv] as AppConfig;
         generateWs({
           language: options.language,
           withAccessLog: options.webPlugins.includes('access-log'),
+          withAsyncTrace: options.webPlugins.includes('async-trace'),
         }),
       ),
     );
@@ -691,8 +692,12 @@ commander.create('hello', {
   }
   if (enableWeb && options.webPlugins.includes('async-trace')) {
     add(
-      'src/middleware/slow-trace.md.ts',
-      text(generateSlowTrace(options.language)),
+      'src/middleware/trace.md.ts',
+      text(
+        generateSlowTrace(options.language, {
+          websocket: enableWebsocket,
+        }),
+      ),
     );
   }
 

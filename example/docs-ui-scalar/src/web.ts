@@ -6,7 +6,7 @@ import { httpAccessLog } from '@/middleware/access-log.md';
 import { responseTime } from '@aomex/response-time';
 import { cors } from '@aomex/cors';
 import { etag } from '@aomex/etag';
-import { slowTrace } from '@/middleware/slow-trace.md';
+import { httpSlowTrace } from '@/middleware/trace.md';
 import { helmet } from '@aomex/helmet';
 import { docs } from '@/middleware/docs.md';
 import { logger } from '@/services/logger.service';
@@ -48,7 +48,7 @@ export const app = new WebApp({
     // compress(),
     etag(),
     globalErrorRewrite,
-    slowTrace,
+    httpSlowTrace,
     docs.skip(configs.environment === 'production'),
     helmet(),
     routers('./src/routers'),

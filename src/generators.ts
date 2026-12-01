@@ -1176,6 +1176,7 @@ export const abuse = new Abuse({
 export const generateWs = (opts: {
   language: DefaultLanguage;
   withAccessLog: boolean;
+  withAsyncTrace?: boolean;
 }): string => {
   const imports = [
     `import { WebsocketApp, channels } from '@aomex/websocket';`,
@@ -1199,6 +1200,10 @@ export const generateWs = (opts: {
       limit: 60,
       window: '10s',
     }),`);
+  if (opts.withAsyncTrace) {
+    imports.push(`import { socketSlowTrace } from '@/middleware/trace.md';`);
+    mounts.push(`    socketSlowTrace,`);
+  }
   mounts.push(`    channels('./src/channels'),`);
 
   return `${imports.join('\n')}
@@ -1393,7 +1398,7 @@ import { RateLimitRedisStore } from '@aomex/rate-limit-redis-store';`
     case 'access-log':
       return `import { httpAccessLog } from '@/middleware/access-log.md';`;
     case 'async-trace':
-      return `import { slowTrace } from '@/middleware/slow-trace.md';`;
+      return `import { httpSlowTrace } from '@/middleware/trace.md';`;
     case 'csrf':
       return `import { csrf } from '@aomex/csrf';`;
   }
@@ -1436,7 +1441,7 @@ const pluginMount = (
     case 'access-log':
       return `    httpAccessLog.skip(configs.environment === 'production'),`;
     case 'async-trace':
-      return `    slowTrace,`;
+      return `    httpSlowTrace,`;
     case 'csrf':
       // 双提交 Cookie：前端读 Cookie csrfToken，写入请求头 x-csrf-token
       return `    csrf(),`;
@@ -1450,7 +1455,7 @@ const PLUGIN_ORDER: WebPlugin[] = [
   'cors',
   'csrf',
   'rate-limit',
-  // compress 只需在 etag 之前（出站先签明文再压）；可靠前，不依赖 slowTrace/prettyJson
+  // compress 只需在 etag 之前（出站先签明文再压）；可靠前，不依赖 httpSlowTrace/prettyJson
   'compress',
   'etag',
   'async-trace',
@@ -2419,21 +2424,44 @@ declare global {
 `;
 };
 
-export const generateSlowTrace = (language: DefaultLanguage): string => {
+export const generateSlowTrace = (
+  language: DefaultLanguage,
+  opts?: { websocket?: boolean },
+): string => {
   const text = scaffoldText(language);
-  return `import { asyncTrace, traceMiddleware } from '@aomex/async-trace';
-import type { WebContext } from '@aomex/web';
-import { logger } from '@/services/logger.service';
+  const withWebsocket = opts?.websocket === true;
+  const imports = [
+    `import { asyncTrace, traceMiddleware } from '@aomex/async-trace';`,
+    `import type { WebContext } from '@aomex/web';`,
+  ];
+  if (withWebsocket) {
+    imports.push(`import type { WebsocketContext } from '@aomex/websocket';`);
+  }
+  imports.push(`import { logger } from '@/services/logger.service';`);
 
-export const slowTrace = traceMiddleware('${text.slowTrace}', async (record, ctx: WebContext) => {
+  let content = `${imports.join('\n')}
+
+export const httpSlowTrace = traceMiddleware('${text.slowTrace}', async (record, ctx: WebContext) => {
   if (record.duration > 1_000) {
-    const stack = asyncTrace.toStack(record.children);
-    logger.warn(
-      \`\${ctx.request.method} \${ctx.request.pathname} \${record.duration}ms\\n\\n\${stack}\`,
-    );
+    const { request } = ctx;
+    const stack = asyncTrace.toStack([record]);
+    logger.warn(\`\${request.method} \${request.pathname}\${request.search}\\n\\n\${stack}\`);
   }
 });
 `;
+
+  if (withWebsocket) {
+    content += `
+export const socketSlowTrace = traceMiddleware('${text.socketSlowTrace}', async (record, ctx: WebsocketContext) => {
+  if (record.duration > 1_000) {
+    const stack = asyncTrace.toStack([record]);
+    logger.warn(\`\${ctx.event}\\n\\n\${stack}\`);
+  }
+});
+`;
+  }
+
+  return content;
 };
 
 /** 组合根共享 Caching + remember；业务键写在各自 Service */
