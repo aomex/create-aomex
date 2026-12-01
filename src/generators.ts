@@ -1574,8 +1574,7 @@ export const generateWeb = (opts: {
   }
 
   const httpChain = opts.websocket
-    ? `const port = configs.http_port;
-const server = app.http({
+    ? `const server = app.http({
   // 对应 nginx upstream.keepalive_timeout=60s
   // 注意 nginx upstream.keepalive=N 必须主动配置，否则无法复用连接
   keepAliveTimeout: 61_000,
@@ -1583,20 +1582,19 @@ const server = app.http({
 });
 // 须在 listen 之前 attach；只在本 HTTP 入口调用一次
 ws.attach(app, server);
-server.listen(port, () => {
-  console.log(\`HTTP server is listening, visit http://localhost:\${port}\`);
-  console.log(\`WebSocket endpoint: ws://localhost:\${port}/ws\`);
+server.listen(configs.http_port, () => {
+  console.log(\`HTTP server is listening, visit http://localhost:\${configs.http_port}\`);
+  console.log(\`WebSocket endpoint: ws://localhost:\${configs.http_port}/ws\`);
 });`
-    : `const port = configs.http_port;
-app
+    : `app
   .http({
     // 对应 nginx upstream.keepalive_timeout=60s
     // 注意 nginx upstream.keepalive=N 必须主动配置，否则无法复用连接
     keepAliveTimeout: 61_000,
     headersTimeout: 65_000,
   })
-  .listen(port, () => {
-    console.log(\`HTTP server is listening, visit http://localhost:\${port}\`);
+  .listen(configs.http_port, () => {
+    console.log(\`HTTP server is listening, visit http://localhost:\${configs.http_port}\`);
   });`;
 
   const startListen = useClusterListen
@@ -1648,6 +1646,10 @@ import { fileURLToPath } from 'node:url';
 import { logger } from '@/services/logger.service';
 import { services } from '@/services';
 
+process.on('uncaughtException', (err) => {
+  logger.fatal(err);
+});
+
 export const app = new WebApp({
   services,
   logger,
@@ -1661,9 +1663,6 @@ ${mounts.join('\n')}
   ],
 });
 
-process.on('uncaughtException', (err) => {
-  void logger.fatal(err);
-});
 ${listenBlock}
 
 declare module '@aomex/web' {
@@ -1716,6 +1715,10 @@ export const generateCli = (opts: {
   return `${imports.join('\n')}
 import { logger } from '@/services/logger.service';
 
+process.on('uncaughtException', (err) => {
+  logger.fatal(err);
+});
+
 const app = new ConsoleApp({
   services,
   logger,
@@ -1725,12 +1728,7 @@ ${mounts.join('\n')}
   ],
 });
 
-process.on('uncaughtException', (err) => {
-  void logger.fatal(err);
-});
-
-const code = await app.run();
-process.exit(code);
+await app.run();
 
 declare module '@aomex/console' {
   namespace ConsoleApp {
@@ -2611,37 +2609,72 @@ if (existsSync('prisma/migrations')) {
 `
       : '';
 
-  const apiSpawn = opts.hasWeb
-    ? `const api = spawn('node', ['--config-file=node.config.json', '--import', 'tsx/esm', '--watch', 'src/web.ts'], {
-  stdio: 'inherit',
-  env: process.env,
-});
-`
-    : '';
-  const cronSpawn = opts.hasCron
-    ? `const cron = spawn('${cronBin}', ${cronSpawnArgs}, { stdio: 'inherit', env: process.env });
-`
-    : '';
-
-  const killLines = [
-    ...(opts.hasCron ? [`  cron.kill('SIGINT');`] : []),
-    ...(opts.hasWeb ? [`  api.kill('SIGINT');`] : []),
-  ].join('\n');
+  const childrenEntries = [
+    ...(opts.hasWeb
+      ? [
+          `spawn('node', ['--config-file=node.config.json', '--import', 'tsx/esm', '--watch', '--watch-path=src', 'src/web.ts'], spawnOpts)`,
+        ]
+      : []),
+    ...(opts.hasCron
+      ? [`spawn('${cronBin}', ${cronSpawnArgs}, spawnOpts)`]
+      : []),
+  ].join(',\n  ');
 
   const fsImport =
     opts.orm === 'prisma' ? `import { existsSync } from 'node:fs';\n` : '';
 
   return `import { execSync, spawn } from 'node:child_process';
 ${fsImport}import process from 'node:process';
+import { sleep } from '@aomex/common';
 
 execSync('docker compose -f docker-compose.yml up --wait', { stdio: 'inherit' });
 const healthCheck = execSync('docker compose -f docker-compose.yml ps', { encoding: 'utf8' });
 if (healthCheck.includes('unhealthy')) process.exit(1);
 ${prismaBlock}
-${apiSpawn}${cronSpawn}
-process.on('SIGINT', () => {
-${killLines}
+// detached：避免终端 SIGINT 同时打到 --watch watcher/worker
+// NODE_OPTIONS：关停超时未退出时 dump（@aomex-contrib/why-running）
+const spawnOpts = {
+  detached: true,
+  stdio: ['ignore', 'inherit', 'inherit'],
+  env: {
+    ...process.env,
+    NODE_OPTIONS: [process.env.NODE_OPTIONS, '--import @aomex-contrib/why-running/register']
+      .filter(Boolean)
+      .join(' '),
+  },
+};
+const children = [
+  ${childrenEntries}
+];
+
+const alive = (child) => child.exitCode == null && child.signalCode == null;
+const waitExit = (child) =>
+  new Promise((resolve) => (alive(child) ? child.once('exit', resolve) : resolve()));
+// 强杀整组以清 --watch worker；优雅退出用 child.kill(SIGINT)
+const killGroup = (child, signal) => {
+  if (child.pid == null) return;
+  if (process.platform !== 'win32') {
+    try {
+      process.kill(-child.pid, signal);
+      return;
+    } catch {}
+  }
+  child.kill(signal);
+};
+
+process.on('SIGINT', async () => {
+  console.error('\\nShutting down...\\n');
+  for (const child of children) child.kill('SIGINT');
+  const waitExits = Promise.all(children.map(waitExit));
+  const timedOut = await Promise.race([waitExits.then(() => false), sleep(5_000).then(() => true)]);
+  if (timedOut) {
+    for (const child of children) {
+      if (alive(child)) killGroup(child, 'SIGKILL');
+    }
+    await waitExits;
+  }
   execSync('docker compose -f docker-compose.yml down', { stdio: 'inherit' });
+  process.exit(0);
 });
 `;
 };
@@ -3003,7 +3036,7 @@ export const generatePackageJson = (opts: {
   scaffoldOptions: ScaffoldOptions;
   /** @aomex/* 统一版本（由 resolveAomexVersion 解析） */
   aomexVersion: string;
-  /** @aomex-contrib/* 各包版本；无 oauth2 可省略 */
+  /** @aomex-contrib/* 各包版本（至少含 why-running） */
   aomexContribVersions?: Record<string, string>;
   /** prisma / @prisma/* 统一版本（由 resolvePrismaVersion 解析，仅 7.x）；非 prisma 可省略 */
   prismaVersion?: string;
@@ -3444,13 +3477,17 @@ export const resolveNpmLatest = async (pkg: string): Promise<string> => {
   return version;
 };
 
+const WHY_RUNNING_PKG = '@aomex-contrib/why-running';
+
 /**
- * 为已选 OAuth 预设解析各自 `@aomex-contrib/*` 的 latest。
+ * 解析脚手架所需的 `@aomex-contrib/*` latest（始终含 why-running；另含已选 OAuth 预设）。
  */
 export const resolveAomexContribVersions = async (
-  presets: OAuth2Preset[],
+  presets: OAuth2Preset[] = [],
 ): Promise<Record<string, string>> => {
-  const out: Record<string, string> = {};
+  const out: Record<string, string> = {
+    [WHY_RUNNING_PKG]: await resolveNpmLatest(WHY_RUNNING_PKG),
+  };
   for (const meta of oauth2PresetMetas(presets)) {
     if (out[meta.npmPackage]) continue;
     out[meta.npmPackage] = await resolveNpmLatest(meta.npmPackage);
@@ -3515,6 +3552,11 @@ export const buildDependencyGroups = (
     aomex('@aomex/cache-redis-adapter'),
     aomex('@aomex/logger'),
   ]);
+  const whyRunningVer = aomexContribVersions?.[WHY_RUNNING_PKG];
+  if (!whyRunningVer) {
+    throw new Error(`必须提供 ${WHY_RUNNING_PKG} 版本`);
+  }
+  deps.add(`${WHY_RUNNING_PKG}@${whyRunningVer}`);
   if (enableWeb) deps.add(aomex('@aomex/web'));
   if (enableConsole) deps.add(aomex('@aomex/console'));
 
@@ -3535,7 +3577,6 @@ export const buildDependencyGroups = (
   } else {
     deps.add('tsx@^4.23.15');
   }
-
   if (enableWeb) {
     for (const plugin of opts.webPlugins) {
       switch (plugin) {

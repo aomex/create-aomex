@@ -6,6 +6,10 @@ import { openapi } from '@aomex/openapi-generator';
 import { app as webApp } from '@/web';
 import { logger } from '@/services/logger.service';
 
+process.on('uncaughtException', (err) => {
+  logger.fatal(err);
+});
+
 const app = new ConsoleApp({
   services,
   logger,
@@ -22,12 +26,7 @@ const app = new ConsoleApp({
   ],
 });
 
-process.on('uncaughtException', (err) => {
-  void logger.fatal(err);
-});
-
-const code = await app.run();
-process.exit(code);
+await app.run();
 
 declare module '@aomex/console' {
   namespace ConsoleApp {

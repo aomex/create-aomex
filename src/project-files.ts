@@ -108,7 +108,7 @@ export const generateProjectFiles = (opts: {
   packageManagerVersion: string;
   /** @aomex/* 统一版本 */
   aomexVersion: string;
-  /** @aomex-contrib/* 各包版本；启用 oauth2 时必填 */
+  /** @aomex-contrib/* 各包版本（至少含 why-running；启用 oauth2 时另含对应预设） */
   aomexContribVersions?: Record<string, string>;
   /** prisma / @prisma/* 统一版本（仅 7.x）；非 prisma 可省略 */
   prismaVersion?: string;

@@ -79,17 +79,10 @@ const main = async () => {
         ctx.packageManagerVersion = packageManagerVersion;
         ctx.aomexVersion = aomexVersion;
 
-        if (
-          options.auth.includes('oauth2') &&
-          options.oauth2Presets.length > 0
-        ) {
-          api.suffix = '解析 @aomex-contrib 版本…';
-          ctx.aomexContribVersions = await resolveAomexContribVersions(
-            options.oauth2Presets,
-          );
-        } else if (options.oauth2Client) {
-          ctx.aomexContribVersions = {};
-        }
+        api.suffix = '解析 @aomex-contrib 版本…';
+        ctx.aomexContribVersions = await resolveAomexContribVersions(
+          options.auth.includes('oauth2') ? options.oauth2Presets : [],
+        );
 
         if (options.orm === 'prisma') {
           api.suffix = '解析 Prisma 版本…';

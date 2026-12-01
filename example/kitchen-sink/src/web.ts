@@ -22,6 +22,10 @@ import { asyncapiDocs } from '@/middleware/asyncapi.md';
 import { logger } from '@/services/logger.service';
 import { services } from '@/services';
 
+process.on('uncaughtException', (err) => {
+  logger.fatal(err);
+});
+
 export const app = new WebApp({
   services,
   logger,
@@ -68,10 +72,6 @@ export const app = new WebApp({
   ],
 });
 
-process.on('uncaughtException', (err) => {
-  void logger.fatal(err);
-});
-
 // 仅直接运行本文件时 listen（Console openapi 会 import { app }，避免副作用起服）
 const isMain =
   !!process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
@@ -81,7 +81,6 @@ if (isMain) {
     // 勿与 PM2 -i / 容器多副本叠用；容器 / K8s 优先单进程 + 副本扩缩
     workers: 'max',
     listen: () => {
-      const port = configs.http_port;
       const server = app.http({
         // 对应 nginx upstream.keepalive_timeout=60s
         // 注意 nginx upstream.keepalive=N 必须主动配置，否则无法复用连接
@@ -90,9 +89,9 @@ if (isMain) {
       });
       // 须在 listen 之前 attach；只在本 HTTP 入口调用一次
       ws.attach(app, server);
-      server.listen(port, () => {
-        console.log(`HTTP server is listening, visit http://localhost:${port}`);
-        console.log(`WebSocket endpoint: ws://localhost:${port}/ws`);
+      server.listen(configs.http_port, () => {
+        console.log(`HTTP server is listening, visit http://localhost:${configs.http_port}`);
+        console.log(`WebSocket endpoint: ws://localhost:${configs.http_port}/ws`);
       });
     },
   });

@@ -9,6 +9,10 @@ import { helmet } from '@aomex/helmet';
 import { logger } from '@/services/logger.service';
 import { services } from '@/services';
 
+process.on('uncaughtException', (err) => {
+  logger.fatal(err);
+});
+
 export const app = new WebApp({
   services,
   logger,
@@ -47,11 +51,6 @@ export const app = new WebApp({
   ],
 });
 
-process.on('uncaughtException', (err) => {
-  void logger.fatal(err);
-});
-
-const port = configs.http_port;
 app
   .http({
     // 对应 nginx upstream.keepalive_timeout=60s
@@ -59,8 +58,8 @@ app
     keepAliveTimeout: 61_000,
     headersTimeout: 65_000,
   })
-  .listen(port, () => {
-    console.log(`HTTP server is listening, visit http://localhost:${port}`);
+  .listen(configs.http_port, () => {
+    console.log(`HTTP server is listening, visit http://localhost:${configs.http_port}`);
   });
 
 declare module '@aomex/web' {

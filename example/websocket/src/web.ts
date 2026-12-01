@@ -16,6 +16,10 @@ import { asyncapiDocs } from '@/middleware/asyncapi.md';
 import { logger } from '@/services/logger.service';
 import { services } from '@/services';
 
+process.on('uncaughtException', (err) => {
+  logger.fatal(err);
+});
+
 export const app = new WebApp({
   services,
   logger,
@@ -59,11 +63,6 @@ export const app = new WebApp({
   ],
 });
 
-process.on('uncaughtException', (err) => {
-  void logger.fatal(err);
-});
-
-const port = configs.http_port;
 const server = app.http({
   // 对应 nginx upstream.keepalive_timeout=60s
   // 注意 nginx upstream.keepalive=N 必须主动配置，否则无法复用连接
@@ -72,9 +71,9 @@ const server = app.http({
 });
 // 须在 listen 之前 attach；只在本 HTTP 入口调用一次
 ws.attach(app, server);
-server.listen(port, () => {
-  console.log(`HTTP server is listening, visit http://localhost:${port}`);
-  console.log(`WebSocket endpoint: ws://localhost:${port}/ws`);
+server.listen(configs.http_port, () => {
+  console.log(`HTTP server is listening, visit http://localhost:${configs.http_port}`);
+  console.log(`WebSocket endpoint: ws://localhost:${configs.http_port}/ws`);
 });
 
 declare module '@aomex/web' {

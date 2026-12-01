@@ -24,9 +24,10 @@ import { exampleCases } from './example-cases';
 
 const PACKAGE_MANAGER_VERSION = '12.21.0';
 /** 示例固定 aomex 版本（真实脚手架运行时 resolveAomexVersion → latest） */
-const AOMEX_VERSION = '4.10.0';
+const AOMEX_VERSION = '4.11.0';
 /** 示例固定 @aomex-contrib/*（真实脚手架运行时 resolveAomexContribVersions） */
 const AOMEX_CONTRIB_VERSIONS: Record<string, string> = {
+  '@aomex-contrib/why-running': '0.1.0',
   '@aomex-contrib/oauth2-github': '0.1.0',
   '@aomex-contrib/oauth2-google': '0.1.0',
   '@aomex-contrib/google-identity-login': '0.1.0',
