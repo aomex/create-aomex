@@ -4,8 +4,7 @@ WORKDIR /codes
 
 ENV PORT=3000
 ENV NODE_ENV=integration
-ENV PATH="$PATH:/codes/node_modules/.bin"
 
 RUN sh scripts/build-in-docker.sh
 
-CMD ["pm2-runtime", "ecosystem.config.cjs"]
+CMD ["./node_modules/.bin/pm2-runtime", "ecosystem.config.cjs"]

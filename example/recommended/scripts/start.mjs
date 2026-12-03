@@ -39,10 +39,12 @@ const children = [
     'node',
     [
       '--config-file=node.config.json',
+      '--env-file=.env',
       '--import',
       'tsx/esm',
       '--watch',
       '--watch-path=src',
+      '--watch-path=.env',
       'src/web.ts',
     ],
     spawnOpts,

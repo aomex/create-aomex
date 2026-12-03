@@ -229,115 +229,115 @@ importers:
     devDependencies:
       '@aomex-contrib/oauth2-github':
         specifier: 0.1.0
-        version: 0.1.0(@aomex/oauth2-client@4.13.0(@aomex/cache@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))))
+        version: 0.1.0(@aomex/oauth2-client@4.14.0(@aomex/cache@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))))
       '@aomex-contrib/oauth2-google':
         specifier: 0.1.0
-        version: 0.1.0(@aomex/oauth2-client@4.13.0(@aomex/cache@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))))
+        version: 0.1.0(@aomex/oauth2-client@4.14.0(@aomex/cache@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))))
       '@aomex/abuse':
-        specifier: 4.13.0
-        version: 4.13.0(@aomex/cache@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))(@aomex/websocket@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))))
+        specifier: 4.14.0
+        version: 4.14.0(@aomex/cache@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))(@aomex/websocket@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))))
       '@aomex/access-log':
-        specifier: 4.13.0
-        version: 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))(@aomex/websocket@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))))
+        specifier: 4.14.0
+        version: 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))(@aomex/websocket@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))))
       '@aomex/async-trace':
-        specifier: 4.13.0
-        version: 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))
+        specifier: 4.14.0
+        version: 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))
       '@aomex/asyncapi-generator':
-        specifier: 4.13.0
-        version: 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/console@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))(@aomex/websocket@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))))
+        specifier: 4.14.0
+        version: 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/console@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))(@aomex/websocket@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))))
       '@aomex/asyncapi-ui':
-        specifier: 4.13.0
-        version: 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))
+        specifier: 4.14.0
+        version: 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))
       '@aomex/auth':
-        specifier: 4.13.0
-        version: 4.13.0(@aomex/cache@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))
+        specifier: 4.14.0
+        version: 4.14.0(@aomex/cache@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))
       '@aomex/auth-jwt-strategy':
-        specifier: 4.13.0
-        version: 4.13.0(@aomex/auth@4.13.0(@aomex/cache@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))
+        specifier: 4.14.0
+        version: 4.14.0(@aomex/auth@4.14.0(@aomex/cache@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))
       '@aomex/cache':
-        specifier: 4.13.0
-        version: 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))
+        specifier: 4.14.0
+        version: 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))
       '@aomex/cache-redis-adapter':
-        specifier: 4.13.0
-        version: 4.13.0(@aomex/cache@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))
+        specifier: 4.14.0
+        version: 4.14.0(@aomex/cache@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))
       '@aomex/common':
-        specifier: 4.13.0
-        version: 4.13.0(typescript@7.0.2)
+        specifier: 4.14.0
+        version: 4.14.0(typescript@7.0.2)
       '@aomex/compress':
-        specifier: 4.13.0
-        version: 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))
+        specifier: 4.14.0
+        version: 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))
       '@aomex/console':
-        specifier: 4.13.0
-        version: 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))
+        specifier: 4.14.0
+        version: 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))
       '@aomex/cors':
-        specifier: 4.13.0
-        version: 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))
+        specifier: 4.14.0
+        version: 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))
       '@aomex/cron':
-        specifier: 4.13.0
-        version: 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/console@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))
+        specifier: 4.14.0
+        version: 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/console@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))
       '@aomex/csrf':
-        specifier: 4.13.0
-        version: 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))
+        specifier: 4.14.0
+        version: 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))
       '@aomex/etag':
-        specifier: 4.13.0
-        version: 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))
+        specifier: 4.14.0
+        version: 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))
       '@aomex/helmet':
-        specifier: 4.13.0
-        version: 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))
+        specifier: 4.14.0
+        version: 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))
       '@aomex/logger':
-        specifier: 4.13.0
-        version: 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))
+        specifier: 4.14.0
+        version: 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))
       '@aomex/logger-sentry-transport':
-        specifier: 4.13.0
-        version: 4.13.0(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))
+        specifier: 4.14.0
+        version: 4.14.0(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))
       '@aomex/logger-telegram-transport':
-        specifier: 4.13.0
-        version: 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))
+        specifier: 4.14.0
+        version: 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))
       '@aomex/mongoose':
-        specifier: 4.13.0
-        version: 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(mongoose@9.12.1)
+        specifier: 4.14.0
+        version: 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(mongoose@9.12.1)
       '@aomex/oauth2-client':
-        specifier: 4.13.0
-        version: 4.13.0(@aomex/cache@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))
+        specifier: 4.14.0
+        version: 4.14.0(@aomex/cache@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))
       '@aomex/openapi-generator':
-        specifier: 4.13.0
-        version: 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/console@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))
+        specifier: 4.14.0
+        version: 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/console@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))
       '@aomex/pretty-json':
-        specifier: 4.13.0
-        version: 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))
+        specifier: 4.14.0
+        version: 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))
       '@aomex/prisma':
-        specifier: 4.13.0
-        version: 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@prisma/client@7.10.1(prisma@7.10.1(@types/node@26.6.6)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2))(typescript@7.0.2))(prisma@7.10.1(@types/node@26.6.6)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2))
+        specifier: 4.14.0
+        version: 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@prisma/client@7.10.1(prisma@7.10.1(@types/node@26.6.6)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2))(typescript@7.0.2))(prisma@7.10.1(@types/node@26.6.6)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2))
       '@aomex/rate-limit':
-        specifier: 4.13.0
-        version: 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))(@aomex/websocket@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))))
+        specifier: 4.14.0
+        version: 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))(@aomex/websocket@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))))
       '@aomex/rate-limit-redis-store':
-        specifier: 4.13.0
-        version: 4.13.0(@aomex/rate-limit@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))(@aomex/websocket@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))))
+        specifier: 4.14.0
+        version: 4.14.0(@aomex/rate-limit@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))(@aomex/websocket@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))))
       '@aomex/redoc-ui':
-        specifier: 4.13.0
-        version: 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))
+        specifier: 4.14.0
+        version: 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))
       '@aomex/response-time':
-        specifier: 4.13.0
-        version: 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))
+        specifier: 4.14.0
+        version: 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))
       '@aomex/scalar-ui':
-        specifier: 4.13.0
-        version: 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))
+        specifier: 4.14.0
+        version: 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))
       '@aomex/swagger-ui':
-        specifier: 4.13.0
-        version: 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))
+        specifier: 4.14.0
+        version: 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))
       '@aomex/web':
-        specifier: 4.13.0
-        version: 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))
+        specifier: 4.14.0
+        version: 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))
       '@aomex/websocket':
-        specifier: 4.13.0
-        version: 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))
+        specifier: 4.14.0
+        version: 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))
       '@aomex/websocket-redis-hub':
-        specifier: 4.13.0
-        version: 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/websocket@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))))
+        specifier: 4.14.0
+        version: 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/websocket@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))))
       '@aomex/websocket-ws-transport':
-        specifier: 4.13.0
-        version: 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))(@aomex/websocket@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))))
+        specifier: 4.14.0
+        version: 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))(@aomex/websocket@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))))
       '@commitlint/cli':
         specifier: ^21.2.4
         version: 21.2.4(conventional-commits-parser@7.1.4)(typescript@7.0.2)
@@ -404,8 +404,8 @@ packages:
     peerDependencies:
       '@aomex/oauth2-client': ^4.3.0
 
-  '@aomex/abuse@4.13.0':
-    resolution: {integrity: sha512-A8AfNCEDNu0JD4RY+8oKQ8LOZM8d8ER7DeyPL0FvcjMj8wfuBBiGoxRprd0FVFqT9HyeI8i+ArPcQ9bDYZ7dRg==}
+  '@aomex/abuse@4.14.0':
+    resolution: {integrity: sha512-GeVb6D5n1w2gVwt6Qal43BTN8TnkQK2jg7FlcnamvqUFXERBsEV8Ypr4dnZapmu5LKf1ZOoY5vIPYg2kVGuY8A==}
     peerDependencies:
       '@aomex/cache': ^4.0.0
       '@aomex/common': ^4.0.0
@@ -415,8 +415,8 @@ packages:
       '@aomex/websocket':
         optional: true
 
-  '@aomex/access-log@4.13.0':
-    resolution: {integrity: sha512-QGOXM+otsdPH44VjXNt3SpWd+7cqTNB7DBbQuOlli2Jgd+GSf0WFivSN//f+8gTezgR3zkZP4Rl7juQhw7vN7g==}
+  '@aomex/access-log@4.14.0':
+    resolution: {integrity: sha512-wqqxet+3kLHfAtl7IiHdVWwOxlnALtl7zi9r/2Ezw5ByFy0Ou1V9PvTLWkQYRrG8JVpT4erQpbqZRGH+2/IoBw==}
     peerDependencies:
       '@aomex/common': ^4.0.0
       '@aomex/web': ^4.0.0
@@ -425,13 +425,13 @@ packages:
       '@aomex/websocket':
         optional: true
 
-  '@aomex/async-trace@4.13.0':
-    resolution: {integrity: sha512-txvho6ymyaLNw4BCw5f/lEXGLvaO+b7653ZIwfMYwoyOBpj0bAedumBJ6OR7WItwYzyolvvEwD7HNg4PLAXLbA==}
+  '@aomex/async-trace@4.14.0':
+    resolution: {integrity: sha512-FWkiUQlqgLbZame/twXTX8AmzQzNs+sNrmdMvx7uGuMgnaNtU8gcZ68EXjIx5vQW4S3db54T8YiH01qOvqgrpA==}
     peerDependencies:
       '@aomex/common': ^4.0.0
 
-  '@aomex/asyncapi-generator@4.13.0':
-    resolution: {integrity: sha512-ypeGB9kUUhP7+OdMG7MY9rIvU8easGxdOunybaQ3sYHQEHxlzCy7OiBa1EYpCd6Fy2XdP0wAQw7TyTDf1wNoBw==}
+  '@aomex/asyncapi-generator@4.14.0':
+    resolution: {integrity: sha512-9s4X5lVG49vN0FIm7TXcIABGFpi9Ebd8/BMFCtlr83pe5W7LFT/5OlBKCZYKArNhn7oUcfP8uLY7Gp6qQf6uSA==}
     peerDependencies:
       '@aomex/common': ^4.0.0
       '@aomex/console': ^4.0.0
@@ -440,20 +440,20 @@ packages:
       '@aomex/console':
         optional: true
 
-  '@aomex/asyncapi-ui@4.13.0':
-    resolution: {integrity: sha512-TXY8pgdhHxK6dqyOLsYZvLNh7YsqtcxAm6St7EW+boVh0ZEMoEWIC5i+1UnGAE44srVV0wYK1txaw1TISnPH7w==}
+  '@aomex/asyncapi-ui@4.14.0':
+    resolution: {integrity: sha512-w0ijKRLAV6dFbiu8lgbfgMkLtKWylyh7h7Q1iQmpKHngM3rK35LlKudTGFPzPboqZNk4qF/TkQnjD2GPBudnoA==}
     peerDependencies:
       '@aomex/common': ^4.0.0
       '@aomex/web': ^4.0.0
 
-  '@aomex/auth-jwt-strategy@4.13.0':
-    resolution: {integrity: sha512-4kfP6+r8gR1vXUV7doR4RqEZS62/35ImS/WpGQLmsq7YwqNWb/lTJM2SEj8OejKNHxsLoPtwVdj+PIakUvM2RA==}
+  '@aomex/auth-jwt-strategy@4.14.0':
+    resolution: {integrity: sha512-yOSYyFEmWADF2y/0plqRgJecucJ83+XMnUpak+FNyugWXkZLQub33YRLn0LZU0WJgTjqvWONIpGWdF/BSsxIBQ==}
     peerDependencies:
       '@aomex/auth': ^4.0.0
       '@aomex/web': ^4.0.0
 
-  '@aomex/auth@4.13.0':
-    resolution: {integrity: sha512-caiL56uJ4HRRhej2uYScdHpPI5eh0RcNfjCmzQkRNY6rNIrH+zY9rAKwv5jm1BD27gec/9aCD9LxDupGliuvqg==}
+  '@aomex/auth@4.14.0':
+    resolution: {integrity: sha512-0Jh5FiPCX+HGZ1Mo98cGV0e8KDxSPIfg6liNg3sUs/AhyEZAHcQP3Duvk82Qsk30LULtTK7BYFXAe3/hO0OtBw==}
     peerDependencies:
       '@aomex/cache': ^4.0.0
       '@aomex/common': ^4.0.0
@@ -462,111 +462,110 @@ packages:
       '@aomex/cache':
         optional: true
 
-  '@aomex/cache-redis-adapter@4.13.0':
-    resolution: {integrity: sha512-VtYxfdUadEdWAu4AWhKp34M1RY9YhCr1+YAj8qHI3NxmxxAp90MjuiJK2pTCMlcTbjLVRRwvsfsQcXMtb+PsvQ==}
+  '@aomex/cache-redis-adapter@4.14.0':
+    resolution: {integrity: sha512-21iHAzgOrcUAOrTzDJhQVN5B5hbLlL0YQu0dIJscmATczayTG6GUv8kZDCgOXc/kzDXk4WW4y4VOw+Nisgsnbw==}
     peerDependencies:
       '@aomex/cache': ^4.0.0
 
-  '@aomex/cache@4.13.0':
-    resolution: {integrity: sha512-raZG5Mkh43gPonzSoA91EoL7iHpVD3BhwzqhZDrlakZo2eSoLTj3IFjtuldfs8SoJX2PyYCPDtSIWTFKYO34wg==}
+  '@aomex/cache@4.14.0':
+    resolution: {integrity: sha512-bbc91G3peSxvwSWRI0WS8RSyUwbHP4ScEmmrkq52qmbqqlZLGQd/wRKNk4/Q/R8MW2fYLfjLEDFVNDZ+EdQUeA==}
     peerDependencies:
       '@aomex/common': ^4.0.0
 
-  '@aomex/common-middleware@4.13.0':
-    resolution: {integrity: sha512-rvT3tfiQSVY+16LjycjkHoKOhA80I9RXGW+DYIBPRV+sg9EmMlh2gXid8E1pW24wMNF1VOnmDjZ9LhAHBTlotA==}
+  '@aomex/common-middleware@4.14.0':
+    resolution: {integrity: sha512-udUuhKTZBxqhKoE9lrbb5lAKYVFj1H0/cjakVTlF3VJ7e8PSTX5WVfh4x8iqVDjZIi5bWZXSGtMCNgpxjpF+dQ==}
 
-  '@aomex/common-service@4.13.0':
-    resolution: {integrity: sha512-klhCT5hULQZ/uBUI0fds9lbD/kfNxe8KrvvSJHF0r4lRh93QFQK6LFH5hngXw1vbadxu5QDqjOqJREL74bUKKw==}
+  '@aomex/common-service@4.14.0':
+    resolution: {integrity: sha512-AJlKuX1XoqLtJ5DzeC/+xcyxQRmmrW/OTV9ib7tGDwCru5tpb5xJuAx3QFXX30lLFASo9YCtw725mVD+BznIZQ==}
 
-  '@aomex/common-validator@4.13.0':
-    resolution: {integrity: sha512-1XBWNU6i5Lll/W3FDvoUIVVkcAVpandQTUnCmYXD3DGq2oWf7iHiJ3zVIw2oxuqQJYGykvmMyRf+GTQucHnOzw==}
+  '@aomex/common-validator@4.14.0':
+    resolution: {integrity: sha512-kwiuZFEImde8LYsMPxrT+c0+scTivAdEj3HyukrxjMfs6ejSPasUEdd9VzR+bxrinSUsjeNxiLX8aiZWpheA9A==}
 
-  '@aomex/common@4.13.0':
-    resolution: {integrity: sha512-AuVR6lJnYRCRxkM+ZGSWd2LYU7nWSamK2aMvFJSfq1liRfGuSDD/5oBRtro48nQZPpsFOIGmfKe3tAbD4LvTEA==}
+  '@aomex/common@4.14.0':
+    resolution: {integrity: sha512-/lyRJ22wwmnVB3AlkNo/IFDHSFQR8jBjah9R3DsVBu/xULoOj5QM89pF8SndQj1cZfF2XMPxUdHMY87Z9YYwNA==}
     engines: {node: '>=26.13.0'}
     peerDependencies:
       typescript: '>=7'
 
-  '@aomex/compress@4.13.0':
-    resolution: {integrity: sha512-cvPlaxrLX+dIPA5DNU/+iMjBYXvDMDWc+j3qU+2K0abgpU9scc63U9dIl+qLr8GqS6056Koefu/KEPsOIMBswg==}
+  '@aomex/compress@4.14.0':
+    resolution: {integrity: sha512-W6idkt45H3bPrnSwS+12aLbzamP6nG5ChRYTyNLV5/oJpTU3fHfFNrym5zt3WehE3oC58Afl5oGwrU1S9DZNwA==}
     peerDependencies:
       '@aomex/common': ^4.0.0
       '@aomex/web': ^4.0.0
 
-  '@aomex/console@4.13.0':
-    resolution: {integrity: sha512-ZJlca6DnhBCh+Ad7q21DOlQGNxP4fg+SrbCO7+bwsKRXhuudSRSKTV2/JekerfxErw3LXFVmaY2fVdDDkjvH4Q==}
-    hasBin: true
+  '@aomex/console@4.14.0':
+    resolution: {integrity: sha512-c/OCbi/mEGsZTMgFHYXak8AR9BFnMs5IpY+4teP+d3/k5jPSF4wdKDk5MWI2lP8ifTlG4oxu5hA8GziJDNiQzw==}
     peerDependencies:
       '@aomex/common': ^4.0.0
       '@aomex/logger': ^4.0.0
 
-  '@aomex/cors@4.13.0':
-    resolution: {integrity: sha512-qFSthboNOxifvV9Kd6N7Kl9qjZUkR6cYJZoCKQd9/EQCfitY4ltqFOCZQ1nXRLzEe7cz3tK4r7ejO9HnKYFBTA==}
+  '@aomex/cors@4.14.0':
+    resolution: {integrity: sha512-1PwecLxnzUwz04eC0J/rRgj1iRzIeFczB9nSXdjFWp6hzi6YYZyVpjwDjHxtuyNWIsmfP//zYbXm558kGR+tpg==}
     peerDependencies:
       '@aomex/common': ^4.0.0
       '@aomex/web': ^4.0.0
 
-  '@aomex/cron@4.13.0':
-    resolution: {integrity: sha512-hGJS4SabLXtKVDfA3BzhtathjQtM/86WA6XVdJeYWHGzVQWRjz1mHytYRL9eC7nxyOENRrkUnxbpGQDGHvfIEw==}
+  '@aomex/cron@4.14.0':
+    resolution: {integrity: sha512-p0Y87PofZOR29Zg0mKfBNgKyFN+YDdyMga47P9qmM5OZAn4RGsi2F3xGPTR3br5Pk/lAHgPt2noJrJWohensYw==}
     peerDependencies:
       '@aomex/common': ^4.0.0
       '@aomex/console': ^4.0.0
 
-  '@aomex/csrf@4.13.0':
-    resolution: {integrity: sha512-EQQLs5FxulE3hQn2Utd4kNDTV5VxG01QW2BskK8ob85v13Oa8u7BBhEZUmm3CzwOGO6BKg2MiseoeQzi6bAXUw==}
+  '@aomex/csrf@4.14.0':
+    resolution: {integrity: sha512-8KcZdXwMwFR+3CeepGp9cDcXr5w8Vg7uhilA1kQCg5zYGt7XdGCGKS2/TNSV3A+18gGQNq1UPldJgaf7N//UKg==}
     peerDependencies:
       '@aomex/common': ^4.0.0
       '@aomex/web': ^4.0.0
 
-  '@aomex/etag@4.13.0':
-    resolution: {integrity: sha512-UlLRq6k18lDzfPGJSeACkR6zgwZlXVffZ6frcGur8POb6dexsIj+AAwc4LVt4J3E4tb7ZCyMZSArOff00dJoBg==}
+  '@aomex/etag@4.14.0':
+    resolution: {integrity: sha512-DNSAZRq6lTxzPBd/H4INLQMvEYxF16E+COt4J9NOJe2CMNtxYb0F+m4ZMJYjCY24r8U4pfT3XuN0LSwK3an6uQ==}
     peerDependencies:
       '@aomex/common': ^4.0.0
       '@aomex/web': ^4.0.0
 
-  '@aomex/helmet@4.13.0':
-    resolution: {integrity: sha512-Qce55aACdI5icRtF6u1Di//eX4PNM92yVwOuVEx8I3b1XK3vlmcO7YPjbiuGG2K2W6DhxPW3Jk4Vfzwz/rTsgQ==}
+  '@aomex/helmet@4.14.0':
+    resolution: {integrity: sha512-DsqUXbBkNqLJP5cIyP/ecMCe8GQxToLvlL42W5gEcBdrMgAyi/nIPiWIY2TxnHnO28vNQBm02rwgLNAeCyxdXQ==}
     peerDependencies:
       '@aomex/common': ^4.0.0
       '@aomex/web': ^4.0.0
 
-  '@aomex/internal-file-import@4.13.0':
-    resolution: {integrity: sha512-7FMO7Tdd0FQ7znYRFWMNceFdtkednPDmAcV+gIIKRnvC2+Tqo+Qf0I3SUvuFLY0OJKAjpPqIGsUy+d5pXROLzQ==}
+  '@aomex/internal-file-import@4.14.0':
+    resolution: {integrity: sha512-MYuWCpgUhQcA0DNtLWxFQgLv2rPxc6UC0rtGR38qtzVoCGfV4h4VK6E64J1i8Csq5LmdjczDuagmoQg9aYZDPA==}
 
-  '@aomex/internal-tools@4.13.0':
-    resolution: {integrity: sha512-Dq9FSDKRRMC7u9pT1+PItlaZMt6F2eCWhpKOf9H/BrOIie9dXrYOxev3+gFWV9ibNDvi2MpOmt+7gyyHrOyiYg==}
+  '@aomex/internal-tools@4.14.0':
+    resolution: {integrity: sha512-3V8IX0PrtBY1IRnfCLvEa36vJWYfld8jeFAGIdrwz2AZTczzb+dyn2V+M2DE/PDrd5bJu1ExxORuRiWBjG7HhA==}
 
-  '@aomex/logger-sentry-transport@4.13.0':
-    resolution: {integrity: sha512-JHO9kuLx6Rh2Xf7e8R5gces34GnZt+aFTml8Xq1hUoAF/EX8YE5EyknA6TjWKgLYP7sRfIexsYcyJhsSi/s97A==}
+  '@aomex/logger-sentry-transport@4.14.0':
+    resolution: {integrity: sha512-MH0kL+0HvTdkP0NiHoilAEOdj6A/BieogTohBDs99hqFJYJTkT8MMXrQDKcadmzgdec5iXCTagv5LtjgblDgUg==}
     peerDependencies:
       '@aomex/logger': ^4.0.0
 
-  '@aomex/logger-telegram-transport@4.13.0':
-    resolution: {integrity: sha512-tUT3dG+EvBWmU+t+kjW/9RAv8JnzUnK/VOM1Q221BTpMOV1ZpxenRrn58zP3NXuuBqs3zk9ITQmNY9mArqVPoA==}
+  '@aomex/logger-telegram-transport@4.14.0':
+    resolution: {integrity: sha512-wROhA5eVusESDIAeOcLDIV3Jfl9LwnIEoE9JqOcHz0QKCDqkYEoyToOxt5fDL9+TUne4v9KmQXdLALk2YE5DHA==}
     peerDependencies:
       '@aomex/common': ^4.0.0
       '@aomex/logger': ^4.0.0
 
-  '@aomex/logger@4.13.0':
-    resolution: {integrity: sha512-hS7+NhfPafhNieuSAStwCwLtIf1B2loqJQKtKG4diFYj4/EGp6wjAO5vlMQEk+owcL2ouaGIWoSOjazyMJcUuQ==}
+  '@aomex/logger@4.14.0':
+    resolution: {integrity: sha512-1vIg7G3XP9CjsWMpQNgNc4qVZJiUa/EPx77Y4l4JWMcl0cZ0aZp3cZMe3afOYZg/dTA0yClpDRhPHJfLViU1cQ==}
     peerDependencies:
       '@aomex/common': ^4.0.0
 
-  '@aomex/mongoose@4.13.0':
-    resolution: {integrity: sha512-ht5xBqcB2g2OSuw3sVnWR943QfYbQkVKfSPz5BWeGTP6BZasnXpP85cq4gkfJCuMqNVGKP0QAwTd5VK+BhPccg==}
+  '@aomex/mongoose@4.14.0':
+    resolution: {integrity: sha512-ikgT6wzjcO0P0lamXQAi2DiCOznEsX2mTFVNDzK6x1cup8ux/N8jlvYAByRL8MMXoCBGrch8UQBB0J51C5/oog==}
     peerDependencies:
       '@aomex/common': ^4.0.0
       mongoose: ^9
 
-  '@aomex/oauth2-client@4.13.0':
-    resolution: {integrity: sha512-ffBWIUn8AVOhc38tU6iwmHNX9NxKEFr0DiP86XT4ktaJYvGPuls2i5j6PEext4ve+WmJmlkFkMkm7J8jMrj+6A==}
+  '@aomex/oauth2-client@4.14.0':
+    resolution: {integrity: sha512-XysazgoIYU5mHgYXasma3fXvUPea31fSYkJkeudaZZeu6j3nLddSbrx7vB9SOuCGl1holbEIDmiw/CNOa39w6w==}
     peerDependencies:
       '@aomex/cache': ^4.0.0
       '@aomex/common': ^4.0.0
       '@aomex/web': ^4.0.0
 
-  '@aomex/openapi-generator@4.13.0':
-    resolution: {integrity: sha512-wVQ9VkLA3plYpIc/IK7niiNe1RHdmk1YluMrJ5OX4ZqZBtWtJYxaEjy/VWN1Rom9MvHIOCAaH23HHCYfKi1cfg==}
+  '@aomex/openapi-generator@4.14.0':
+    resolution: {integrity: sha512-aKS62iSVYx9AWPZ9GMlrFfrgJ5pi0Of2QT6nFtaw7WPHk7IUb9ajKXZPDEdkyPmc/F21hY2vbNbOmp8dS9KyfQ==}
     peerDependencies:
       '@aomex/common': ^4.0.0
       '@aomex/console': ^4.0.0
@@ -575,27 +574,27 @@ packages:
       '@aomex/console':
         optional: true
 
-  '@aomex/pretty-json@4.13.0':
-    resolution: {integrity: sha512-7LMuMy2x2jo/I1YZERKofspGygd159Z3XQFw/10tr6GvJREl/QiFlq63IgrWizLwFhai+8M9b2CRIMc860TVIg==}
+  '@aomex/pretty-json@4.14.0':
+    resolution: {integrity: sha512-Ozzqr46n2Ajr++Ysg3UUt7Nn3fkfvX5e+2lL2P5FBNOMUQzay3iKjUdy7PPqe6+82cn/5+0F2qKzFoOSBs18Lw==}
     peerDependencies:
       '@aomex/common': ^4.0.0
       '@aomex/web': ^4.0.0
 
-  '@aomex/prisma@4.13.0':
-    resolution: {integrity: sha512-/aPi9I9JfQoDttJDefFxCj71xH0p6y4P5vSWk7EqogZBw3F7rxDzhwcIPHwCYzsAyJYkk1tXp3l/cdOggobm4g==}
+  '@aomex/prisma@4.14.0':
+    resolution: {integrity: sha512-QClcK8hzGkjcWODXX1hjzdGO4DRjibVLCb6b55y/Tr3gQGsdbG1h7AQkmseq7HMQBp5t2m6tlNg+uHhKWO7ofQ==}
     hasBin: true
     peerDependencies:
       '@aomex/common': ^4.0.0
       '@prisma/client': '>=6'
       prisma: '>=6'
 
-  '@aomex/rate-limit-redis-store@4.13.0':
-    resolution: {integrity: sha512-Cl2GP3rX0mLmqPCGzKyZR7TLROyPtR6PUR6PErao8AAHP2QLALSfcIfNcKUoiDqoES/29VaW+ztDSu5lCsclrA==}
+  '@aomex/rate-limit-redis-store@4.14.0':
+    resolution: {integrity: sha512-ID/CBz+yx6U9dpqjXkmocqyegyYVQVvQTzDWMRTKDtgzuE8iKK6ciBM7qcFbfk3bFoWrqEt0hvmLPSZU7qYfVg==}
     peerDependencies:
       '@aomex/rate-limit': ^4.0.0
 
-  '@aomex/rate-limit@4.13.0':
-    resolution: {integrity: sha512-fQGXaTDMRy+QMmsF4ZuFQEqFE9WkAqHoGYG2yi91xKf7EOQFOvN32V5mRx/w6Zw9eQV7BeFAxuA+Or7O1Q9+kQ==}
+  '@aomex/rate-limit@4.14.0':
+    resolution: {integrity: sha512-yodLZ3FfdWurmn9SQgWhAqiKMwopNs/eJRLFAV3rfH4l4+9tA0QLyK+WqJmBuQvofmr5z97T16VgcAxs7vs2EQ==}
     peerDependencies:
       '@aomex/common': ^4.0.0
       '@aomex/web': ^4.0.0
@@ -604,57 +603,57 @@ packages:
       '@aomex/websocket':
         optional: true
 
-  '@aomex/redoc-ui@4.13.0':
-    resolution: {integrity: sha512-xZZ5Z6FNg+NkyJQdw2+pzcnHRj3BnvpZdr8O/8Hbx3G+7YvwYtYVfoS1eSrHFzLAjJ1zzvAmAMtlAdf7AXfWmg==}
+  '@aomex/redoc-ui@4.14.0':
+    resolution: {integrity: sha512-g7Lhb17Alj9NrNEBVQNvKXlEoWipQAywL6r+z2stFiNolzbyVwSPtwGWxmd3BGWfVDDNraQvIhSLYy4T2tlBBA==}
     peerDependencies:
       '@aomex/common': ^4.0.0
       '@aomex/web': ^4.0.0
 
-  '@aomex/response-time@4.13.0':
-    resolution: {integrity: sha512-fnsnOcpZC0oWBnJbo3muT2ylYZx+aQUUgYHNStofnWyN+8sH2vCyPwSioJf8y2DfHpuL8pTb7HsxvDCHJXtQPw==}
+  '@aomex/response-time@4.14.0':
+    resolution: {integrity: sha512-iSq7wEObzTw97AvgqE2K8z1FjmUfOadw8x72vb47WXneBn7TzAGN7SdjKcL31vTq8Guv4OruX2KFXkfVuX+/DA==}
     peerDependencies:
       '@aomex/common': ^4.0.0
       '@aomex/web': ^4.0.0
 
-  '@aomex/scalar-ui@4.13.0':
-    resolution: {integrity: sha512-VYQ7IywFmW5H8ov10NFaEcnBnTjNP0r0vKvLsG/6e8NiTiQO0of90sxVOIe5ud+4vsx/u6zjkVFT1GbJHxg9Fw==}
+  '@aomex/scalar-ui@4.14.0':
+    resolution: {integrity: sha512-jCospbCPGFhSoRCxqIu3N5IllkI8C7MyTkHndZAMJcityA02VhLqe5dRvBwYw+zsAXUo5+0/V9ILS1rF2eUB1Q==}
     peerDependencies:
       '@aomex/common': ^4.0.0
       '@aomex/web': ^4.0.0
 
-  '@aomex/serve-static@4.13.0':
-    resolution: {integrity: sha512-Pnu/4O9XF1Ug3p6hlH96xKOvVWo1p6ztZTicLf5bHfPQ3deytr1Onpbnr8ISm0rOG4A6jjDkoxG/P4fIn8tQtQ==}
+  '@aomex/serve-static@4.14.0':
+    resolution: {integrity: sha512-L+bWJDSbMx355n97smlIYXsGnRE+hBtVbd2OiKgH/waPljKry/KpDVHDvdU1dzW5z6IkfOT2A07BadYrs1fRQg==}
     peerDependencies:
       '@aomex/common': ^4.0.0
       '@aomex/web': ^4.0.0
 
-  '@aomex/swagger-ui@4.13.0':
-    resolution: {integrity: sha512-7pTmvS+92sRFaje64aSFX4b1IB22fzECnpPaVPLnHkx3bGc2T095KQHl5G5Qb0hWALxM8BzxoK4gUMnsLEyYpg==}
+  '@aomex/swagger-ui@4.14.0':
+    resolution: {integrity: sha512-Cd5RD7GW+dnVRV4FPIw9s1YU/LBjFDALW4i6EWqwf3TqzZcXO/LjthiP8ahp7F7BlhG6Dn0TzPLF8gbeQOel5g==}
     peerDependencies:
       '@aomex/common': ^4.0.0
       '@aomex/web': ^4.0.0
 
-  '@aomex/web@4.13.0':
-    resolution: {integrity: sha512-RICqnPhIc0k5FCb2i9WDPzKIznJpZxQkY8kNUSqqq9dmLWtjzY6yxBbuD7JkuSL8C7M7cGJIEPKZpPyvqjunfQ==}
+  '@aomex/web@4.14.0':
+    resolution: {integrity: sha512-cPVdZo95bRXXEvBny4G0RpNxXepm58ACxOf7J4LBHM905GvGTRHtL0/QW7LFLSsgJIU4PUMATqmoCVVfGJdzuw==}
     peerDependencies:
       '@aomex/common': ^4.0.0
       '@aomex/logger': ^4.0.0
 
-  '@aomex/websocket-redis-hub@4.13.0':
-    resolution: {integrity: sha512-fFgldyQYKUP80rs8TGpspIAiEipN49sKT6MUYR2RFnjDN9USajWPryuoRokTVH4ujCrwRqWC/Dvf9h/zI8GTQQ==}
+  '@aomex/websocket-redis-hub@4.14.0':
+    resolution: {integrity: sha512-vob/Q8VKxP2GDVsp3AgDlHGqcVnQNFWbNXAD/smOcl1N5Zcn7KGl14JMYaUYC5+24wOBiDJ5qpa+hrGzTxxMgQ==}
     peerDependencies:
       '@aomex/common': ^4.0.0
       '@aomex/websocket': ^4.0.0
 
-  '@aomex/websocket-ws-transport@4.13.0':
-    resolution: {integrity: sha512-2Q7mOI6b8aAVoxMvajPhvYHDyk/6Bc45JUXGFgZuyf8Es6LqEJKLdMtWi8ogvZGRz7ySm7b4kpkXTK7bJ02GEw==}
+  '@aomex/websocket-ws-transport@4.14.0':
+    resolution: {integrity: sha512-GiZSzZ2BYGXgaNSyu9l3u6FFz3jJwMYiKutV9325tUluGYcSaNV/xksE/9dl4If6yaOCneuIDArAytiI6C58PA==}
     peerDependencies:
       '@aomex/common': ^4.0.0
       '@aomex/web': ^4.0.0
       '@aomex/websocket': ^4.0.0
 
-  '@aomex/websocket@4.13.0':
-    resolution: {integrity: sha512-73y2lhOB3ZP40EKrOyiRJYDtgR7aC9oCWqAZsFoXe/q4yzz+EDz11iZLsxH2csxqYF3U1+/TShS5HjARPu75sA==}
+  '@aomex/websocket@4.14.0':
+    resolution: {integrity: sha512-WHqrdRcml0YtfkRl6tcJxLnjEvjFt4IzAwYzdOVQmsGrnx2tTDvfT/+p12cHdFVRQyQ9kHcvcecK3MCtnNb1Aw==}
     peerDependencies:
       '@aomex/common': ^4.0.0
       '@aomex/logger': ^4.0.0
@@ -2050,9 +2049,6 @@ packages:
 
   '@types/react@19.3.0':
     resolution: {integrity: sha512-N0rFCuH9YoxG9/m61l9MfpJKfmLOVU0em7ipIz6TRgSSkvReLB9vL85GB+yr8Bs5leqpvg96JSwF4ZS1s4viQg==}
-
-  '@types/statuses@2.0.6':
-    resolution: {integrity: sha512-xMAgYwceFhRA2zY+XbEA7mxYbA093wdiW8Vu6gZPGWy9cmOyU9XesH1tNcEWsKFd5Vzrqx5T3D38PWx1FIIXkA==}
 
   '@types/urijs@1.19.26':
     resolution: {integrity: sha512-wkXrVzX5yoqLnndOwFsieJA7oKM8cNkOKJtf/3vVGSUFkWDKZvFHpIl9Pvqb/T9UsawBBFMTTD8xu7sK5MWuvg==}
@@ -4064,6 +4060,10 @@ packages:
     resolution: {integrity: sha512-DvEy55V3DB7uknRo+4iOGT5fP1slR8wQohVdknigZPMpMstaKJQWhwiYBACJE3Ul2pTnATihhBYnRhZQHGBiRw==}
     engines: {node: '>= 0.8'}
 
+  statuses@3.0.0:
+    resolution: {integrity: sha512-JkSC3LHLaIe5/XmQPeeZV97aROrV/pOdoGtkvpeMXooPEWJ6v1dKKHbThwNeg+DsgQlXnywNF3K3Hrze+NH60A==}
+    engines: {node: '>=22'}
+
   std-env@3.10.0:
     resolution: {integrity: sha512-5GS12FdOZNliM5mAOxFRg7Ir0pWz8MdpYm6AY6VPkGpbA7ZzmbzNcBJQ0GPvvyWgcY7QAhCgf9Uy89I03faLkg==}
 
@@ -4490,125 +4490,125 @@ packages:
 
 snapshots:
 
-  '@aomex-contrib/oauth2-github@0.1.0(@aomex/oauth2-client@4.13.0(@aomex/cache@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))))':
+  '@aomex-contrib/oauth2-github@0.1.0(@aomex/oauth2-client@4.14.0(@aomex/cache@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))))':
     dependencies:
-      '@aomex-contrib/oauth2-preset': 0.1.0(@aomex/oauth2-client@4.13.0(@aomex/cache@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))))
-      '@aomex/oauth2-client': 4.13.0(@aomex/cache@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))
+      '@aomex-contrib/oauth2-preset': 0.1.0(@aomex/oauth2-client@4.14.0(@aomex/cache@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))))
+      '@aomex/oauth2-client': 4.14.0(@aomex/cache@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))
 
-  '@aomex-contrib/oauth2-google@0.1.0(@aomex/oauth2-client@4.13.0(@aomex/cache@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))))':
+  '@aomex-contrib/oauth2-google@0.1.0(@aomex/oauth2-client@4.14.0(@aomex/cache@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))))':
     dependencies:
-      '@aomex-contrib/oauth2-preset': 0.1.0(@aomex/oauth2-client@4.13.0(@aomex/cache@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))))
-      '@aomex/oauth2-client': 4.13.0(@aomex/cache@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))
+      '@aomex-contrib/oauth2-preset': 0.1.0(@aomex/oauth2-client@4.14.0(@aomex/cache@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))))
+      '@aomex/oauth2-client': 4.14.0(@aomex/cache@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))
 
-  '@aomex-contrib/oauth2-preset@0.1.0(@aomex/oauth2-client@4.13.0(@aomex/cache@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))))':
+  '@aomex-contrib/oauth2-preset@0.1.0(@aomex/oauth2-client@4.14.0(@aomex/cache@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))))':
     dependencies:
-      '@aomex/oauth2-client': 4.13.0(@aomex/cache@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))
+      '@aomex/oauth2-client': 4.14.0(@aomex/cache@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))
 
-  '@aomex/abuse@4.13.0(@aomex/cache@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))(@aomex/websocket@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))))':
+  '@aomex/abuse@4.14.0(@aomex/cache@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))(@aomex/websocket@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))))':
     dependencies:
-      '@aomex/cache': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))
-      '@aomex/common': 4.13.0(typescript@7.0.2)
-      '@aomex/web': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))
+      '@aomex/cache': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))
+      '@aomex/common': 4.14.0(typescript@7.0.2)
+      '@aomex/web': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))
     optionalDependencies:
-      '@aomex/websocket': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))
+      '@aomex/websocket': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))
 
-  '@aomex/access-log@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))(@aomex/websocket@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))))':
+  '@aomex/access-log@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))(@aomex/websocket@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))))':
     dependencies:
-      '@aomex/common': 4.13.0(typescript@7.0.2)
-      '@aomex/internal-tools': 4.13.0
-      '@aomex/logger': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))
-      '@aomex/web': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))
+      '@aomex/common': 4.14.0(typescript@7.0.2)
+      '@aomex/internal-tools': 4.14.0
+      '@aomex/logger': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))
+      '@aomex/web': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))
       pretty-time: 1.1.0
     optionalDependencies:
-      '@aomex/websocket': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))
+      '@aomex/websocket': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))
 
-  '@aomex/async-trace@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))':
+  '@aomex/async-trace@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))':
     dependencies:
-      '@aomex/common': 4.13.0(typescript@7.0.2)
+      '@aomex/common': 4.14.0(typescript@7.0.2)
 
-  '@aomex/asyncapi-generator@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/console@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))(@aomex/websocket@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))))':
+  '@aomex/asyncapi-generator@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/console@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))(@aomex/websocket@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))))':
     dependencies:
-      '@aomex/common': 4.13.0(typescript@7.0.2)
-      '@aomex/internal-file-import': 4.13.0
-      '@aomex/internal-tools': 4.13.0
-      '@aomex/websocket': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))
+      '@aomex/common': 4.14.0(typescript@7.0.2)
+      '@aomex/internal-file-import': 4.14.0
+      '@aomex/internal-tools': 4.14.0
+      '@aomex/websocket': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))
       '@stoplight/spectral-core': 1.24.1
       '@stoplight/spectral-rulesets': 1.23.1
       yaml: 2.9.1
     optionalDependencies:
-      '@aomex/console': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))
+      '@aomex/console': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))
     transitivePeerDependencies:
       - encoding
 
-  '@aomex/asyncapi-ui@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))':
+  '@aomex/asyncapi-ui@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))':
     dependencies:
-      '@aomex/common': 4.13.0(typescript@7.0.2)
-      '@aomex/serve-static': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))
-      '@aomex/web': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))
+      '@aomex/common': 4.14.0(typescript@7.0.2)
+      '@aomex/serve-static': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))
+      '@aomex/web': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))
       yaml: 2.9.1
 
-  '@aomex/auth-jwt-strategy@4.13.0(@aomex/auth@4.13.0(@aomex/cache@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))':
+  '@aomex/auth-jwt-strategy@4.14.0(@aomex/auth@4.14.0(@aomex/cache@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))':
     dependencies:
-      '@aomex/auth': 4.13.0(@aomex/cache@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))
-      '@aomex/web': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))
+      '@aomex/auth': 4.14.0(@aomex/cache@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))
+      '@aomex/web': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))
       '@types/jsonwebtoken': 9.0.10
       jsonwebtoken: 9.0.3
 
-  '@aomex/auth@4.13.0(@aomex/cache@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))':
+  '@aomex/auth@4.14.0(@aomex/cache@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))':
     dependencies:
-      '@aomex/common': 4.13.0(typescript@7.0.2)
-      '@aomex/web': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))
+      '@aomex/common': 4.14.0(typescript@7.0.2)
+      '@aomex/web': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))
     optionalDependencies:
-      '@aomex/cache': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))
+      '@aomex/cache': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))
 
-  '@aomex/cache-redis-adapter@4.13.0(@aomex/cache@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))':
+  '@aomex/cache-redis-adapter@4.14.0(@aomex/cache@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))':
     dependencies:
-      '@aomex/cache': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))
+      '@aomex/cache': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))
       ioredis: 6.1.0
     transitivePeerDependencies:
       - supports-color
 
-  '@aomex/cache@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))':
+  '@aomex/cache@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))':
     dependencies:
-      '@aomex/async-trace': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))
-      '@aomex/common': 4.13.0(typescript@7.0.2)
+      '@aomex/async-trace': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))
+      '@aomex/common': 4.14.0(typescript@7.0.2)
 
-  '@aomex/common-middleware@4.13.0':
+  '@aomex/common-middleware@4.14.0':
     dependencies:
-      '@aomex/internal-tools': 4.13.0
+      '@aomex/internal-tools': 4.14.0
 
-  '@aomex/common-service@4.13.0':
+  '@aomex/common-service@4.14.0':
     dependencies:
-      '@aomex/internal-tools': 4.13.0
+      '@aomex/internal-tools': 4.14.0
 
-  '@aomex/common-validator@4.13.0':
+  '@aomex/common-validator@4.14.0':
     dependencies:
-      '@aomex/internal-tools': 4.13.0
+      '@aomex/internal-tools': 4.14.0
       decimal.js: 10.6.0
       email-validator: 2.0.4
       luxon: 3.7.2
 
-  '@aomex/common@4.13.0(typescript@7.0.2)':
+  '@aomex/common@4.14.0(typescript@7.0.2)':
     dependencies:
-      '@aomex/common-middleware': 4.13.0
-      '@aomex/common-service': 4.13.0
-      '@aomex/common-validator': 4.13.0
-      '@aomex/internal-tools': 4.13.0
+      '@aomex/common-middleware': 4.14.0
+      '@aomex/common-service': 4.14.0
+      '@aomex/common-validator': 4.14.0
+      '@aomex/internal-tools': 4.14.0
       typescript: 7.0.2
 
-  '@aomex/compress@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))':
+  '@aomex/compress@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))':
     dependencies:
-      '@aomex/common': 4.13.0(typescript@7.0.2)
-      '@aomex/internal-tools': 4.13.0
-      '@aomex/web': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))
+      '@aomex/common': 4.14.0(typescript@7.0.2)
+      '@aomex/internal-tools': 4.14.0
+      '@aomex/web': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))
       compressible: 2.0.18
 
-  '@aomex/console@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))':
+  '@aomex/console@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))':
     dependencies:
-      '@aomex/common': 4.13.0(typescript@7.0.2)
-      '@aomex/internal-file-import': 4.13.0
-      '@aomex/internal-tools': 4.13.0
-      '@aomex/logger': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))
+      '@aomex/common': 4.14.0(typescript@7.0.2)
+      '@aomex/internal-file-import': 4.14.0
+      '@aomex/internal-tools': 4.14.0
+      '@aomex/logger': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))
       ansi-escapes: 7.3.0
       glob: 14.0.6
       is-unicode-supported: 2.1.0
@@ -4619,172 +4619,171 @@ snapshots:
       yargs: 18.2.0
       yargs-parser: 22.0.0
 
-  '@aomex/cors@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))':
+  '@aomex/cors@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))':
     dependencies:
-      '@aomex/common': 4.13.0(typescript@7.0.2)
-      '@aomex/web': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))
+      '@aomex/common': 4.14.0(typescript@7.0.2)
+      '@aomex/web': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))
       vary: 2.0.0
 
-  '@aomex/cron@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/console@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))':
+  '@aomex/cron@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/console@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))':
     dependencies:
-      '@aomex/cache': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))
-      '@aomex/common': 4.13.0(typescript@7.0.2)
-      '@aomex/console': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))
-      '@aomex/internal-file-import': 4.13.0
-      '@aomex/internal-tools': 4.13.0
+      '@aomex/cache': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))
+      '@aomex/common': 4.14.0(typescript@7.0.2)
+      '@aomex/console': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))
+      '@aomex/internal-file-import': 4.14.0
+      '@aomex/internal-tools': 4.14.0
       cron-parser: 5.10.7
       format-duration: 4.0.0
       pidusage: 4.1.0
 
-  '@aomex/csrf@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))':
+  '@aomex/csrf@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))':
     dependencies:
-      '@aomex/common': 4.13.0(typescript@7.0.2)
-      '@aomex/web': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))
+      '@aomex/common': 4.14.0(typescript@7.0.2)
+      '@aomex/web': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))
 
-  '@aomex/etag@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))':
+  '@aomex/etag@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))':
     dependencies:
-      '@aomex/common': 4.13.0(typescript@7.0.2)
-      '@aomex/web': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))
+      '@aomex/common': 4.14.0(typescript@7.0.2)
+      '@aomex/web': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))
       etag: 2.0.0
 
-  '@aomex/helmet@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))':
+  '@aomex/helmet@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))':
     dependencies:
-      '@aomex/common': 4.13.0(typescript@7.0.2)
-      '@aomex/web': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))
+      '@aomex/common': 4.14.0(typescript@7.0.2)
+      '@aomex/web': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))
       helmet: 8.3.0
 
-  '@aomex/internal-file-import@4.13.0':
+  '@aomex/internal-file-import@4.14.0':
     dependencies:
       glob: 14.0.6
 
-  '@aomex/internal-tools@4.13.0':
+  '@aomex/internal-tools@4.14.0':
     dependencies:
       '@i18nx/node': 0.3.1
       '@scalar/openapi-types': 0.9.10
       '@types/bytes': 3.1.7
       bytes: 3.1.2
 
-  '@aomex/logger-sentry-transport@4.13.0(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))':
+  '@aomex/logger-sentry-transport@4.14.0(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))':
     dependencies:
-      '@aomex/logger': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))
+      '@aomex/logger': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))
       '@sentry/node': 11.21.0
     transitivePeerDependencies:
       - rollup
       - webpack
 
-  '@aomex/logger-telegram-transport@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))':
+  '@aomex/logger-telegram-transport@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))':
     dependencies:
-      '@aomex/common': 4.13.0(typescript@7.0.2)
-      '@aomex/logger': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))
+      '@aomex/common': 4.14.0(typescript@7.0.2)
+      '@aomex/logger': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))
       '@grammyjs/auto-retry': 2.0.2(grammy@1.48.0)
       grammy: 1.48.0
     transitivePeerDependencies:
       - encoding
       - supports-color
 
-  '@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))':
+  '@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))':
     dependencies:
-      '@aomex/common': 4.13.0(typescript@7.0.2)
+      '@aomex/common': 4.14.0(typescript@7.0.2)
 
-  '@aomex/mongoose@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(mongoose@9.12.1)':
+  '@aomex/mongoose@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(mongoose@9.12.1)':
     dependencies:
-      '@aomex/common': 4.13.0(typescript@7.0.2)
-      '@aomex/internal-file-import': 4.13.0
+      '@aomex/common': 4.14.0(typescript@7.0.2)
+      '@aomex/internal-file-import': 4.14.0
       lodash.snakecase: 4.1.1
       mongoose: 9.12.1
 
-  '@aomex/oauth2-client@4.13.0(@aomex/cache@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))':
+  '@aomex/oauth2-client@4.14.0(@aomex/cache@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))':
     dependencies:
-      '@aomex/cache': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))
-      '@aomex/common': 4.13.0(typescript@7.0.2)
-      '@aomex/web': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))
+      '@aomex/cache': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))
+      '@aomex/common': 4.14.0(typescript@7.0.2)
+      '@aomex/web': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))
       jose: 6.2.18
       oidc-token-hash: 5.2.0
 
-  '@aomex/openapi-generator@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/console@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))':
+  '@aomex/openapi-generator@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/console@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))':
     dependencies:
-      '@aomex/common': 4.13.0(typescript@7.0.2)
-      '@aomex/internal-file-import': 4.13.0
-      '@aomex/internal-tools': 4.13.0
-      '@aomex/web': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))
+      '@aomex/common': 4.14.0(typescript@7.0.2)
+      '@aomex/internal-file-import': 4.14.0
+      '@aomex/internal-tools': 4.14.0
+      '@aomex/web': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))
       '@openapi-spec/downgrader': 0.9.0
       '@stoplight/spectral-core': 1.24.1
       '@stoplight/spectral-rulesets': 1.23.1
       lodash.snakecase: 4.1.1
       yaml: 2.9.1
     optionalDependencies:
-      '@aomex/console': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))
+      '@aomex/console': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))
     transitivePeerDependencies:
       - encoding
 
-  '@aomex/pretty-json@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))':
+  '@aomex/pretty-json@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))':
     dependencies:
-      '@aomex/common': 4.13.0(typescript@7.0.2)
-      '@aomex/web': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))
+      '@aomex/common': 4.14.0(typescript@7.0.2)
+      '@aomex/web': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))
       streaming-json-stringify: 3.1.0
 
-  '@aomex/prisma@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@prisma/client@7.10.1(prisma@7.10.1(@types/node@26.6.6)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2))(typescript@7.0.2))(prisma@7.10.1(@types/node@26.6.6)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2))':
+  '@aomex/prisma@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@prisma/client@7.10.1(prisma@7.10.1(@types/node@26.6.6)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2))(typescript@7.0.2))(prisma@7.10.1(@types/node@26.6.6)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2))':
     dependencies:
-      '@aomex/common': 4.13.0(typescript@7.0.2)
+      '@aomex/common': 4.14.0(typescript@7.0.2)
       '@prisma/client': 7.10.1(prisma@7.10.1(@types/node@26.6.6)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2))(typescript@7.0.2)
       '@prisma/generator-helper': 7.10.1
       prettier: 3.10.1
       prisma: 7.10.1(@types/node@26.6.6)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2)
 
-  '@aomex/rate-limit-redis-store@4.13.0(@aomex/rate-limit@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))(@aomex/websocket@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))))':
+  '@aomex/rate-limit-redis-store@4.14.0(@aomex/rate-limit@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))(@aomex/websocket@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))))':
     dependencies:
-      '@aomex/rate-limit': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))(@aomex/websocket@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))))
+      '@aomex/rate-limit': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))(@aomex/websocket@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))))
       ioredis: 6.1.0
     transitivePeerDependencies:
       - supports-color
 
-  '@aomex/rate-limit@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))(@aomex/websocket@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))))':
+  '@aomex/rate-limit@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))(@aomex/websocket@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))))':
     dependencies:
-      '@aomex/common': 4.13.0(typescript@7.0.2)
-      '@aomex/web': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))
+      '@aomex/common': 4.14.0(typescript@7.0.2)
+      '@aomex/web': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))
     optionalDependencies:
-      '@aomex/websocket': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))
+      '@aomex/websocket': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))
 
-  '@aomex/redoc-ui@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))':
+  '@aomex/redoc-ui@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))':
     dependencies:
-      '@aomex/common': 4.13.0(typescript@7.0.2)
-      '@aomex/serve-static': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))
-      '@aomex/web': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))
+      '@aomex/common': 4.14.0(typescript@7.0.2)
+      '@aomex/serve-static': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))
+      '@aomex/web': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))
       yaml: 2.9.1
 
-  '@aomex/response-time@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))':
+  '@aomex/response-time@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))':
     dependencies:
-      '@aomex/common': 4.13.0(typescript@7.0.2)
-      '@aomex/web': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))
+      '@aomex/common': 4.14.0(typescript@7.0.2)
+      '@aomex/web': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))
 
-  '@aomex/scalar-ui@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))':
+  '@aomex/scalar-ui@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))':
     dependencies:
-      '@aomex/common': 4.13.0(typescript@7.0.2)
-      '@aomex/serve-static': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))
-      '@aomex/web': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))
+      '@aomex/common': 4.14.0(typescript@7.0.2)
+      '@aomex/serve-static': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))
+      '@aomex/web': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))
       yaml: 2.9.1
 
-  '@aomex/serve-static@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))':
+  '@aomex/serve-static@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))':
     dependencies:
-      '@aomex/common': 4.13.0(typescript@7.0.2)
-      '@aomex/web': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))
+      '@aomex/common': 4.14.0(typescript@7.0.2)
+      '@aomex/web': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))
 
-  '@aomex/swagger-ui@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))':
+  '@aomex/swagger-ui@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))':
     dependencies:
-      '@aomex/common': 4.13.0(typescript@7.0.2)
-      '@aomex/serve-static': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))
-      '@aomex/web': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))
+      '@aomex/common': 4.14.0(typescript@7.0.2)
+      '@aomex/serve-static': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))
+      '@aomex/web': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))
       yaml: 2.9.1
 
-  '@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))':
+  '@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))':
     dependencies:
-      '@aomex/common': 4.13.0(typescript@7.0.2)
-      '@aomex/internal-file-import': 4.13.0
-      '@aomex/internal-tools': 4.13.0
-      '@aomex/logger': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))
+      '@aomex/common': 4.14.0(typescript@7.0.2)
+      '@aomex/internal-file-import': 4.14.0
+      '@aomex/internal-tools': 4.14.0
+      '@aomex/logger': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))
       '@types/accepts': 1.3.7
       '@types/formidable': 3.5.1
-      '@types/statuses': 2.0.6
       accepts: 1.3.8
       co-body: 6.2.0
       content-disposition: 3.1.0
@@ -4796,37 +4795,37 @@ snapshots:
       mime-types: 3.0.2
       path-to-regexp: 9.0.0
       qs: 6.17.1
-      statuses: 2.0.2
+      statuses: 3.0.0
       type-is: 2.1.0
       vary: 2.0.0
     transitivePeerDependencies:
       - supports-color
 
-  '@aomex/websocket-redis-hub@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/websocket@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))))':
+  '@aomex/websocket-redis-hub@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/websocket@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))))':
     dependencies:
-      '@aomex/common': 4.13.0(typescript@7.0.2)
-      '@aomex/websocket': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))
+      '@aomex/common': 4.14.0(typescript@7.0.2)
+      '@aomex/websocket': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))
       ioredis: 6.1.0
     transitivePeerDependencies:
       - supports-color
 
-  '@aomex/websocket-ws-transport@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))(@aomex/websocket@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))))':
+  '@aomex/websocket-ws-transport@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))(@aomex/websocket@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))))':
     dependencies:
-      '@aomex/common': 4.13.0(typescript@7.0.2)
-      '@aomex/web': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))
-      '@aomex/websocket': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))
+      '@aomex/common': 4.14.0(typescript@7.0.2)
+      '@aomex/web': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))
+      '@aomex/websocket': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))
       ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
 
-  '@aomex/websocket@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))(@aomex/web@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2))))':
+  '@aomex/websocket@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))':
     dependencies:
-      '@aomex/common': 4.13.0(typescript@7.0.2)
-      '@aomex/internal-file-import': 4.13.0
-      '@aomex/internal-tools': 4.13.0
-      '@aomex/logger': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))
-      '@aomex/web': 4.13.0(@aomex/common@4.13.0(typescript@7.0.2))(@aomex/logger@4.13.0(@aomex/common@4.13.0(typescript@7.0.2)))
+      '@aomex/common': 4.14.0(typescript@7.0.2)
+      '@aomex/internal-file-import': 4.14.0
+      '@aomex/internal-tools': 4.14.0
+      '@aomex/logger': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))
+      '@aomex/web': 4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))
 
   '@asyncapi/specs@6.11.1':
     dependencies:
@@ -6050,8 +6049,6 @@ snapshots:
   '@types/react@19.3.0':
     dependencies:
       csstype: 3.2.3
-
-  '@types/statuses@2.0.6': {}
 
   '@types/urijs@1.19.26': {}
 
@@ -8087,6 +8084,8 @@ snapshots:
   standard-as-callback@2.1.0: {}
 
   statuses@2.0.2: {}
+
+  statuses@3.0.0: {}
 
   std-env@3.10.0: {}
 

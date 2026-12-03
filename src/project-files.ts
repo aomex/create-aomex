@@ -423,9 +423,6 @@ ${oauthConfigDeploy}${loggerConfigValue}};
 import { createEnvReader } from '@aomex/common';
 import { baseConfig, type AppConfig, type EnvSecrets } from './shared';
 
-/** 加载项目根目录 .env 到 process.env */
-process.loadEnvFile('.env');
-
 const secrets = createEnvReader<EnvSecrets>(process.env);
 
 export const development: AppConfig = {
@@ -914,6 +911,7 @@ coverage/
           hasCron,
           orm: options.orm,
           cluster: options.cluster,
+          packageManager: options.packageManager,
         }),
       ),
     );
@@ -925,6 +923,7 @@ coverage/
           hasCron,
           orm: options.orm,
           cluster: options.cluster,
+          packageManager: options.packageManager,
         }),
       ),
     );
@@ -932,15 +931,38 @@ coverage/
       'scripts/build-in-docker.sh',
       sh(generateBuildInDockerScript(options.packageManager)),
     );
-    add('scripts/deploy.mjs', text(generateDockerDeployScript()));
+    add(
+      'scripts/deploy.mjs',
+      text(
+        generateDockerDeployScript({ packageManager: options.packageManager }),
+      ),
+    );
     add('scripts/deploy-api.mjs', text(generateDockerDeployApiScript()));
     if (hasCron) {
-      add('scripts/deploy-cron.mjs', text(generateDockerDeployCronScript()));
+      add(
+        'scripts/deploy-cron.mjs',
+        text(
+          generateDockerDeployCronScript({
+            packageManager: options.packageManager,
+          }),
+        ),
+      );
       add(
         'scripts/docker-cron-stats.mjs',
-        text(generateDockerCronStatsScript()),
+        text(
+          generateDockerCronStatsScript({
+            packageManager: options.packageManager,
+          }),
+        ),
       );
-      add('scripts/docker-cron-stop.mjs', text(generateDockerCronStopScript()));
+      add(
+        'scripts/docker-cron-stop.mjs',
+        text(
+          generateDockerCronStopScript({
+            packageManager: options.packageManager,
+          }),
+        ),
+      );
     }
   }
 

@@ -4,8 +4,7 @@ WORKDIR /codes
 
 ENV PORT=3000
 ENV NODE_ENV=production
-ENV PATH="$PATH:/codes/node_modules/.bin"
 
 RUN sh scripts/build-in-docker.sh
 
-CMD ["node", "--config-file=node.config.json", "src/web.js"]
+CMD ["node", "--config-file=node.config.json", "--env-file-if-exists=.env", "src/web.js"]

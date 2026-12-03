@@ -31,7 +31,7 @@ ignoreExit(() =>
     'cron',
     '/bin/sh',
     '-c',
-    'aomex cron:stop',
+    'yarn aomex cron:stop',
   ),
 );
-sudoDocker('compose', '--file', composeFile, 'stop', 'cron', '--timeout', '1');
+sudoDocker('compose', '--file', composeFile, 'stop', 'cron', '--timeout', '0');

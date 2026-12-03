@@ -19,4 +19,6 @@ const ignoreExit = (fn, codes = [130]) => {
 };
 
 // exit 130 SIGINT
-ignoreExit(() => sudoDocker('compose', 'exec', '-T', 'cron', '/bin/sh', '-c', 'aomex cron:stats'));
+ignoreExit(() =>
+  sudoDocker('compose', 'exec', '-T', 'cron', '/bin/sh', '-c', 'yarn aomex cron:stats'),
+);

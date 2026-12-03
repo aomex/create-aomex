@@ -233,7 +233,7 @@ export interface ScaffoldOptions {
   language: DefaultLanguage;
   /** 是否生成 Docker 部署产物（Dockerfile / deploy compose / deploy 脚本） */
   docker: boolean;
-  /** IANA 时区：只写入 .env*（Docker compose env_file / loadEnvFile / 本地 start 共用） */
+  /** IANA 时区：只写入 .env*（Docker compose env_file / --env-file / 本地 start 共用） */
   timezone: string;
   /** 集群方案（勿叠用多种） */
   cluster: ClusterStrategy;

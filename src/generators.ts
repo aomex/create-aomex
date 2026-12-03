@@ -2569,7 +2569,7 @@ if (existsSync('prisma/migrations')) {
   const childrenEntries = [
     ...(opts.hasWeb
       ? [
-          `spawn('node', ['--config-file=node.config.json', '--import', 'tsx/esm', '--watch', '--watch-path=src', 'src/web.ts'], spawnOpts)`,
+          `spawn('node', ['--config-file=node.config.json', '--env-file=.env', '--import', 'tsx/esm', '--watch', '--watch-path=src', '--watch-path=.env', 'src/web.ts'], spawnOpts)`,
         ]
       : []),
     ...(opts.hasCron
@@ -2737,16 +2737,18 @@ export const generateDeployCompose = (opts: {
   hasCron: boolean;
   orm: Orm;
   cluster: ClusterStrategy;
+  packageManager: PackageManager;
 }): string => {
   const image = `{{projectName}}:${opts.env}`;
   const envFile = `.env.${opts.env}`;
+  const exec = packageManagerExec(opts.packageManager);
   const migration =
     opts.orm === 'prisma'
       ? `  migration:
     image: ${image}
     env_file:
       - ${envFile}
-    command: prisma migrate deploy
+    command: ${exec} prisma migrate deploy
 `
       : '';
   const cron = opts.hasCron
@@ -2754,8 +2756,9 @@ export const generateDeployCompose = (opts: {
     image: ${image}
     env_file:
       - ${envFile}
+    # tini 作 PID 1：转发停机信号、回收任务子进程僵尸
     init: true
-    command: aomex cron:start
+    command: ${exec} aomex cron:start
     restart: unless-stopped
 `
     : '';
@@ -3007,8 +3010,12 @@ export const generatePackageJson = (opts: {
   const { docker, cluster } = opts.scaffoldOptions;
   const scripts: Record<string, string> = {
     start: 'node scripts/start.mjs',
-    prepare: 'husky || true',
   };
+  if (opts.scaffoldOptions.platforms.includes('console')) {
+    scripts['aomex'] =
+      'node --config-file=node.config.json --env-file-if-exists=.env ./node_modules/@aomex/console/bin.mjs';
+  }
+  scripts['prepare'] = 'husky || true';
 
   if (docker) {
     scripts['deploy:production'] = 'node scripts/deploy.mjs production';
@@ -3133,8 +3140,8 @@ export const generateDockerfile = (
 ): string => {
   const cmd =
     cluster === 'pm2'
-      ? `CMD ["pm2-runtime", "ecosystem.config.cjs"]`
-      : `CMD ["node", "--config-file=node.config.json", "src/web.js"]`;
+      ? `CMD ["./node_modules/.bin/pm2-runtime", "ecosystem.config.cjs"]`
+      : `CMD ["node", "--config-file=node.config.json", "--env-file-if-exists=.env", "src/web.js"]`;
 
   return `FROM node:{{nodeVersion}}
 COPY . /codes
@@ -3142,7 +3149,6 @@ WORKDIR /codes
 
 ENV PORT=3000
 ENV NODE_ENV=${env}
-ENV PATH="$PATH:/codes/node_modules/.bin"
 
 RUN sh scripts/build-in-docker.sh
 
@@ -3192,14 +3198,18 @@ const isCronRunning = (composeFile) => {
 const gracefulCronStop = (composeFile) => {
   if (!isCronRunning(composeFile)) return;
   ignoreExit(() =>
-    sudoDocker('compose', '--file', composeFile, 'exec', '-T', 'cron', '/bin/sh', '-c', 'aomex cron:stop'),
+    sudoDocker('compose', '--file', composeFile, 'exec', '-T', 'cron', '/bin/sh', '-c', '{{pmExec}} aomex cron:stop'),
   );
-  sudoDocker('compose', '--file', composeFile, 'stop', 'cron', '--timeout', '1');
+  sudoDocker('compose', '--file', composeFile, 'stop', 'cron', '--timeout', '0');
 };
 `;
 
-export const generateDockerDeployScript =
-  (): string => `${dockerRunHelpers}${dockerCronHelpers}
+const dockerCronHelpersWithExec = (pm: PackageManager): string =>
+  dockerCronHelpers.replaceAll('{{pmExec}}', packageManagerExec(pm));
+
+export const generateDockerDeployScript = (opts: {
+  packageManager: PackageManager;
+}): string => `${dockerRunHelpers}${dockerCronHelpersWithExec(opts.packageManager)}
 const env = process.argv[2];
 if (!env) {
   console.error('usage: node scripts/deploy.mjs <production|integration>');
@@ -3228,8 +3238,9 @@ sudoDocker('build', '--tag', \`\${projectName}:\${env}\`, '--file', \`Dockerfile
 sudoDocker('compose', '--file', composeFile, 'up', 'api', '-d');
 `;
 
-export const generateDockerDeployCronScript =
-  (): string => `${dockerRunHelpers}${dockerCronHelpers}
+export const generateDockerDeployCronScript = (opts: {
+  packageManager: PackageManager;
+}): string => `${dockerRunHelpers}${dockerCronHelpersWithExec(opts.packageManager)}
 const env = process.argv[2];
 if (!env) {
   console.error('usage: node scripts/deploy-cron.mjs <production|integration>');
@@ -3244,22 +3255,32 @@ gracefulCronStop(composeFile);
 sudoDocker('compose', '--file', composeFile, 'up', 'cron', '-d');
 `;
 
-export const generateDockerCronStatsScript = (): string => `${dockerRunHelpers}
+export const generateDockerCronStatsScript = (opts: {
+  packageManager: PackageManager;
+}): string => {
+  const exec = packageManagerExec(opts.packageManager);
+  return `${dockerRunHelpers}
 // exit 130 SIGINT
 ignoreExit(() =>
-  sudoDocker('compose', 'exec', '-T', 'cron', '/bin/sh', '-c', 'aomex cron:stats'),
+  sudoDocker('compose', 'exec', '-T', 'cron', '/bin/sh', '-c', '${exec} aomex cron:stats'),
 );
 `;
+};
 
-export const generateDockerCronStopScript = (): string => `${dockerRunHelpers}
+export const generateDockerCronStopScript = (opts: {
+  packageManager: PackageManager;
+}): string => {
+  const exec = packageManagerExec(opts.packageManager);
+  return `${dockerRunHelpers}
 const composeFile = 'docker-compose-production.yml';
 
 // exit 130 SIGINT；再 compose stop，避免 unless-stopped 把容器再次拉起
 ignoreExit(() =>
-  sudoDocker('compose', '--file', composeFile, 'exec', '-T', 'cron', '/bin/sh', '-c', 'aomex cron:stop'),
+  sudoDocker('compose', '--file', composeFile, 'exec', '-T', 'cron', '/bin/sh', '-c', '${exec} aomex cron:stop'),
 );
-sudoDocker('compose', '--file', composeFile, 'stop', 'cron', '--timeout', '1');
+sudoDocker('compose', '--file', composeFile, 'stop', 'cron', '--timeout', '0');
 `;
+};
 
 export const generateBuildInDockerScript = (pm: PackageManager): string => {
   const exec = packageManagerExec(pm);

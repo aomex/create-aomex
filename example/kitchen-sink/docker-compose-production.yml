@@ -3,7 +3,7 @@ services:
     image: snapshot-demo:production
     env_file:
       - .env.production
-    command: prisma migrate deploy
+    command: pnpm prisma migrate deploy
   api:
     image: snapshot-demo:production
     env_file:
@@ -20,6 +20,7 @@ services:
     image: snapshot-demo:production
     env_file:
       - .env.production
+    # tini 作 PID 1：转发停机信号、回收任务子进程僵尸
     init: true
-    command: aomex cron:start
+    command: pnpm aomex cron:start
     restart: unless-stopped
