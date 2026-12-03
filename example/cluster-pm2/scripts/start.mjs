@@ -1,19 +1,28 @@
 import { execSync, spawn } from 'node:child_process';
+import { copyFileSync, existsSync } from 'node:fs';
 import process from 'node:process';
 import { sleep } from '@aomex/common';
+
+if (!existsSync('.env')) {
+  copyFileSync('.env.example', '.env');
+}
 
 execSync('docker compose -f docker-compose.yml up --wait', { stdio: 'inherit' });
 const healthCheck = execSync('docker compose -f docker-compose.yml ps', { encoding: 'utf8' });
 if (healthCheck.includes('unhealthy')) process.exit(1);
 
 // detached：避免终端 SIGINT 同时打到 --watch watcher/worker
-// NODE_OPTIONS：关停超时未退出时 dump（@aomex-contrib/why-running）
+// NODE_OPTIONS：本地 DX（trace-warnings；关停超时 dump：@aomex-contrib/why-running）
 const spawnOpts = {
   detached: true,
   stdio: ['ignore', 'inherit', 'inherit'],
   env: {
     ...process.env,
-    NODE_OPTIONS: [process.env.NODE_OPTIONS, '--import @aomex-contrib/why-running/register']
+    NODE_OPTIONS: [
+      process.env.NODE_OPTIONS,
+      '--trace-warnings',
+      '--import @aomex-contrib/why-running/register',
+    ]
       .filter(Boolean)
       .join(' '),
   },
