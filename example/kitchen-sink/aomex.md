@@ -337,9 +337,19 @@ commander.create('daily', {
 // 特性开关：disabled: process.env['FEATURE_X'] !== '1'
 ```
 
-- 文件 `*.cmd.ts`，`export const commander`。手动跑：`pnpm aomex report:daily`（或项目包管理器等价命令）；`pnpm aomex -h` 看列表。
+- 文件 `*.cmd.ts`，`export const commander`。手动跑：`pnpm aomex report:daily`（或项目包管理器等价命令）；`pnpm aomex -h` 看列表。`pnpm aomex` 走 `package.json` → `scripts.aomex`（已带 `--config-file` / `--env-file-if-exists`），不要直接当裸 bin 用。
 - 长循环听停：`while (ctx.cron.isAlive()) { … }`（`aomex cron:stop` 后变 false）。本轮窗内做完就收：查 `ctx.cron.isCurrentEpoch()` 再 break。
 - 默认 `concurrent: 1` 防重叠；长任务跨点可加大 `concurrent` / `waitingTimeout`。定时参数走同一套 `options()`，用 `cron({ ..., args: ['--verbose'] })` 传入。
+- **容器里停 cron**：用项目脚本 `pnpm cron:stop`（`scripts/docker-cron-stop.mjs`：先 `aomex cron:stop` 再 `compose stop`），勿直接 `docker kill` / 只停容器。
+
+### `.env` 谁加载
+
+| 场景                | 方式                                                               |
+| ------------------- | ------------------------------------------------------------------ |
+| 本地 `start` 的 web | Node `--env-file=.env`                                             |
+| `pnpm aomex …`      | `scripts.aomex` 里 `--env-file-if-exists=.env`                     |
+| Docker api/cron     | compose `env_file: .env.production` 等（镜像内尽量不 COPY `.env`） |
+| Prisma CLI          | `prisma.config.ts` 的 `loadEnvFile`（仅 CLI；业务进程不靠它）      |
 
 ## 中间件（自写业务中间件时）
 

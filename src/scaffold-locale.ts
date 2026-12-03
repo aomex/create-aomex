@@ -89,7 +89,6 @@ type ReadmeOpts = {
   prismaDatabase?: PrismaDatabase;
   auth: AuthStrategy[];
   oauth2Presets: OAuth2Preset[];
-  docker: boolean;
   timezone: string;
   cluster: ClusterStrategy;
 };
@@ -255,24 +254,24 @@ const buildTree = (opts: ReadmeOpts, zh: boolean): string => {
       'docker-compose.yml',
       zh ? '本地依赖（数据库 / Redis）' : 'Local deps (DB / Redis)',
     ),
+    note(
+      'docker-compose-*.yml',
+      zh ? '集成 / 生产部署编排' : 'Integration / production compose',
+    ),
+    note(
+      'Dockerfile.*',
+      zh ? '集成 / 生产镜像' : 'Integration / production images',
+    ),
   );
-
-  if (opts.docker) {
-    lines.push(
-      note(
-        'docker-compose-*.yml',
-        zh ? '集成 / 生产部署编排' : 'Integration / production compose',
-      ),
-      note(
-        'Dockerfile.*',
-        zh ? '集成 / 生产镜像' : 'Integration / production images',
-      ),
-    );
-  }
 
   if (opts.cluster === 'pm2') {
     lines.push(
-      note('ecosystem.config.cjs', zh ? 'PM2 进程配置' : 'PM2 process file'),
+      note(
+        'ecosystem.config.mjs',
+        zh
+          ? 'pm2-runtime 进程配置（ESM，容器 CMD）'
+          : 'pm2-runtime process file (ESM, container CMD)',
+      ),
     );
   }
 
@@ -304,62 +303,39 @@ const buildScriptsTable = (opts: ReadmeOpts, zh: boolean): string => {
     ],
   ];
 
-  if (opts.docker) {
+  rows.push(
+    [
+      `${pm} deploy:integration`,
+      zh ? '部署到集成环境' : 'Deploy to integration',
+    ],
+    [`${pm} deploy:production`, zh ? '部署到生产环境' : 'Deploy to production'],
+    [
+      `${pm} deploy:api`,
+      zh
+        ? '仅重建并重启 api（默认 production；可传 integration）'
+        : 'Rebuild/restart api (default production; pass integration)',
+    ],
+  );
+  if (opts.hasCron) {
+    rows.push([
+      `${pm} deploy:cron`,
+      zh
+        ? '仅重建并重启 cron（默认 production；可传 integration）'
+        : 'Rebuild/restart cron (default production; pass integration)',
+    ]);
     rows.push(
       [
-        `${pm} deploy:integration`,
-        zh ? '部署到集成环境' : 'Deploy to integration',
-      ],
-      [
-        `${pm} deploy:production`,
-        zh ? '部署到生产环境' : 'Deploy to production',
-      ],
-      [
-        `${pm} deploy:api`,
-        zh ? '仅重建并重启 api 容器' : 'Rebuild/restart api only',
-      ],
-    );
-    if (opts.hasCron) {
-      rows.push([
-        `${pm} deploy:cron`,
-        zh ? '仅重建并重启 cron 容器' : 'Rebuild/restart cron only',
-      ]);
-      rows.push(
-        [`${pm} cron:stats`, zh ? '查看定时任务状态' : 'Show cron job stats'],
-        [`${pm} cron:stop`, zh ? '停止定时任务' : 'Stop cron jobs'],
-      );
-    }
-  } else {
-    rows.push(
-      [
-        `${pm} deploy:integration`,
+        `${pm} cron:stats`,
         zh
-          ? '同步环境变量并用 tsx 启动（集成）'
-          : 'Sync env and start with tsx (integration)',
+          ? '查看正在运行的 cron 状态（自动识别 production/integration compose）'
+          : 'Cron stats (auto-detect running production/integration compose)',
       ],
       [
-        `${pm} deploy:production`,
+        `${pm} cron:stop`,
         zh
-          ? '同步环境变量并用 tsx 启动（生产）'
-          : 'Sync env and start with tsx (production)',
+          ? '优雅停止正在运行的 cron（自动识别 production/integration compose）'
+          : 'Graceful stop cron (auto-detect running production/integration compose)',
       ],
-    );
-  }
-
-  if (opts.cluster === 'pm2') {
-    rows.push(
-      [
-        `${pm} pm2:start`,
-        zh
-          ? opts.docker
-            ? 'PM2 启动（编译后的 src/web.js）'
-            : 'PM2 启动（tsx 直接跑 src/web.ts）'
-          : opts.docker
-            ? 'PM2 start (built src/web.js)'
-            : 'PM2 start (tsx src/web.ts)',
-      ],
-      [`${pm} pm2:reload`, zh ? 'PM2 零停机重载' : 'PM2 zero-downtime reload'],
-      [`${pm} pm2:stop`, zh ? 'PM2 停止' : 'PM2 stop'],
     );
   }
 
@@ -382,14 +358,12 @@ export const generateReadme = (opts: {
   prismaDatabase?: PrismaDatabase;
   auth?: AuthStrategy[];
   oauth2Presets?: OAuth2Preset[];
-  docker?: boolean;
   timezone: string;
   cluster?: ClusterStrategy;
 }): string => {
   const zh = isChineseLanguage(opts.language);
   const pm = opts.packageManager as PackageManager;
   const orm: Orm = opts.orm ?? (opts.hasPrisma ? 'prisma' : 'none');
-  const docker = opts.docker ?? true;
   const cluster = opts.cluster ?? 'none';
   const auth = opts.auth ?? [];
   const oauth2Presets = opts.oauth2Presets ?? [];
@@ -407,7 +381,6 @@ export const generateReadme = (opts: {
     prismaDatabase: opts.prismaDatabase,
     auth,
     oauth2Presets,
-    docker,
     timezone: opts.timezone,
     cluster,
   };
@@ -416,17 +389,7 @@ export const generateReadme = (opts: {
   const docsFile = docsMiddlewareFile(opts.docsUI);
   const platformName = platformsLabel(platforms, zh);
 
-  const bareDeployHintZh =
-    cluster === 'pm2'
-      ? '会同步 `.env.*`，并用 PM2 + tsx 直接跑 `src/web.ts`（与本地一致，不编译）。'
-      : '会同步 `.env.*`，并用 tsx 直接跑 `src/web.ts`（与本地一致，不编译）。';
-  const bareDeployHintEn =
-    cluster === 'pm2'
-      ? 'Syncs `.env.*`, then PM2 + tsx runs `src/web.ts` (same as local, no compile).'
-      : 'Syncs `.env.*`, then tsx runs `src/web.ts` (same as local, no compile).';
-
-  const deploySectionZh = docker
-    ? `## 部署
+  const deploySectionZh = `## 部署
 
 集成环境：
 
@@ -441,26 +404,17 @@ ${pm} deploy:production
 \`\`\`
 
 镜像构建与容器编排见 \`Dockerfile.*\`、\`docker-compose-*.yml\`。
+${
+  cluster === 'pm2'
+    ? `
+### PM2（pm2-runtime）
+
+本方案在**容器内**用 \`pm2-runtime\` + \`ecosystem.config.mjs\` 做单容器多进程（Dockerfile \`CMD\` 已写好）。本地 \`${pm} start\` 仍是单进程开发；生产用 \`${pm} deploy:*\`。勿再叠 clusterListen / \`compose --scale\`，也不要在宿主机 \`pm2 start\`。
 `
-    : `## 部署
+    : ''
+}`;
 
-集成环境：
-
-\`\`\`bash
-${pm} deploy:integration
-\`\`\`
-
-生产环境：
-
-\`\`\`bash
-${pm} deploy:production
-\`\`\`
-
-${bareDeployHintZh}
-`;
-
-  const deploySectionEn = docker
-    ? `## Deploy
+  const deploySectionEn = `## Deploy
 
 Integration:
 
@@ -475,23 +429,15 @@ ${pm} deploy:production
 \`\`\`
 
 See \`Dockerfile.*\` and \`docker-compose-*.yml\` for images and orchestration.
+${
+  cluster === 'pm2'
+    ? `
+### PM2 (pm2-runtime)
+
+In **containers**, \`pm2-runtime\` + \`ecosystem.config.mjs\` run a multi-process cluster (Dockerfile \`CMD\`). Local \`${pm} start\` stays single-process; production uses \`${pm} deploy:*\`. Do not also use clusterListen / \`compose --scale\`, and do not \`pm2 start\` on the host.
 `
-    : `## Deploy
-
-Integration:
-
-\`\`\`bash
-${pm} deploy:integration
-\`\`\`
-
-Production:
-
-\`\`\`bash
-${pm} deploy:production
-\`\`\`
-
-${bareDeployHintEn}
-`;
+    : ''
+}`;
 
   if (zh) {
     const docsParts: string[] = [];
@@ -529,7 +475,7 @@ ${docsParts.join('\n')}
 | ORM | ${ormLabel(orm, opts.prismaDatabase, true)} |
 | 认证 | ${enableWeb ? authLabel(readme.auth, readme.oauth2Presets, true) : '—'} |
 | 文档 UI | ${docsName || (enableWebsocket ? 'AsyncAPI UI' : '无')} |
-| 部署方式 | ${docker ? 'Docker' : cluster === 'pm2' ? 'PM2' : '裸机 / 进程'} |
+| 部署方式 | Docker${cluster === 'cluster-listen' ? '（clusterListen）' : cluster === 'pm2' ? '（pm2-runtime）' : ''} |
 | 时区 | ${readme.timezone} |
 | 定时任务 | ${opts.hasCron ? '已启用' : '未启用'} |
 
@@ -538,7 +484,8 @@ ${docsParts.join('\n')}
 1. Node.js 版本见 \`package.json\` → \`engines.node\`；共用运行参数见 \`node.config.json\`（启动需 \`--config-file=node.config.json\`）
 2. 安装 [Docker](https://www.docker.com/) 或 [OrbStack](https://orbstack.dev/)（本地 \`docker-compose.yml\` 用于数据库 / Redis）
 3. 复制环境变量：\`cp .env.example .env\`（按需修改）
-4. 安装依赖：
+4. **\`.env\` 由谁加载**：本地 \`start\` / \`aomex\` 脚本用 Node \`--env-file*\`；Docker 部署靠 compose \`env_file\`（镜像内尽量不要 COPY \`.env\`）；Prisma CLI 单独在 \`prisma.config.ts\` 里 \`loadEnvFile\`（仅 migrate/generate，业务进程不走这条）
+5. 安装依赖：
 
 \`\`\`bash
 ${pm} install
@@ -602,7 +549,7 @@ Node.js server scaffolded with [aomex](https://aomex.js.org). Read the docs befo
 | ORM | ${ormLabel(orm, opts.prismaDatabase)} |
 | Auth | ${enableWeb ? authLabel(readme.auth, readme.oauth2Presets) : '—'} |
 | Docs UI | ${docsName || (enableWebsocket ? 'AsyncAPI UI' : 'None')} |
-| Deploy | ${docker ? 'Docker' : cluster === 'pm2' ? 'PM2' : 'Bare metal'} |
+| Deploy | Docker${cluster === 'cluster-listen' ? ' (clusterListen)' : cluster === 'pm2' ? ' (pm2-runtime)' : ''} |
 | Timezone | ${readme.timezone} |
 | Cron | ${opts.hasCron ? 'Enabled' : 'Disabled'} |
 
@@ -611,7 +558,8 @@ Node.js server scaffolded with [aomex](https://aomex.js.org). Read the docs befo
 1. Node.js version: \`package.json\` → \`engines.node\`; shared runtime flags: \`node.config.json\` (start with \`--config-file=node.config.json\`)
 2. Install [Docker](https://www.docker.com/) or [OrbStack](https://orbstack.dev/) (local \`docker-compose.yml\` for DB / Redis)
 3. Copy env: \`cp .env.example .env\` (edit as needed)
-4. Install deps:
+4. **Who loads \`.env\`**: local \`start\` / \`aomex\` use Node \`--env-file*\`; Docker deploy uses compose \`env_file\` (avoid COPY \`.env\` into the image); Prisma CLI loads via \`loadEnvFile\` in \`prisma.config.ts\` only (migrate/generate — not app processes)
+5. Install deps:
 
 \`\`\`bash
 ${pm} install
@@ -658,7 +606,6 @@ export const generateReadmeFromOptions = (
     prismaDatabase: options.prismaDatabase,
     auth: options.auth,
     oauth2Presets: options.oauth2Presets,
-    docker: options.docker,
     timezone: options.timezone,
     cluster: options.cluster,
   });

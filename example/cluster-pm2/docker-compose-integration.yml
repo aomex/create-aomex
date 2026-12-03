@@ -8,7 +8,7 @@ services:
       nofile:
         soft: 65535
         hard: 65535
-    # 已用 PM2 cluster；勿再 --scale api / clusterListen
+    # 已用 pm2-runtime cluster；勿再 --scale api / clusterListen
     ports:
       - 3000:3000
   cron:

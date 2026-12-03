@@ -233,6 +233,9 @@ importers:
       '@aomex-contrib/oauth2-google':
         specifier: 0.1.0
         version: 0.1.0(@aomex/oauth2-client@4.14.0(@aomex/cache@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))))
+      '@aomex-contrib/why-running':
+        specifier: 0.1.0
+        version: 0.1.0
       '@aomex/abuse':
         specifier: 4.14.0
         version: 4.14.0(@aomex/cache@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))(@aomex/websocket@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))))
@@ -403,6 +406,9 @@ packages:
     resolution: {integrity: sha512-90gE55yxNDYozWj7mOHgonXfz2RGwUsBWvZQue6Khdp01UInKlDr98VlQUhn/Mc4uNnroKuUWcIPHBa+o4dvzQ==}
     peerDependencies:
       '@aomex/oauth2-client': ^4.3.0
+
+  '@aomex-contrib/why-running@0.1.0':
+    resolution: {integrity: sha512-DU3sQJBN467vLIUPpY8ou43uo1+yu+zgCoLQaHszrxGu6L05lNalPXdNJUfE++s5ZnPkUwdxCTZudhhBjCZ1sg==}
 
   '@aomex/abuse@4.14.0':
     resolution: {integrity: sha512-GeVb6D5n1w2gVwt6Qal43BTN8TnkQK2jg7FlcnamvqUFXERBsEV8Ypr4dnZapmu5LKf1ZOoY5vIPYg2kVGuY8A==}
@@ -4503,6 +4509,8 @@ snapshots:
   '@aomex-contrib/oauth2-preset@0.1.0(@aomex/oauth2-client@4.14.0(@aomex/cache@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))))':
     dependencies:
       '@aomex/oauth2-client': 4.14.0(@aomex/cache@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))
+
+  '@aomex-contrib/why-running@0.1.0': {}
 
   '@aomex/abuse@4.14.0(@aomex/cache@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))))(@aomex/websocket@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))(@aomex/web@4.14.0(@aomex/common@4.14.0(typescript@7.0.2))(@aomex/logger@4.14.0(@aomex/common@4.14.0(typescript@7.0.2)))))':
     dependencies:

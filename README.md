@@ -42,7 +42,6 @@ pnpm start   # 或 yarn start / npm start
 | `--logger`              | 日志出口（不询问；默认 `console,file`）                                                                                                          | `--logger=console,file,sentry`                                 |
 | `--console-middlewares` | Console 插件；`cron` 始终安装，可追加                                                                                                            | `--console-middlewares=openapi`                                |
 | `--lang`                | 默认语言（不询问；默认本机 locale，匹配不到则 `en-US`）                                                                                          | `--lang=zh-CN`                                                 |
-| `--docker`              | 是否生成 Docker 生产部署产物（默认 `true`，不询问）                                                                                              | `--docker=true` \| `false`                                     |
 | `--tz` / `--timezone`   | 进程时区                                                                                                                                         | `--tz=Asia/Shanghai`                                           |
 | `--cluster`             | 集群方案（不询问；默认单进程 `none`，勿叠用）                                                                                                    | `--cluster=none` \| `cluster-listen` \| `pm2`                  |
 
@@ -57,7 +56,6 @@ pnpm create aomex@latest -- \
   --auth=bearer \
   --docs=scalar \
   --lang=zh-CN \
-  --docker=true \
   --tz=Asia/Shanghai \
   --web-plugins=access-log,async-trace \
   --logger=console,file \

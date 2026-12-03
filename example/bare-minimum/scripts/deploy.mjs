@@ -1,37 +1,67 @@
-import { execSync, spawn } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import process from 'node:process';
 
+const run = (file, args) => {
+  console.log('+', file, ...args);
+  execFileSync(file, args, { stdio: 'inherit' });
+};
+
+const sudoDocker = (...args) => run('sudo', ['docker', ...args]);
+
+/** aomex cron:stop / cron:stats 常以 exit 130（SIGINT）结束 */
+const ignoreExit = (fn, codes = [130]) => {
+  try {
+    fn();
+  } catch (err) {
+    const status = err && typeof err === 'object' && 'status' in err ? err.status : undefined;
+    if (!codes.includes(status)) throw err;
+  }
+};
+
+const isCronRunning = (composeFile) => {
+  try {
+    const out = execFileSync(
+      'sudo',
+      ['docker', 'compose', '--file', composeFile, 'ps', '--status', 'running', '--services'],
+      { encoding: 'utf8' },
+    );
+    return out
+      .split('\n')
+      .map((s) => s.trim())
+      .includes('cron');
+  } catch {
+    return false;
+  }
+};
+
+/** exit 130 SIGINT；再 compose stop，避免 unless-stopped 因主进程退出而把容器拉起 */
+const gracefulCronStop = (composeFile) => {
+  if (!isCronRunning(composeFile)) return;
+  ignoreExit(() =>
+    sudoDocker(
+      'compose',
+      '--file',
+      composeFile,
+      'exec',
+      '-T',
+      'cron',
+      '/bin/sh',
+      '-c',
+      'pnpm aomex cron:stop',
+    ),
+  );
+  sudoDocker('compose', '--file', composeFile, 'stop', 'cron', '--timeout', '0');
+};
+
 const env = process.argv[2];
-if (env !== 'production' && env !== 'integration') {
+if (!env) {
   console.error('usage: node scripts/deploy.mjs <production|integration>');
   process.exit(1);
 }
 
-const run = (cmd) => {
-  console.log('+', cmd);
-  execSync(cmd, { stdio: 'inherit', env: { ...process.env, NODE_ENV: env } });
-};
+const projectName = 'snapshot-demo';
+const composeFile = `docker-compose-${env}.yml`;
 
-const envFile = `.env.${env}`;
-if (!existsSync(envFile)) {
-  console.error(`missing ${envFile}`);
-  process.exit(1);
-}
-const envContent = readFileSync(envFile, 'utf8');
-writeFileSync(
-  '.env',
-  /^(NODE_ENV=)/m.test(envContent)
-    ? envContent.replace(/^NODE_ENV=.*$/m, `NODE_ENV=${env}`)
-    : `${envContent.trimEnd()}\nNODE_ENV=${env}\n`,
-);
-
-const child = spawn(
-  'node',
-  ['--config-file=node.config.json', '--import', 'tsx/esm', 'src/web.ts'],
-  { stdio: 'inherit', env: { ...process.env, NODE_ENV: env } },
-);
-child.on('exit', (code, signal) => {
-  if (signal) process.exit(1);
-  process.exit(code ?? 1);
-});
+sudoDocker('build', '--tag', `${projectName}:${env}`, '--file', `Dockerfile.${env}`, '.');
+gracefulCronStop(composeFile);
+sudoDocker('compose', '--file', composeFile, 'up', '-d', '--remove-orphans');

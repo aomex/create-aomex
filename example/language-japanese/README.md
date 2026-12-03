@@ -20,7 +20,8 @@ Node.js server scaffolded with [aomex](https://aomex.js.org). Read the docs befo
 1. Node.js version: `package.json` → `engines.node`; shared runtime flags: `node.config.json` (start with `--config-file=node.config.json`)
 2. Install [Docker](https://www.docker.com/) or [OrbStack](https://orbstack.dev/) (local `docker-compose.yml` for DB / Redis)
 3. Copy env: `cp .env.example .env` (edit as needed)
-4. Install deps:
+4. **Who loads `.env`**: local `start` / `aomex` use Node `--env-file*`; Docker deploy uses compose `env_file` (avoid COPY `.env` into the image); Prisma CLI loads via `loadEnvFile` in `prisma.config.ts` only (migrate/generate — not app processes)
+5. Install deps:
 
 ```bash
 pnpm install
@@ -40,15 +41,15 @@ This will:
 
 ## Scripts
 
-| Command                   | Description                        |
-| ------------------------- | ---------------------------------- |
-| `pnpm start`              | Start local deps + HTTP (and cron) |
-| `pnpm deploy:integration` | Deploy to integration              |
-| `pnpm deploy:production`  | Deploy to production               |
-| `pnpm deploy:api`         | Rebuild/restart api only           |
-| `pnpm deploy:cron`        | Rebuild/restart cron only          |
-| `pnpm cron:stats`         | Show cron job stats                |
-| `pnpm cron:stop`          | Stop cron jobs                     |
+| Command                   | Description                                                             |
+| ------------------------- | ----------------------------------------------------------------------- |
+| `pnpm start`              | Start local deps + HTTP (and cron)                                      |
+| `pnpm deploy:integration` | Deploy to integration                                                   |
+| `pnpm deploy:production`  | Deploy to production                                                    |
+| `pnpm deploy:api`         | Rebuild/restart api (default production; pass integration)              |
+| `pnpm deploy:cron`        | Rebuild/restart cron (default production; pass integration)             |
+| `pnpm cron:stats`         | Cron stats (auto-detect running production/integration compose)         |
+| `pnpm cron:stop`          | Graceful stop cron (auto-detect running production/integration compose) |
 
 ## Deploy
 

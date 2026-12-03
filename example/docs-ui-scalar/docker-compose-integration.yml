@@ -4,10 +4,14 @@ services:
     env_file:
       - .env.integration
     command: pnpm prisma migrate deploy
+    restart: 'no'
   api:
     image: snapshot-demo:integration
     env_file:
       - .env.integration
+    depends_on:
+      migration:
+        condition: service_completed_successfully
     restart: unless-stopped
     ulimits:
       nofile:
@@ -19,6 +23,9 @@ services:
     image: snapshot-demo:integration
     env_file:
       - .env.integration
+    depends_on:
+      migration:
+        condition: service_completed_successfully
     # tini 作 PID 1：转发停机信号、回收任务子进程僵尸
     init: true
     command: pnpm aomex cron:start

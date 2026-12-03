@@ -35,18 +35,14 @@ export const packageManagerExec = (pm: PackageManager): string => {
  * - npm  → package.json allowScripts
  * - yarn → package.json dependenciesMeta.*.built（Yarn 4.14+ 默认 enableScripts:false）
  */
-export const buildAllowInstallScripts = (opts: {
-  docker: boolean;
-}): Record<string, boolean> => {
+export const buildAllowInstallScripts = (): Record<string, boolean> => {
   const allow: Record<string, boolean> = {
     '@prisma/client': true,
     '@prisma/engines': true,
     '@scarf/scarf': false,
+    'esbuild': true,
     'prisma': true,
   };
-  if (opts.docker) {
-    allow['esbuild'] = true;
-  }
   return Object.fromEntries(
     Object.entries(allow).sort(([a], [b]) => a.localeCompare(b)),
   );
@@ -2742,6 +2738,13 @@ export const generateDeployCompose = (opts: {
   const image = `{{projectName}}:${opts.env}`;
   const envFile = `.env.${opts.env}`;
   const exec = packageManagerExec(opts.packageManager);
+  const migrationDepends =
+    opts.orm === 'prisma'
+      ? `    depends_on:
+      migration:
+        condition: service_completed_successfully
+`
+      : '';
   const migration =
     opts.orm === 'prisma'
       ? `  migration:
@@ -2749,6 +2752,7 @@ export const generateDeployCompose = (opts: {
     env_file:
       - ${envFile}
     command: ${exec} prisma migrate deploy
+    restart: "no"
 `
       : '';
   const cron = opts.hasCron
@@ -2756,7 +2760,7 @@ export const generateDeployCompose = (opts: {
     image: ${image}
     env_file:
       - ${envFile}
-    # tini 作 PID 1：转发停机信号、回收任务子进程僵尸
+${migrationDepends}    # tini 作 PID 1：转发停机信号、回收任务子进程僵尸
     init: true
     command: ${exec} aomex cron:start
     restart: unless-stopped
@@ -2768,7 +2772,7 @@ export const generateDeployCompose = (opts: {
       ? `    # 已用内置 clusterListen 吃满多核；勿再 --scale api / PM2 -i
 `
       : opts.cluster === 'pm2'
-        ? `    # 已用 PM2 cluster；勿再 --scale api / clusterListen
+        ? `    # 已用 pm2-runtime cluster；勿再 --scale api / clusterListen
 `
         : '';
 
@@ -2777,7 +2781,7 @@ ${migration}  api:
     image: ${image}
     env_file:
       - ${envFile}
-    restart: unless-stopped
+${migrationDepends}    restart: unless-stopped
     ulimits:
       nofile:
         soft: 65535
@@ -2787,26 +2791,18 @@ ${clusterHint}    ports:
 ${cron}`;
 };
 
-export const generatePm2Ecosystem = (opts: { docker: boolean }): string => {
-  // Docker 镜像内已是编译后的 JS；无 Docker 与本地一致直接跑 TS
-  const script = opts.docker ? 'src/web.js' : 'src/web.ts';
-  const nodeArgs = opts.docker
-    ? '--config-file=node.config.json'
-    : '--config-file=node.config.json --import tsx/esm';
-  return `module.exports = {
-  apps: [
-    {
-      name: 'api',
-      script: '${script}',
-      instances: 'max',
-      exec_mode: 'cluster',
-      // 勿与 clusterListen / 容器多副本叠用
-      node_args: '${nodeArgs}',
-    },
-  ],
-};
+/** 供容器 CMD pm2-runtime 使用（ESM；PM2 读 named export apps）；密钥多由 compose env_file 注入 */
+export const generatePm2Ecosystem = (): string => `export const apps = [
+  {
+    name: 'api',
+    script: 'src/web.js',
+    instances: 'max',
+    exec_mode: 'cluster',
+    // 由 Dockerfile CMD pm2-runtime 加载；勿与 clusterListen / 容器多副本叠用
+    node_args: '--config-file=node.config.json --env-file-if-exists=.env',
+  },
+];
 `;
-};
 
 export const generateDockerCompose = (
   projectName: string,
@@ -3007,7 +3003,6 @@ export const generatePackageJson = (opts: {
   /** prisma / @prisma/* 统一版本（由 resolvePrismaVersion 解析，仅 7.x）；非 prisma 可省略 */
   prismaVersion?: string;
 }): Record<string, any> => {
-  const { docker, cluster } = opts.scaffoldOptions;
   const scripts: Record<string, string> = {
     start: 'node scripts/start.mjs',
   };
@@ -3016,25 +3011,13 @@ export const generatePackageJson = (opts: {
       'node --config-file=node.config.json --env-file-if-exists=.env ./node_modules/@aomex/console/bin.mjs';
   }
   scripts['prepare'] = 'husky || true';
-
-  if (docker) {
-    scripts['deploy:production'] = 'node scripts/deploy.mjs production';
-    scripts['deploy:integration'] = 'node scripts/deploy.mjs integration';
-    scripts['deploy:api'] = 'node scripts/deploy-api.mjs production';
-    if (opts.hasCron) {
-      scripts['deploy:cron'] = 'node scripts/deploy-cron.mjs production';
-      scripts['cron:stats'] = 'node scripts/docker-cron-stats.mjs';
-      scripts['cron:stop'] = 'node scripts/docker-cron-stop.mjs';
-    }
-  } else {
-    scripts['deploy:production'] = 'node scripts/deploy.mjs production';
-    scripts['deploy:integration'] = 'node scripts/deploy.mjs integration';
-  }
-
-  if (cluster === 'pm2') {
-    scripts['pm2:start'] = 'pm2 start ecosystem.config.cjs';
-    scripts['pm2:reload'] = 'pm2 reload api';
-    scripts['pm2:stop'] = 'pm2 stop api';
+  scripts['deploy:production'] = 'node scripts/deploy.mjs production';
+  scripts['deploy:integration'] = 'node scripts/deploy.mjs integration';
+  scripts['deploy:api'] = 'node scripts/deploy-api.mjs production';
+  if (opts.hasCron) {
+    scripts['deploy:cron'] = 'node scripts/deploy-cron.mjs production';
+    scripts['cron:stats'] = 'node scripts/docker-cron-stats.mjs';
+    scripts['cron:stop'] = 'node scripts/docker-cron-stop.mjs';
   }
 
   const groups = buildDependencyGroups(
@@ -3065,7 +3048,7 @@ export const generatePackageJson = (opts: {
     packageManager = `yarn@${opts.packageManagerVersion}`;
   }
 
-  const installScriptPolicy = buildAllowInstallScripts({ docker });
+  const installScriptPolicy = buildAllowInstallScripts();
   // npm allowScripts / yarn dependenciesMeta 放末尾（pnpm 写在 pnpm-workspace.yaml；Yarn 无独立文件）
   const allowScripts =
     opts.packageManager === 'npm' ? installScriptPolicy : undefined;
@@ -3140,7 +3123,8 @@ export const generateDockerfile = (
 ): string => {
   const cmd =
     cluster === 'pm2'
-      ? `CMD ["./node_modules/.bin/pm2-runtime", "ecosystem.config.cjs"]`
+      ? `# 容器内用 pm2-runtime 作 PID 1（单容器多进程）；勿在宿主机再 pm2 start
+CMD ["./node_modules/.bin/pm2-runtime", "ecosystem.config.mjs"]`
       : `CMD ["node", "--config-file=node.config.json", "--env-file-if-exists=.env", "src/web.js"]`;
 
   return `FROM node:{{nodeVersion}}
@@ -3177,7 +3161,7 @@ const ignoreExit = (fn, codes = [130]) => {
 };
 `;
 
-const dockerCronHelpers = `
+const dockerCronIsRunningHelper = `
 const isCronRunning = (composeFile) => {
   try {
     const out = execFileSync(
@@ -3193,23 +3177,45 @@ const isCronRunning = (composeFile) => {
     return false;
   }
 };
+`;
 
+const dockerCronDetectHelpers = `${dockerCronIsRunningHelper}
+const CRON_COMPOSE_CANDIDATES = [
+  'docker-compose-production.yml',
+  'docker-compose-integration.yml',
+];
+
+/** 探测当前哪份部署 compose 里的 cron 在跑（勿用本地 docker-compose.yml） */
+const resolveRunningCronComposeFiles = () =>
+  CRON_COMPOSE_CANDIDATES.filter((file) => isCronRunning(file));
+`;
+
+/** exit 130 SIGINT；再 compose stop（依赖同文件内的 isCronRunning） */
+const dockerCronGracefulStopFn = (pm: PackageManager): string => {
+  const exec = packageManagerExec(pm);
+  return `
 /** exit 130 SIGINT；再 compose stop，避免 unless-stopped 因主进程退出而把容器拉起 */
 const gracefulCronStop = (composeFile) => {
   if (!isCronRunning(composeFile)) return;
   ignoreExit(() =>
-    sudoDocker('compose', '--file', composeFile, 'exec', '-T', 'cron', '/bin/sh', '-c', '{{pmExec}} aomex cron:stop'),
+    sudoDocker('compose', '--file', composeFile, 'exec', '-T', 'cron', '/bin/sh', '-c', '${exec} aomex cron:stop'),
   );
   sudoDocker('compose', '--file', composeFile, 'stop', 'cron', '--timeout', '0');
 };
 `;
+};
 
-const dockerCronHelpersWithExec = (pm: PackageManager): string =>
-  dockerCronHelpers.replaceAll('{{pmExec}}', packageManagerExec(pm));
+/** deploy / deploy-cron：环境由 argv 指定，只需按给定 compose 优雅停 */
+const dockerCronStopHelpers = (pm: PackageManager): string =>
+  `${dockerCronIsRunningHelper}${dockerCronGracefulStopFn(pm)}`;
+
+/** cron:stop：无 argv，需探测哪份 compose 在跑 */
+const dockerCronStopWithDetectHelpers = (pm: PackageManager): string =>
+  `${dockerCronDetectHelpers}${dockerCronGracefulStopFn(pm)}`;
 
 export const generateDockerDeployScript = (opts: {
   packageManager: PackageManager;
-}): string => `${dockerRunHelpers}${dockerCronHelpersWithExec(opts.packageManager)}
+}): string => `${dockerRunHelpers}${dockerCronStopHelpers(opts.packageManager)}
 const env = process.argv[2];
 if (!env) {
   console.error('usage: node scripts/deploy.mjs <production|integration>');
@@ -3240,7 +3246,7 @@ sudoDocker('compose', '--file', composeFile, 'up', 'api', '-d');
 
 export const generateDockerDeployCronScript = (opts: {
   packageManager: PackageManager;
-}): string => `${dockerRunHelpers}${dockerCronHelpersWithExec(opts.packageManager)}
+}): string => `${dockerRunHelpers}${dockerCronStopHelpers(opts.packageManager)}
 const env = process.argv[2];
 if (!env) {
   console.error('usage: node scripts/deploy-cron.mjs <production|integration>');
@@ -3259,28 +3265,35 @@ export const generateDockerCronStatsScript = (opts: {
   packageManager: PackageManager;
 }): string => {
   const exec = packageManagerExec(opts.packageManager);
-  return `${dockerRunHelpers}
+  return `${dockerRunHelpers}${dockerCronDetectHelpers}
+const composeFiles = resolveRunningCronComposeFiles();
+if (composeFiles.length === 0) {
+  console.error('no running cron service (checked docker-compose-production.yml / docker-compose-integration.yml)');
+  process.exit(1);
+}
+
 // exit 130 SIGINT
-ignoreExit(() =>
-  sudoDocker('compose', 'exec', '-T', 'cron', '/bin/sh', '-c', '${exec} aomex cron:stats'),
-);
+for (const composeFile of composeFiles) {
+  ignoreExit(() =>
+    sudoDocker('compose', '--file', composeFile, 'exec', '-T', 'cron', '/bin/sh', '-c', '${exec} aomex cron:stats'),
+  );
+}
 `;
 };
 
 export const generateDockerCronStopScript = (opts: {
   packageManager: PackageManager;
-}): string => {
-  const exec = packageManagerExec(opts.packageManager);
-  return `${dockerRunHelpers}
-const composeFile = 'docker-compose-production.yml';
+}): string => `${dockerRunHelpers}${dockerCronStopWithDetectHelpers(opts.packageManager)}
+const composeFiles = resolveRunningCronComposeFiles();
+if (composeFiles.length === 0) {
+  console.error('no running cron service (checked docker-compose-production.yml / docker-compose-integration.yml)');
+  process.exit(0);
+}
 
-// exit 130 SIGINT；再 compose stop，避免 unless-stopped 把容器再次拉起
-ignoreExit(() =>
-  sudoDocker('compose', '--file', composeFile, 'exec', '-T', 'cron', '/bin/sh', '-c', '${exec} aomex cron:stop'),
-);
-sudoDocker('compose', '--file', composeFile, 'stop', 'cron', '--timeout', '0');
+for (const composeFile of composeFiles) {
+  gracefulCronStop(composeFile);
+}
 `;
-};
 
 export const generateBuildInDockerScript = (pm: PackageManager): string => {
   const exec = packageManagerExec(pm);
@@ -3298,17 +3311,25 @@ pnpm store prune`
         ? 'yarn install --production --frozen-lockfile'
         : 'npm prune --omit=dev';
 
-  return `#!/usr/bin/env sh
-
-set -ex
-
-# 国内环境请打开镜像注释
+  // npm 随 Node 镜像自带；pnpm / yarn 靠 corepack 按 packageManager 拉起
+  const bootstrap =
+    pm === 'npm'
+      ? `# 国内环境请打开镜像注释
+# npm config set registry https://registry.npmmirror.com
+`
+      : `# 国内环境请打开镜像注释
 # npm config set registry https://registry.npmmirror.com
 # export COREPACK_NPM_REGISTRY=https://registry.npmmirror.com
 
 npm install -g corepack # node@25 开始不再内置 corepack
 corepack enable # package.json => packageManager
-${installDev}
+`;
+
+  return `#!/usr/bin/env sh
+
+set -ex
+
+${bootstrap}${installDev}
 ${exec} tsc
 ${exec} tsc-alias --resolve-full-paths
 node ./scripts/build-minify.mjs
@@ -3317,74 +3338,6 @@ rm -rf src
 mv build/src .
 ${installProd}
 rm -rf node_modules/@types node_modules/*/*.d.ts
-`;
-};
-
-/** 无 Docker：与本地一致直接跑 TS（tsx），可选 PM2 拉起 */
-export const generateBareDeployScript = (opts: {
-  packageManager: PackageManager;
-  cluster: ClusterStrategy;
-  orm: Orm;
-}): string => {
-  const exec = packageManagerExec(opts.packageManager);
-  const prismaGenerate =
-    opts.orm === 'prisma'
-      ? `
-run('${exec} prisma generate');
-`
-      : '';
-  const startBlock =
-    opts.cluster === 'pm2'
-      ? `
-run('pm2 startOrReload ecosystem.config.cjs --update-env');
-`
-      : `
-const child = spawn(
-  'node',
-  ['--config-file=node.config.json', '--import', 'tsx/esm', 'src/web.ts'],
-  { stdio: 'inherit', env: { ...process.env, NODE_ENV: env } },
-);
-child.on('exit', (code, signal) => {
-  if (signal) process.exit(1);
-  process.exit(code ?? 1);
-});
-`;
-
-  const imports =
-    opts.cluster === 'pm2'
-      ? `import { execSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import process from 'node:process';`
-      : `import { execSync, spawn } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import process from 'node:process';`;
-
-  return `${imports}
-
-const env = process.argv[2];
-if (env !== 'production' && env !== 'integration') {
-  console.error('usage: node scripts/deploy.mjs <production|integration>');
-  process.exit(1);
-}
-
-const run = (cmd) => {
-  console.log('+', cmd);
-  execSync(cmd, { stdio: 'inherit', env: { ...process.env, NODE_ENV: env } });
-};
-
-const envFile = \`.env.\${env}\`;
-if (!existsSync(envFile)) {
-  console.error(\`missing \${envFile}\`);
-  process.exit(1);
-}
-const envContent = readFileSync(envFile, 'utf8');
-writeFileSync(
-  '.env',
-  /^(NODE_ENV=)/m.test(envContent)
-    ? envContent.replace(/^NODE_ENV=.*$/m, \`NODE_ENV=\${env}\`)
-    : \`\${envContent.trimEnd()}\\nNODE_ENV=\${env}\\n\`,
-);
-${prismaGenerate}${startBlock}
 `;
 };
 
@@ -3554,13 +3507,9 @@ export const buildDependencyGroups = (
     '@commitlint/config-conventional@^21.2.4',
   ]);
 
-  // 无 Docker 运行时直接跑 TS，tsx 需在 dependencies；Docker 仅本地 start 用
-  if (opts.docker) {
-    devDeps.add('tsx@^4.23.15');
-    if (enableWeb) devDeps.add('esbuild@^0.28.2');
-  } else {
-    deps.add('tsx@^4.23.15');
-  }
+  // 本地 start 用 tsx；镜像构建用 esbuild
+  devDeps.add('tsx@^4.23.15');
+  if (enableWeb) devDeps.add('esbuild@^0.28.2');
   if (enableWeb) {
     for (const plugin of opts.webPlugins) {
       switch (plugin) {

@@ -1,0 +1,20 @@
+services:
+  api:
+    image: snapshot-demo:integration
+    env_file:
+      - .env.integration
+    restart: unless-stopped
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
+    ports:
+      - 3000:3000
+  cron:
+    image: snapshot-demo:integration
+    env_file:
+      - .env.integration
+    # tini 作 PID 1：转发停机信号、回收任务子进程僵尸
+    init: true
+    command: pnpm aomex cron:start
+    restart: unless-stopped

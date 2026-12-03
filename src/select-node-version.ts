@@ -1,4 +1,10 @@
-const MIN_NODE: [number, number, number] = [26, 13, 0];
+import { MIN_NODE_VERSION } from './pinned-versions';
+
+const MIN_NODE = MIN_NODE_VERSION.split('.').map(Number) as [
+  number,
+  number,
+  number,
+];
 
 const isAtLeastMinNode = (versions: [number, number, number]): boolean => {
   for (let i = 0; i < 3; i++) {
@@ -20,7 +26,9 @@ export const selectNodeVersion = async (
     const nodes = await promise;
     const latest = nodes[0];
     if (!latest) {
-      throw new Error('未找到可用的 Node.js LTS 版本（需 >= 26.13.0）');
+      throw new Error(
+        `未找到可用的 Node.js LTS 版本（需 >= ${MIN_NODE_VERSION}）`,
+      );
     }
     nodeVersion = latest.version;
   }
@@ -52,7 +60,7 @@ const fetchNodes = async () => {
     }))
     .filter((item) => {
       if (!item.lts) return false;
-      // 生成项目依赖 @aomex/*，要求 Node >= 26.13.0
+      // 生成项目依赖 @aomex/*，要求 Node >= MIN_NODE_VERSION
       return isAtLeastMinNode(item.versions);
     });
 };

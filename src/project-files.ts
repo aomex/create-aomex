@@ -5,7 +5,6 @@ import {
   formatPnpmAllowBuilds,
   generateAuth,
   generateAsyncapiDocsMiddleware,
-  generateBareDeployScript,
   generateBuildInDockerScript,
   generateCache,
   generatePassportService,
@@ -222,9 +221,8 @@ ${exec} commitlint --edit $1
   add(AOMEX_SKILL_FILE, text(generateAomexSkill()));
   add('AGENTS.md', text(generateAgentsMd()));
 
-  const vscodeExts = ['esbenp.prettier-vscode'];
+  const vscodeExts = ['esbenp.prettier-vscode', 'ms-azuretools.vscode-docker'];
   if (options.orm === 'prisma') vscodeExts.push('Prisma.prisma');
-  if (options.docker) vscodeExts.push('ms-azuretools.vscode-docker');
   add(
     '.vscode/extensions.json',
     text(JSON.stringify({ recommendations: vscodeExts }, null, 2) + '\n'),
@@ -303,9 +301,7 @@ ${exec} commitlint --edit $1
     skills: false
 `
         : '';
-    const allowBuilds = formatPnpmAllowBuilds(
-      buildAllowInstallScripts({ docker: options.docker }),
-    );
+    const allowBuilds = formatPnpmAllowBuilds(buildAllowInstallScripts());
     add(
       'pnpm-workspace.yaml',
       text(
@@ -710,6 +706,7 @@ commander.create('hello', {
 import { defineConfig, env } from 'prisma/config';
 
 try {
+  // 仅 Prisma CLI（migrate / generate / db push）使用；业务进程走 node --env-file*
   process.loadEnvFile('.env');
 } catch {
   // 生产 / CI 等环境可能没有 .env，依赖已注入的环境变量
@@ -802,31 +799,13 @@ ${deployEnv}`),
   );
 
   if (options.cluster === 'pm2') {
-    add(
-      'ecosystem.config.cjs',
-      text(generatePm2Ecosystem({ docker: options.docker })),
-    );
+    add('ecosystem.config.mjs', text(generatePm2Ecosystem()));
   }
 
-  // —— 无 Docker：本机 / 裸机部署（直接跑 TS）——
-  if (!options.docker) {
-    add(
-      'scripts/deploy.mjs',
-      text(
-        generateBareDeployScript({
-          packageManager: options.packageManager,
-          cluster: options.cluster,
-          orm: options.orm,
-        }),
-      ),
-    );
-  }
-
-  // —— Docker 部署（生产 / 集成）——
-  if (options.docker) {
-    add(
-      'scripts/build-minify.mjs',
-      text(`import * as esbuild from 'esbuild';
+  // —— Docker 部署（生产 / 集成；服务端默认容器化）——
+  add(
+    'scripts/build-minify.mjs',
+    text(`import * as esbuild from 'esbuild';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
@@ -861,10 +840,10 @@ await esbuild.build({
   logLevel: 'info',
 });
 `),
-    );
-    add(
-      'scripts/build-fix-source-map.mjs',
-      text(`import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+  );
+  add(
+    'scripts/build-fix-source-map.mjs',
+    text(`import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 const baseDir = path.resolve('./build');
@@ -879,10 +858,10 @@ for (const file of files) {
   }
 }
 `),
-    );
-    add(
-      '.dockerignore',
-      text(`volumes/
+  );
+  add(
+    '.dockerignore',
+    text(`volumes/
 node_modules/
 coverage/
 .git/
@@ -894,76 +873,75 @@ coverage/
 .idea/
 .env*
 `),
-    );
+  );
+  add(
+    'Dockerfile.production',
+    text(generateDockerfile('production', options.cluster)),
+  );
+  add(
+    'Dockerfile.integration',
+    text(generateDockerfile('integration', options.cluster)),
+  );
+  add(
+    'docker-compose-production.yml',
+    text(
+      generateDeployCompose({
+        env: 'production',
+        hasCron,
+        orm: options.orm,
+        cluster: options.cluster,
+        packageManager: options.packageManager,
+      }),
+    ),
+  );
+  add(
+    'docker-compose-integration.yml',
+    text(
+      generateDeployCompose({
+        env: 'integration',
+        hasCron,
+        orm: options.orm,
+        cluster: options.cluster,
+        packageManager: options.packageManager,
+      }),
+    ),
+  );
+  add(
+    'scripts/build-in-docker.sh',
+    sh(generateBuildInDockerScript(options.packageManager)),
+  );
+  add(
+    'scripts/deploy.mjs',
+    text(
+      generateDockerDeployScript({ packageManager: options.packageManager }),
+    ),
+  );
+  add('scripts/deploy-api.mjs', text(generateDockerDeployApiScript()));
+  if (hasCron) {
     add(
-      'Dockerfile.production',
-      text(generateDockerfile('production', options.cluster)),
-    );
-    add(
-      'Dockerfile.integration',
-      text(generateDockerfile('integration', options.cluster)),
-    );
-    add(
-      'docker-compose-production.yml',
+      'scripts/deploy-cron.mjs',
       text(
-        generateDeployCompose({
-          env: 'production',
-          hasCron,
-          orm: options.orm,
-          cluster: options.cluster,
+        generateDockerDeployCronScript({
           packageManager: options.packageManager,
         }),
       ),
     );
     add(
-      'docker-compose-integration.yml',
+      'scripts/docker-cron-stats.mjs',
       text(
-        generateDeployCompose({
-          env: 'integration',
-          hasCron,
-          orm: options.orm,
-          cluster: options.cluster,
+        generateDockerCronStatsScript({
           packageManager: options.packageManager,
         }),
       ),
     );
     add(
-      'scripts/build-in-docker.sh',
-      sh(generateBuildInDockerScript(options.packageManager)),
-    );
-    add(
-      'scripts/deploy.mjs',
+      'scripts/docker-cron-stop.mjs',
       text(
-        generateDockerDeployScript({ packageManager: options.packageManager }),
+        generateDockerCronStopScript({
+          packageManager: options.packageManager,
+        }),
       ),
     );
-    add('scripts/deploy-api.mjs', text(generateDockerDeployApiScript()));
-    if (hasCron) {
-      add(
-        'scripts/deploy-cron.mjs',
-        text(
-          generateDockerDeployCronScript({
-            packageManager: options.packageManager,
-          }),
-        ),
-      );
-      add(
-        'scripts/docker-cron-stats.mjs',
-        text(
-          generateDockerCronStatsScript({
-            packageManager: options.packageManager,
-          }),
-        ),
-      );
-      add(
-        'scripts/docker-cron-stop.mjs',
-        text(
-          generateDockerCronStopScript({
-            packageManager: options.packageManager,
-          }),
-        ),
-      );
-    }
   }
 
   add('README.md', text(generateReadmeFromOptions(opts.projectName, options)));

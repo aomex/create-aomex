@@ -286,20 +286,6 @@ export const selectOptions = async (
       ? (argvLang as DefaultLanguage)
       : localLanguage;
 
-  const parseBoolArg = (value: unknown): boolean | undefined => {
-    if (value === undefined) return undefined;
-    if (value === true || value === 'true' || value === 1 || value === '1') {
-      return true;
-    }
-    if (value === false || value === 'false' || value === 0 || value === '0') {
-      return false;
-    }
-    return undefined;
-  };
-
-  // 未传 --docker 时默认 Docker 部署；仅 CLI 可显式关闭（--docker=false）
-  const docker = parseBoolArg(argv['docker']) ?? true;
-
   const argvTz = (argv['tz'] ?? argv['timezone']) as string | undefined;
   let timezone: string;
   if (argvTz && isValidTimezone(argvTz)) {
@@ -332,7 +318,6 @@ export const selectOptions = async (
     loggerTransports,
     consoleMiddlewares,
     language,
-    docker,
     timezone,
     cluster,
   };

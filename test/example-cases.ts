@@ -44,7 +44,6 @@ const bareMinimum: ScaffoldOptions = {
   loggerTransports: ['console'],
   consoleMiddlewares: ['cron'],
   language: 'zh-CN',
-  docker: true,
   timezone: 'UTC',
   cluster: 'none',
 };
@@ -70,7 +69,6 @@ const kitchenSink: ScaffoldOptions = {
   ],
   consoleMiddlewares: ['cron', 'openapi'],
   language: 'zh-CN',
-  docker: true,
   timezone: 'UTC',
   cluster: 'cluster-listen',
 };
@@ -85,11 +83,10 @@ const recommended: ScaffoldOptions = {
   oauth2Client: false,
   oauth2Presets: [],
   webPlugins: [...recommendedPlugins],
-  docsUI: 'scalar',
+  docsUI: 'swagger',
   loggerTransports: ['console', 'file'],
   consoleMiddlewares: ['cron'],
   language: 'zh-CN',
-  docker: true,
   timezone: 'UTC',
   cluster: 'none',
 };
@@ -112,14 +109,9 @@ const fromBare = (
  * 6. 包管理器：package-manager-*
  * 7. 语言：language-*
  * 8. 集群：cluster-node / cluster-pm2
- * 9. 部署：deploy-without-docker / cluster-pm2-without-docker
  */
 export const exampleCases: ExampleCase[] = [
-  // 精简示例：无 Docker 部署、无 PM2（变体基底 bareMinimum 仍默认 docker，便于对照）
-  {
-    name: 'bare-minimum',
-    options: { ...bareMinimum, docker: false, cluster: 'none' },
-  },
+  { name: 'bare-minimum', options: bareMinimum },
   { name: 'kitchen-sink', options: kitchenSink },
   { name: 'recommended', options: recommended },
 
@@ -159,10 +151,4 @@ export const exampleCases: ExampleCase[] = [
 
   fromBare('cluster-node', { cluster: 'cluster-listen' }),
   fromBare('cluster-pm2', { cluster: 'pm2' }),
-
-  fromBare('deploy-without-docker', { docker: false }),
-  fromBare('cluster-pm2-without-docker', {
-    docker: false,
-    cluster: 'pm2',
-  }),
 ];

@@ -19,35 +19,19 @@ import {
 } from '../src/project-files';
 import type { ProjectFile } from '../src/project-files';
 import { databaseUrl } from '../src/generators';
+import {
+  AOMEX_CONTRIB_VERSIONS,
+  AOMEX_VERSION,
+  MIN_NODE_VERSION,
+  PRISMA_VERSION,
+} from '../src/pinned-versions';
 import type { PrismaDatabase } from '../src/types';
 import { exampleCases } from './example-cases';
 
 const PACKAGE_MANAGER_VERSION = '12.21.0';
-/** 示例固定 aomex 版本（真实脚手架运行时 resolveAomexVersion → latest） */
-const AOMEX_VERSION = '4.14.0';
-/** 示例固定 @aomex-contrib/*（真实脚手架运行时 resolveAomexContribVersions） */
-const AOMEX_CONTRIB_VERSIONS: Record<string, string> = {
-  '@aomex-contrib/why-running': '0.1.0',
-  '@aomex-contrib/oauth2-github': '0.1.0',
-  '@aomex-contrib/oauth2-google': '0.1.0',
-  '@aomex-contrib/google-identity-login': '0.1.0',
-  '@aomex-contrib/oauth2-microsoft': '0.1.0',
-  '@aomex-contrib/oauth2-apple': '0.1.0',
-  '@aomex-contrib/oauth2-discord': '0.1.0',
-  '@aomex-contrib/oauth2-gitlab': '0.1.0',
-  '@aomex-contrib/oauth2-linkedin': '0.1.0',
-  '@aomex-contrib/oauth2-facebook': '0.1.0',
-  '@aomex-contrib/oauth2-twitter': '0.1.0',
-  '@aomex-contrib/oauth2-spotify': '0.1.0',
-  '@aomex-contrib/oauth2-wechat': '0.1.0',
-  '@aomex-contrib/oauth2-wecom': '0.1.0',
-  '@aomex-contrib/wechat-mini-program-login': '0.2.0',
-};
-/** 示例固定 prisma 7.x（真实脚手架运行时 resolvePrismaVersion） */
-const PRISMA_VERSION = '7.10.1';
+/** 示例固定值：与根 package.json 对齐（真实脚手架运行时仍 resolve npm latest） */
 const PROJECT_NAME = 'snapshot-demo';
-/** 示例固定值，与真实脚手架写入磁盘后的内容对齐 */
-const NODE_VERSION = '26.13.0';
+const NODE_VERSION = MIN_NODE_VERSION;
 /** 示例固定 cron 端口（真实脚手架：1024–65535 随机） */
 const CRON_PORT = 23456;
 /** 示例固定文档路径后缀（真实脚手架用 crypto.randomBytes） */

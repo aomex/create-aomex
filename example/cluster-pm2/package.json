@@ -15,10 +15,7 @@
     "deploy:api": "node scripts/deploy-api.mjs production",
     "deploy:cron": "node scripts/deploy-cron.mjs production",
     "cron:stats": "node scripts/docker-cron-stats.mjs",
-    "cron:stop": "node scripts/docker-cron-stop.mjs",
-    "pm2:start": "pm2 start ecosystem.config.cjs",
-    "pm2:reload": "pm2 reload api",
-    "pm2:stop": "pm2 stop api"
+    "cron:stop": "node scripts/docker-cron-stop.mjs"
   },
   "packageManager": "pnpm@12.21.0",
   "devEngines": {

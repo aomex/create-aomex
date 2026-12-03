@@ -7,4 +7,5 @@ ENV NODE_ENV=production
 
 RUN sh scripts/build-in-docker.sh
 
-CMD ["./node_modules/.bin/pm2-runtime", "ecosystem.config.cjs"]
+# 容器内用 pm2-runtime 作 PID 1（单容器多进程）；勿在宿主机再 pm2 start
+CMD ["./node_modules/.bin/pm2-runtime", "ecosystem.config.mjs"]

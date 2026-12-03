@@ -43,7 +43,7 @@
     "@aomex/openapi-generator": "4.14.0",
     "@aomex/prisma": "4.14.0",
     "@aomex/response-time": "4.14.0",
-    "@aomex/scalar-ui": "4.14.0",
+    "@aomex/swagger-ui": "4.14.0",
     "@aomex/web": "4.14.0",
     "@prisma/adapter-mariadb": "7.10.1",
     "@prisma/client": "7.10.1"

@@ -197,9 +197,9 @@ export type ConsoleMiddleware = 'cron' | 'openapi';
 
 /**
  * 集群方案（勿叠用）：
- * - none：单进程
- * - cluster-listen：内置 clusterListen
- * - pm2：PM2 cluster + pm2-runtime
+ * - none：单进程单容器
+ * - cluster-listen：内置 clusterListen（单容器多进程）
+ * - pm2：容器内 pm2-runtime cluster（单容器多进程；勿在宿主机 pm2 start）
  */
 export type ClusterStrategy = 'none' | 'cluster-listen' | 'pm2';
 
@@ -231,8 +231,6 @@ export interface ScaffoldOptions {
   loggerTransports: LoggerTransport[];
   consoleMiddlewares: ConsoleMiddleware[];
   language: DefaultLanguage;
-  /** 是否生成 Docker 部署产物（Dockerfile / deploy compose / deploy 脚本） */
-  docker: boolean;
   /** IANA 时区：只写入 .env*（Docker compose env_file / --env-file / 本地 start 共用） */
   timezone: string;
   /** 集群方案（勿叠用多种） */

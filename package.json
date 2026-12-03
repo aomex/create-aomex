@@ -5,7 +5,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "cli": "rm -rf hello-aomex && tsx src/index.ts --project=HelloAomex --pm=pnpm --platforms=web,console --orm=prisma --db=mysql --auth=bearer --docs=swagger --lang=zh-CN --dynamic-language=false --docker=true --tz=Asia/Shanghai --web-plugins=access-log,async-trace --logger=console,file --cluster=none",
+    "cli": "rm -rf hello-aomex && tsx src/index.ts --project=HelloAomex --pm=pnpm --platforms=web,console --orm=prisma --db=mysql --auth=bearer --docs=scalar --lang=zh-CN --tz=Asia/Shanghai --web-plugins=access-log,async-trace --logger=console,file --cluster=none",
     "prepare": "husky || true",
     "tsc": "tsc && node scripts/tsc-examples.mjs",
     "test": "vitest run",
@@ -42,6 +42,7 @@
   "devDependencies": {
     "@aomex-contrib/oauth2-github": "0.1.0",
     "@aomex-contrib/oauth2-google": "0.1.0",
+    "@aomex-contrib/why-running": "0.1.0",
     "@aomex/abuse": "4.14.0",
     "@aomex/access-log": "4.14.0",
     "@aomex/async-trace": "4.14.0",

@@ -18,20 +18,55 @@ const ignoreExit = (fn, codes = [130]) => {
   }
 };
 
-const composeFile = 'docker-compose-production.yml';
+const isCronRunning = (composeFile) => {
+  try {
+    const out = execFileSync(
+      'sudo',
+      ['docker', 'compose', '--file', composeFile, 'ps', '--status', 'running', '--services'],
+      { encoding: 'utf8' },
+    );
+    return out
+      .split('\n')
+      .map((s) => s.trim())
+      .includes('cron');
+  } catch {
+    return false;
+  }
+};
 
-// exit 130 SIGINT；再 compose stop，避免 unless-stopped 把容器再次拉起
-ignoreExit(() =>
-  sudoDocker(
-    'compose',
-    '--file',
-    composeFile,
-    'exec',
-    '-T',
-    'cron',
-    '/bin/sh',
-    '-c',
-    'npm exec -- aomex cron:stop',
-  ),
-);
-sudoDocker('compose', '--file', composeFile, 'stop', 'cron', '--timeout', '0');
+const CRON_COMPOSE_CANDIDATES = ['docker-compose-production.yml', 'docker-compose-integration.yml'];
+
+/** 探测当前哪份部署 compose 里的 cron 在跑（勿用本地 docker-compose.yml） */
+const resolveRunningCronComposeFiles = () =>
+  CRON_COMPOSE_CANDIDATES.filter((file) => isCronRunning(file));
+
+/** exit 130 SIGINT；再 compose stop，避免 unless-stopped 因主进程退出而把容器拉起 */
+const gracefulCronStop = (composeFile) => {
+  if (!isCronRunning(composeFile)) return;
+  ignoreExit(() =>
+    sudoDocker(
+      'compose',
+      '--file',
+      composeFile,
+      'exec',
+      '-T',
+      'cron',
+      '/bin/sh',
+      '-c',
+      'npm exec -- aomex cron:stop',
+    ),
+  );
+  sudoDocker('compose', '--file', composeFile, 'stop', 'cron', '--timeout', '0');
+};
+
+const composeFiles = resolveRunningCronComposeFiles();
+if (composeFiles.length === 0) {
+  console.error(
+    'no running cron service (checked docker-compose-production.yml / docker-compose-integration.yml)',
+  );
+  process.exit(0);
+}
+
+for (const composeFile of composeFiles) {
+  gracefulCronStop(composeFile);
+}

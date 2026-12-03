@@ -1,4 +1,0 @@
-#!/usr/bin/env sh
-
-pnpm prettier --cache --check .
-pnpm tsc

@@ -11,7 +11,11 @@
     "aomex": "node --config-file=node.config.json --env-file-if-exists=.env ./node_modules/@aomex/console/bin.mjs",
     "prepare": "husky || true",
     "deploy:production": "node scripts/deploy.mjs production",
-    "deploy:integration": "node scripts/deploy.mjs integration"
+    "deploy:integration": "node scripts/deploy.mjs integration",
+    "deploy:api": "node scripts/deploy-api.mjs production",
+    "deploy:cron": "node scripts/deploy-cron.mjs production",
+    "cron:stats": "node scripts/docker-cron-stats.mjs",
+    "cron:stop": "node scripts/docker-cron-stop.mjs"
   },
   "packageManager": "pnpm@12.21.0",
   "devEngines": {
@@ -35,16 +39,17 @@
     "@aomex/helmet": "4.14.0",
     "@aomex/logger": "4.14.0",
     "@aomex/response-time": "4.14.0",
-    "@aomex/web": "4.14.0",
-    "tsx": "^4.23.15"
+    "@aomex/web": "4.14.0"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
     "@types/node": "^26.6.6",
+    "esbuild": "^0.28.2",
     "husky": "^9.1.7",
     "prettier": "^3.10.1",
     "tsc-alias": "^1.9.10",
+    "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }
 }
