@@ -25,6 +25,7 @@ import {
   MIN_NODE_VERSION,
   PRISMA_VERSION,
 } from '../src/pinned-versions';
+import { esVersionForNodeMajor } from '../src/select-node-version';
 import type { PrismaDatabase } from '../src/types';
 import { exampleCases } from './example-cases';
 
@@ -32,6 +33,8 @@ const PACKAGE_MANAGER_VERSION = '12.21.0';
 /** 示例固定值：与根 package.json 对齐（真实脚手架运行时仍 resolve npm latest） */
 const PROJECT_NAME = 'snapshot-demo';
 const NODE_VERSION = MIN_NODE_VERSION;
+const NODE_MAJOR_VERSION = NODE_VERSION.split('.')[0]!;
+const ES_VERSION = esVersionForNodeMajor(Number(NODE_MAJOR_VERSION));
 /** 示例固定 cron 端口（真实脚手架：1024–65535 随机） */
 const CRON_PORT = 23456;
 /** 示例固定文档路径后缀（真实脚手架用 crypto.randomBytes） */
@@ -236,7 +239,8 @@ describe('generateProjectFiles examples', () => {
           projectName: PROJECT_NAME,
           nodeVersion: NODE_VERSION,
           pnpmVersion: PACKAGE_MANAGER_VERSION,
-          nodeMajorVersion: NODE_VERSION.split('.')[0]!,
+          nodeMajorVersion: NODE_MAJOR_VERSION,
+          esVersion: ES_VERSION,
         },
       );
 

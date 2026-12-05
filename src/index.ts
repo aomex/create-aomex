@@ -8,7 +8,10 @@ import { terminal } from './terminal';
 import { execSync, spawn } from 'node:child_process';
 import { setTimeout } from 'node:timers/promises';
 import { inputProject } from './input-project';
-import { selectNodeVersion } from './select-node-version';
+import {
+  esVersionForNodeMajor,
+  selectNodeVersion,
+} from './select-node-version';
 import { selectOptions } from './select-options';
 import { applyScaffoldVariables, generateProjectFiles } from './project-files';
 import { ensureLatestCreateAomex } from './ensure-latest';
@@ -103,11 +106,13 @@ const main = async () => {
     {
       title: '生成项目文件',
       task: async (ctx) => {
+        const nodeMajorVersion = ctx.nodeVersion.split('.')[0]!;
         const variables: Record<string, string> = {
           projectName,
           nodeVersion: ctx.nodeVersion,
           pnpmVersion: ctx.packageManagerVersion,
-          nodeMajorVersion: ctx.nodeVersion.split('.')[0]!,
+          nodeMajorVersion,
+          esVersion: esVersionForNodeMajor(Number(nodeMajorVersion)),
         };
 
         const files = generateProjectFiles({

@@ -68,7 +68,7 @@ export type ProjectFile = {
 const sh = (content: string): ProjectFile => ({ content, mode: 0o755 });
 const text = (content: string): ProjectFile => ({ content });
 
-/** 写入磁盘前替换 `{{projectName}}` / `{{nodeVersion}}` 等占位符 */
+/** 写入磁盘前替换 `{{projectName}}` / `{{nodeVersion}}` / `{{esVersion}}` 等占位符 */
 export const applyScaffoldVariables = (
   content: string,
   variables: Record<string, string>,

@@ -3091,14 +3091,16 @@ export const generatePackageJson = (opts: {
   };
 };
 
-/** TypeScript 7 only：不再兼容 moduleResolution:node / downlevelIteration 等已移除选项 */
+/** TypeScript 7 only：不再兼容 moduleResolution:node / downlevelIteration 等已移除选项。
+ * `target` / `lib` 由写入时的 `{{esVersion}}` 按 Node 主版本替换（见 `esVersionForNodeMajor`）。
+ */
 export const generateTsconfig = (_opts: { orm: Orm }): string => {
   return (
     JSON.stringify(
       {
         compilerOptions: {
-          target: 'es2024',
-          lib: ['es2024'],
+          target: '{{esVersion}}',
+          lib: ['{{esVersion}}'],
           module: 'esnext',
           moduleResolution: 'bundler',
           strict: true,

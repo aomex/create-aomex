@@ -6,6 +6,19 @@ const MIN_NODE = MIN_NODE_VERSION.split('.').map(Number) as [
   number,
 ];
 
+/**
+ * Node 主版本 → TypeScript `target` / `lib`（对齐 TypeScript Wiki / @tsconfig/node*）。
+ * @see https://github.com/microsoft/TypeScript/wiki/Node-Target-Mapping
+ */
+export const esVersionForNodeMajor = (major: number): string => {
+  if (major >= 26) return 'es2025';
+  if (major >= 24) return 'es2024';
+  if (major >= 20) return 'es2023';
+  if (major >= 18) return 'es2022';
+  if (major >= 16) return 'es2021';
+  return 'es2020';
+};
+
 const isAtLeastMinNode = (versions: [number, number, number]): boolean => {
   for (let i = 0; i < 3; i++) {
     const a = versions[i]!;
