@@ -30,7 +30,8 @@ export const auth = new Auth({
       tokenLoaders: [
         { type: 'header', key: 'authorization' },
         { type: 'cookie', key: CookieKey.ACCESS_TOKEN },
-        { type: 'query', key: 'access_token' },
+        // SSE / 文件下载等场景无法自定义 Authorization 头时再用
+        // { type: 'query', key: 'access_token' },
       ],
     }),
 
@@ -50,7 +51,8 @@ export const auth = new Auth({
     //   tokenLoaders: [
     //     { type: 'header', key: 'authorization' },
     //     { type: 'cookie', key: CookieKey.ACCESS_TOKEN },
-    //     { type: 'query', key: 'access_token' },
+    //     // SSE / 文件下载等场景无法自定义 Authorization 头时再用
+    //     // { type: 'query', key: 'access_token' },
     //   ],
     // }),
 

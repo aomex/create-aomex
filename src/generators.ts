@@ -408,7 +408,8 @@ ${maybeComment(
   tokenLoaders: [
     { type: 'header', key: 'authorization' },
     { type: 'cookie', key: CookieKey.ACCESS_TOKEN },
-    { type: 'query', key: 'access_token' },
+    // SSE / 文件下载等场景无法自定义 Authorization 头时再用
+    // { type: 'query', key: 'access_token' },
   ],
 }),`,
 )}`;
@@ -431,7 +432,8 @@ ${maybeComment(
   tokenLoaders: [
     { type: 'header', key: 'authorization' },
     { type: 'cookie', key: CookieKey.ACCESS_TOKEN },
-    { type: 'query', key: 'access_token' },
+    // SSE / 文件下载等场景无法自定义 Authorization 头时再用
+    // { type: 'query', key: 'access_token' },
   ],
 }),`,
 )}`;
@@ -1145,24 +1147,38 @@ export const abuse = new Abuse({
   strategies: [
     {
       strategy: 'honeypot',
-      paths: ['/admin.php', '/wp-login.php', '/.env', '/.git/**'],
-      limit: 3,
+      paths: [
+        // 文档 / API 探测（swagger/redoc 加边界，避免误伤 \`/swagger-\${secret}\`）
+        /^\\/(?:src|api-docs|graphql|graphiql|openapi\\.json|swagger(?:-ui)?(?=\\/|$|\\.|\\?)|redoc(?=\\/|$|\\.|\\?))/i,
+        // PHP / CMS / 管理后台
+        /^\\/(?:admin|wp-|wordpress|phpmyadmin|adminer|phpinfo|cgi-bin|[^/]+\\.php)/i,
+        // 敏感文件 / 版本库 / 配置泄露
+        '/.*/**',
+        /^\\/(?:id_rsa|web\\.config|composer\\.json|package\\.json|docker-compose)/i,
+        // Java / 运维面板
+        /^\\/(?:actuator|jolokia|heapdump|nacos|solr|jenkins|jmx-console|server-status|server-info)/i,
+        // 路由器 / 框架调试
+        /^\\/(?:boaform|hnap1|vendor\\/phpunit|_ignition|telescope)/i,
+        // 假静态资源 / 源码泄露探测
+        /^\\/(?:asset|static|theme|image|css|img|dump)(?:\\/|$)/i,
+      ],
+      limit: 1,
       window: '1 hour',
-      blockFor: '1 day',
+      blockFor: '1 week',
     },
     {
       strategy: 'http-error',
       statusCodes: [401, 403, 404],
-      limit: 80,
-      window: '10 minutes',
-      blockFor: '1 hour',
+      limit: 50,
+      window: '20 minutes',
+      blockFor: '1 day',
     },
     {
       strategy: 'socket-events',
-      events: ['admin.*', 'debug.*', 'internal.*'],
-      limit: 5,
+      events: [/^(?:admin|debug|internal|system|exec|eval)(?:\\.|$)/i],
+      limit: 1,
       window: '1 hour',
-      blockFor: '1 day',
+      blockFor: '1 week',
     },
   ],
 });
