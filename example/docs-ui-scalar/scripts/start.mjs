@@ -12,7 +12,6 @@ execSync('docker compose -f docker-compose.yml up --wait', { stdio: 'inherit' })
 const healthCheck = execSync('docker compose -f docker-compose.yml ps', { encoding: 'utf8' });
 if (healthCheck.includes('unhealthy')) process.exit(1);
 
-execSync('pnpm prisma generate', { stdio: 'inherit' });
 if (existsSync('prisma/migrations')) {
   execSync('pnpm prisma migrate deploy', { stdio: 'inherit' });
 } else if (existsSync('prisma/schema.prisma')) {

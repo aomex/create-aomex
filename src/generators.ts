@@ -2571,7 +2571,6 @@ export const generateStartScript = (opts: {
   const prismaBlock =
     opts.orm === 'prisma'
       ? `
-execSync('${exec} prisma generate', { stdio: 'inherit' });
 if (existsSync('prisma/migrations')) {
   execSync('${exec} prisma migrate deploy', { stdio: 'inherit' });
 } else if (existsSync('prisma/schema.prisma')) {
