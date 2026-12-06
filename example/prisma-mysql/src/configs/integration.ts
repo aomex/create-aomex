@@ -12,7 +12,7 @@ export const integration: AppConfig = {
   ...baseConfig,
   database: secrets('DATABASE_URL'),
   redis: {
-    host: '',
+    host: secrets('REDIS_HOST'),
     port: 6379,
     password: secrets('REDIS_PASSWORD'),
     db: 0,

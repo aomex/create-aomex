@@ -19,8 +19,10 @@ import {
   packageManagerExec,
   resolveAomexContribVersions,
   resolveAomexVersion,
+  resolveDockerImageTags,
   resolvePackageManagerVersion,
   resolvePrismaVersion,
+  type DockerComposeImages,
 } from './generators';
 
 const { version: createAomexVersion } = createRequire(import.meta.url)(
@@ -64,6 +66,7 @@ const main = async () => {
     aomexVersion: string;
     aomexContribVersions?: Record<string, string>;
     prismaVersion?: string;
+    dockerImageTags: DockerComposeImages;
   };
 
   // 选完后立刻进入动画，网络解析版本放在「准备中」里，避免静默卡住
@@ -72,15 +75,21 @@ const main = async () => {
       title: '准备中',
       task: async (ctx, api) => {
         api.suffix = '解析 Node / 依赖版本…';
-        const [nodeVersion, packageManagerVersion, aomexVersion] =
-          await Promise.all([
-            selectNodeVersion(argv),
-            resolvePackageManagerVersion(options.packageManager),
-            resolveAomexVersion(),
-          ]);
+        const [
+          nodeVersion,
+          packageManagerVersion,
+          aomexVersion,
+          dockerImageTags,
+        ] = await Promise.all([
+          selectNodeVersion(argv),
+          resolvePackageManagerVersion(options.packageManager),
+          resolveAomexVersion(),
+          resolveDockerImageTags(),
+        ]);
         ctx.nodeVersion = nodeVersion;
         ctx.packageManagerVersion = packageManagerVersion;
         ctx.aomexVersion = aomexVersion;
+        ctx.dockerImageTags = dockerImageTags;
 
         api.suffix = '解析 @aomex-contrib 版本…';
         ctx.aomexContribVersions = await resolveAomexContribVersions(
@@ -122,6 +131,7 @@ const main = async () => {
           aomexVersion: ctx.aomexVersion,
           aomexContribVersions: ctx.aomexContribVersions,
           prismaVersion: ctx.prismaVersion,
+          dockerImageTags: ctx.dockerImageTags,
         });
 
         for (const [relPath, file] of Object.entries(files)) {

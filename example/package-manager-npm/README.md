@@ -20,7 +20,7 @@
 1. Node.js 版本见 `package.json` → `engines.node`；共用运行参数见 `node.config.json`（启动需 `--config-file=node.config.json`）
 2. 安装 [Docker](https://www.docker.com/) 或 [OrbStack](https://orbstack.dev/)（本地 `docker-compose.yml` 用于数据库 / Redis）
 3. 复制环境变量：`cp .env.example .env`（按需修改）
-4. **`.env` 由谁加载**：本地 `start` / `aomex` 脚本用 Node `--env-file*`；Docker 部署靠 compose `env_file`（镜像内尽量不要 COPY `.env`）；Prisma CLI 单独在 `prisma.config.ts` 里 `loadEnvFile`（仅 migrate/generate，业务进程不走这条）
+4. **`.env` 由谁加载**：本地 `start` / `aomex` 经 `node.config.json` 的 `import` 跑 `scripts/load-env.mjs`；Docker 部署靠 compose `env_file`（`.dockerignore` 排除 `.env*`）；Prisma CLI 在 `prisma.config.ts` 里同样 `import` 该脚本
 5. 安装依赖：
 
 ```bash

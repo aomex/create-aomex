@@ -8,7 +8,7 @@ export const development: AppConfig = {
   ...baseConfig,
   database: secrets('DATABASE_URL'),
   redis: {
-    host: 'localhost',
+    host: secrets('REDIS_HOST'),
     port: 6379,
     password: secrets('REDIS_PASSWORD'),
     db: 0,

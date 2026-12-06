@@ -1,15 +1,15 @@
 services:
   mysql:
-    image: mysql:8.4
+    image: mysql:9.7
     environment:
-      # 与 DATABASE_URL 保持一致；首次初始化 data 目录时自动建库（改库名需清 volumes/mysql）
+      # 与 DATABASE_URL 保持一致；首次初始化 data 目录时自动建库（改库名 / 升镜像需清 volumes/mysql）
       MYSQL_ROOT_PASSWORD: abcde
       MYSQL_DATABASE: snapshot-demo
     volumes:
       - ./volumes/mysql:/var/lib/mysql
     ports:
       - 3306:3306
-    # 字符集/排序规则用 8.x 默认：utf8mb4 + utf8mb4_0900_ai_ci
+    # 字符集/排序规则默认：utf8mb4 + utf8mb4_0900_ai_ci
     command:
       # binlog 保留 2 天（172800 秒）
       - --binlog_expire_logs_seconds=172800
@@ -26,7 +26,7 @@ services:
       retries: 30
       start_period: 20s
   redis:
-    image: redis:8.0
+    image: redis:8.12
     env_file:
       - .env
     volumes:

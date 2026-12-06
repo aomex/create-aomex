@@ -25,6 +25,7 @@ type BaseConfig = typeof baseConfig;
  */
 export type EnvSecrets = {
   DATABASE_URL: string;
+  REDIS_HOST: string;
   REDIS_PASSWORD: string;
   GITHUB_CLIENT_ID: string;
   GITHUB_CLIENT_SECRET: string;

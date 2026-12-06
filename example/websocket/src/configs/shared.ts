@@ -24,6 +24,7 @@ type BaseConfig = typeof baseConfig;
  * 各环境密钥配置，来自.env*、Aws Secret Manager、Vault 等。
  */
 export type EnvSecrets = {
+  REDIS_HOST: string;
   REDIS_PASSWORD: string;
 };
 

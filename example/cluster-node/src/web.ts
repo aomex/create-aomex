@@ -6,6 +6,7 @@ import { responseTime } from '@aomex/response-time';
 import { cors } from '@aomex/cors';
 import { etag } from '@aomex/etag';
 import { helmet } from '@aomex/helmet';
+import { abuse } from '@/middleware/abuse.md';
 import { logger } from '@/services/logger.service';
 
 process.on('uncaughtException', (err) => {
@@ -27,6 +28,7 @@ export const app = new WebApp({
   //   },
   // },
   mount: [
+    abuse.web(),
     responseTime(),
     cors({
       // 前端请求需携带 Cookies 时解开

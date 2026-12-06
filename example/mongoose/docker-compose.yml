@@ -1,6 +1,6 @@
 services:
   mongo:
-    image: mongo:7
+    image: mongo:9.0
     environment:
       MONGO_INITDB_ROOT_USERNAME: root
       MONGO_INITDB_ROOT_PASSWORD: abcde
@@ -9,7 +9,7 @@ services:
     ports:
       - 27017:27017
   redis:
-    image: redis:8.0
+    image: redis:8.12
     env_file:
       - .env
     volumes:

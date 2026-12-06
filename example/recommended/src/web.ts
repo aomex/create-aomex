@@ -8,6 +8,7 @@ import { cors } from '@aomex/cors';
 import { etag } from '@aomex/etag';
 import { httpSlowTrace } from '@/middleware/trace.md';
 import { helmet } from '@aomex/helmet';
+import { abuse } from '@/middleware/abuse.md';
 import { docs } from '@/middleware/docs.md';
 import { logger } from '@/services/logger.service';
 
@@ -31,6 +32,7 @@ export const app = new WebApp({
   // },
   mount: [
     httpAccessLog.skip(configs.environment === 'production'),
+    abuse.web(),
     responseTime(),
     cors({
       // 前端请求需携带 Cookies 时解开

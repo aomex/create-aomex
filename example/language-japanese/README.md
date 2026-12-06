@@ -20,7 +20,7 @@ Node.js server scaffolded with [aomex](https://aomex.js.org). Read the docs befo
 1. Node.js version: `package.json` → `engines.node`; shared runtime flags: `node.config.json` (start with `--config-file=node.config.json`)
 2. Install [Docker](https://www.docker.com/) or [OrbStack](https://orbstack.dev/) (local `docker-compose.yml` for DB / Redis)
 3. Copy env: `cp .env.example .env` (edit as needed)
-4. **Who loads `.env`**: local `start` / `aomex` use Node `--env-file*`; Docker deploy uses compose `env_file` (avoid COPY `.env` into the image); Prisma CLI loads via `loadEnvFile` in `prisma.config.ts` only (migrate/generate — not app processes)
+4. **Who loads `.env`**: local `start` / `aomex` load via `node.config.json` `import` → `scripts/load-env.mjs`; Docker deploy uses compose `env_file` (`.dockerignore` excludes `.env*`); Prisma CLI imports the same script in `prisma.config.ts`
 5. Install deps:
 
 ```bash

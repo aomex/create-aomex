@@ -10,15 +10,14 @@ import { SentryTransport } from '@aomex/logger-sentry-transport';
 import { TelegramTransport } from '@aomex/logger-telegram-transport';
 
 export const logger = new Logger({
+  cleanStack: true,
   transports: [
     {
       transport: new ConsoleTransport(),
       level: 'debug',
     },
     {
-      transport: new FileTransport({
-        file: 'logs/error-{year}-{month}-{day}.log',
-      }),
+      transport: new FileTransport(),
       level: 'error',
     },
     {

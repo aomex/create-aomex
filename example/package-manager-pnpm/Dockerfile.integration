@@ -1,10 +1,13 @@
 FROM node:26.13.0
+
+ENV TZ=UTC
+ENV PORT=3000
+ENV NODE_ENV=integration
+ENV FORCE_COLOR=3
+
 COPY . /codes
 WORKDIR /codes
 
-ENV PORT=3000
-ENV NODE_ENV=integration
-
 RUN sh scripts/build-in-docker.sh
 
-CMD ["node", "--config-file=node.config.json", "--env-file-if-exists=.env", "src/web.js"]
+CMD ["node", "--config-file=node.config.json", "src/web.js"]

@@ -17,6 +17,7 @@ import {
   generatePingChannel,
   generateWs,
   generateDockerCompose,
+  type DockerComposeImages,
   generateDockerCronStatsScript,
   generateDockerCronStopScript,
   generateDockerDeployApiScript,
@@ -41,6 +42,7 @@ import {
   generateArticleSchema,
   generateArticleService,
   generateMongooseFiles,
+  generateLoadEnvScript,
   generatePackageJson,
   generatePm2Ecosystem,
   generatePrismaClient,
@@ -109,6 +111,8 @@ export const generateProjectFiles = (opts: {
   aomexContribVersions?: Record<string, string>;
   /** prisma / @prisma/* 统一版本（仅 7.x）；非 prisma 可省略 */
   prismaVersion?: string;
+  /** 本地 compose 依赖镜像具体 tag（create 时 resolve；快照用钉版） */
+  dockerImageTags: DockerComposeImages;
   /** 文档 UI 路径随机后缀；不传则每次生成新的 */
   docsPathSecret?: string;
   /** cron 端口（1024–65535）；不传则每次随机 */
@@ -133,6 +137,7 @@ export const generateProjectFiles = (opts: {
     aomexVersion,
     aomexContribVersions,
     prismaVersion,
+    dockerImageTags,
   } = opts;
   const enableWeb = hasPlatform(options.platforms, 'web');
   const enableConsole = hasPlatform(options.platforms, 'console');
@@ -285,6 +290,7 @@ ${exec} commitlint --edit $1
           nodeOptions: {
             'enable-source-maps': true,
             'stack-trace-limit': 30,
+            'import': ['./scripts/load-env.mjs'],
           },
         },
         null,
@@ -379,7 +385,8 @@ type BaseConfig = typeof baseConfig;
  * 各环境密钥配置，来自.env*、Aws Secret Manager、Vault 等。
  */
 export type EnvSecrets = {
-${databaseSecretField}  REDIS_PASSWORD: string;
+${databaseSecretField}  REDIS_HOST: string;
+  REDIS_PASSWORD: string;
 ${oauthSecretsFields}${loggerSecretsFields}};
 
 /**
@@ -405,7 +412,7 @@ const secrets = createEnvReader<EnvSecrets>(process.env);
 export const production: AppConfig = {
   ...baseConfig,
 ${databaseConfigValue}  redis: {
-    host: '',
+    host: secrets('REDIS_HOST'),
     port: 6379,
     password: secrets('REDIS_PASSWORD'),
     db: 0,
@@ -424,7 +431,7 @@ const secrets = createEnvReader<EnvSecrets>(process.env);
 export const development: AppConfig = {
   ...baseConfig,
 ${databaseConfigValue}  redis: {
-    host: 'localhost',
+    host: secrets('REDIS_HOST'),
     port: 6379,
     password: secrets('REDIS_PASSWORD'),
     db: 0,
@@ -447,7 +454,7 @@ const secrets = createEnvReader<EnvSecrets>(process.env);
 export const integration: AppConfig = {
   ...baseConfig,
 ${databaseConfigValue}  redis: {
-    host: '',
+    host: secrets('REDIS_HOST'),
     port: 6379,
     password: secrets('REDIS_PASSWORD'),
     db: 0,
@@ -483,8 +490,10 @@ export const configs = configList[nodeEnv] as AppConfig;
       ),
     );
   }
-  if (enableWebsocket) {
+  if (enableWeb) {
     add('src/middleware/abuse.md.ts', text(generateAbuse()));
+  }
+  if (enableWebsocket) {
     add(
       'src/ws.ts',
       text(
@@ -702,15 +711,8 @@ commander.create('hello', {
     );
     add(
       'prisma.config.ts',
-      text(`import process from 'node:process';
+      text(`import './scripts/load-env.mjs';
 import { defineConfig, env } from 'prisma/config';
-
-try {
-  // 仅 Prisma CLI（migrate / generate / db push）使用；业务进程走 node --env-file*
-  process.loadEnvFile('.env');
-} catch {
-  // 生产 / CI 等环境可能没有 .env，依赖已注入的环境变量
-}
 
 export default defineConfig({
   schema: 'prisma/schema.prisma',
@@ -781,11 +783,13 @@ ${deployEnv}`),
         opts.projectName,
         options.orm,
         options.prismaDatabase,
+        dockerImageTags,
       ),
     ),
   );
 
   // —— 本地启动 / 构建辅助 ——
+  add('scripts/load-env.mjs', text(generateLoadEnvScript()));
   add(
     'scripts/start.mjs',
     text(
@@ -876,11 +880,11 @@ coverage/
   );
   add(
     'Dockerfile.production',
-    text(generateDockerfile('production', options.cluster)),
+    text(generateDockerfile('production', options.cluster, options.timezone)),
   );
   add(
     'Dockerfile.integration',
-    text(generateDockerfile('integration', options.cluster)),
+    text(generateDockerfile('integration', options.cluster, options.timezone)),
   );
   add(
     'docker-compose-production.yml',

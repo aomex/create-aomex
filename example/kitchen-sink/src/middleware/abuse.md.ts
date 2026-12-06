@@ -2,14 +2,14 @@ import { Abuse } from '@aomex/abuse';
 import { cache } from '@/services/cache.service';
 
 /**
- * HTTP / WebSocket 共用滥用计数与 IP 封禁。
- * 业务侧可调用 `abuse.ipAbuse` / `abuse.blockIP`；挂 `abuse.web()` / `abuse.socket()`。
+ * HTTP 默认挂载；有 WebSocket 时再挂 `abuse.socket()`，共用封禁态。
+ * 业务侧可调用 `abuse.ipAbuse` / `abuse.blockIP`。
  */
 export const abuse = new Abuse({
   store: cache,
   strategies: [
     {
-      strategy: 'honeypot',
+      strategy: 'http-honeypot',
       paths: [
         // 文档 / API 探测（swagger/redoc 加边界，避免误伤 `/swagger-${secret}`）
         /^\/(?:src|api-docs|graphql|graphiql|openapi\.json|swagger(?:-ui)?(?=\/|$|\.|\?)|redoc(?=\/|$|\.|\?))/i,

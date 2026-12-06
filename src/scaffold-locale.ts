@@ -484,7 +484,7 @@ ${docsParts.join('\n')}
 1. Node.js 版本见 \`package.json\` → \`engines.node\`；共用运行参数见 \`node.config.json\`（启动需 \`--config-file=node.config.json\`）
 2. 安装 [Docker](https://www.docker.com/) 或 [OrbStack](https://orbstack.dev/)（本地 \`docker-compose.yml\` 用于数据库 / Redis）
 3. 复制环境变量：\`cp .env.example .env\`（按需修改）
-4. **\`.env\` 由谁加载**：本地 \`start\` / \`aomex\` 脚本用 Node \`--env-file*\`；Docker 部署靠 compose \`env_file\`（镜像内尽量不要 COPY \`.env\`）；Prisma CLI 单独在 \`prisma.config.ts\` 里 \`loadEnvFile\`（仅 migrate/generate，业务进程不走这条）
+4. **\`.env\` 由谁加载**：本地 \`start\` / \`aomex\` 经 \`node.config.json\` 的 \`import\` 跑 \`scripts/load-env.mjs\`；Docker 部署靠 compose \`env_file\`（\`.dockerignore\` 排除 \`.env*\`）；Prisma CLI 在 \`prisma.config.ts\` 里同样 \`import\` 该脚本
 5. 安装依赖：
 
 \`\`\`bash
@@ -558,7 +558,7 @@ Node.js server scaffolded with [aomex](https://aomex.js.org). Read the docs befo
 1. Node.js version: \`package.json\` → \`engines.node\`; shared runtime flags: \`node.config.json\` (start with \`--config-file=node.config.json\`)
 2. Install [Docker](https://www.docker.com/) or [OrbStack](https://orbstack.dev/) (local \`docker-compose.yml\` for DB / Redis)
 3. Copy env: \`cp .env.example .env\` (edit as needed)
-4. **Who loads \`.env\`**: local \`start\` / \`aomex\` use Node \`--env-file*\`; Docker deploy uses compose \`env_file\` (avoid COPY \`.env\` into the image); Prisma CLI loads via \`loadEnvFile\` in \`prisma.config.ts\` only (migrate/generate — not app processes)
+4. **Who loads \`.env\`**: local \`start\` / \`aomex\` load via \`node.config.json\` \`import\` → \`scripts/load-env.mjs\`; Docker deploy uses compose \`env_file\` (\`.dockerignore\` excludes \`.env*\`); Prisma CLI imports the same script in \`prisma.config.ts\`
 5. Install deps:
 
 \`\`\`bash

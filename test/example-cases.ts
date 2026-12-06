@@ -41,7 +41,7 @@ const bareMinimum: ScaffoldOptions = {
   oauth2Presets: [],
   webPlugins: [...BASE_WEB_PLUGINS],
   docsUI: 'none',
-  loggerTransports: ['console'],
+  loggerTransports: ['console', 'file'],
   consoleMiddlewares: ['cron'],
   language: 'zh-CN',
   timezone: 'UTC',

@@ -3,6 +3,8 @@ services:
     image: snapshot-demo:production
     env_file:
       - .env.production
+    volumes:
+      - ./volumes/logs-api:/codes/logs
     restart: unless-stopped
     ulimits:
       nofile:
@@ -14,6 +16,8 @@ services:
     image: snapshot-demo:production
     env_file:
       - .env.production
+    volumes:
+      - ./volumes/logs-cron:/codes/logs
     # tini 作 PID 1：转发停机信号、回收任务子进程僵尸
     init: true
     command: yarn aomex cron:start

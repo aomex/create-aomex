@@ -21,7 +21,9 @@ const app = new ConsoleApp({
   ],
 });
 
-await app.run();
+const code = await app.run();
+// ... 如果有其他业务，请在 app.exit() 之前执行
+await app.exit(code);
 
 declare module '@aomex/console' {
   namespace ConsoleApp {

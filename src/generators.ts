@@ -88,10 +88,10 @@ export const prismaAdapterMeta = (
 const adapter = new PrismaMariaDb({
   host: parsed.hostname,
   port: parseInt(parsed.port || '3306', 10),
-  user: parsed.username,
-  password: parsed.password,
-  database: parsed.pathname.slice(1),
-  connectionLimit: configs.runtime === 'cli' ? 15 : 60,
+  user: decodeURIComponent(parsed.username),
+  password: decodeURIComponent(parsed.password),
+  database: decodeURIComponent(parsed.pathname.slice(1)),
+  connectionLimit: configs.runtime === 'cli' ? 10 : 40,
   acquireTimeout: 10_000,
   allowPublicKeyRetrieval: true,
 });`,
@@ -901,9 +901,7 @@ export const generateLogger = (transports: LoggerTransport[]): string => {
   if (transports.includes('file')) {
     imports.add('FileTransport');
     entries.push(`    {
-      transport: new FileTransport({
-        file: 'logs/error-{year}-{month}-{day}.log',
-      }),
+      transport: new FileTransport(),
       level: 'error',
     },`);
   }
@@ -968,6 +966,7 @@ export const generateLogger = (transports: LoggerTransport[]): string => {
 ${extraImports.join('\n')}
 
 export const logger = new Logger({
+  cleanStack: true,
   transports: [
 ${entries.join('\n')}
   ],
@@ -1139,14 +1138,14 @@ export const generateAbuse =
 import { cache } from '@/services/cache.service';
 
 /**
- * HTTP / WebSocket 共用滥用计数与 IP 封禁。
- * 业务侧可调用 \`abuse.ipAbuse\` / \`abuse.blockIP\`；挂 \`abuse.web()\` / \`abuse.socket()\`。
+ * HTTP 默认挂载；有 WebSocket 时再挂 \`abuse.socket()\`，共用封禁态。
+ * 业务侧可调用 \`abuse.ipAbuse\` / \`abuse.blockIP\`。
  */
 export const abuse = new Abuse({
   store: cache,
   strategies: [
     {
-      strategy: 'honeypot',
+      strategy: 'http-honeypot',
       paths: [
         // 文档 / API 探测（swagger/redoc 加边界，避免误伤 \`/swagger-\${secret}\`）
         /^\\/(?:src|api-docs|graphql|graphiql|openapi\\.json|swagger(?:-ui)?(?=\\/|$|\\.|\\?)|redoc(?=\\/|$|\\.|\\?))/i,
@@ -1526,8 +1525,8 @@ export const generateWeb = (opts: {
       .filter((p) => enabled.has(p))
       .map((p) => pluginImport(p, pluginCtx)),
   ];
+  imports.push(`import { abuse } from '@/middleware/abuse.md';`);
   if (opts.websocket) {
-    imports.push(`import { abuse } from '@/middleware/abuse.md';`);
     imports.push(`import { ws } from '@/ws';`);
   }
 
@@ -1537,8 +1536,8 @@ export const generateWeb = (opts: {
       : pluginMount(p, pluginCtx),
   );
 
-  // abuse.web：紧跟 access-log（有则），否则最前；与 WS 共用封禁态
-  if (opts.websocket) {
+  // abuse.web：紧跟 access-log（有则），否则最前；有 WS 时与 abuse.socket() 共用封禁态
+  {
     const accessIdx = mounts.findIndex((m) => m.includes('httpAccessLog'));
     const insertAt = accessIdx >= 0 ? accessIdx + 1 : 0;
     mounts.splice(insertAt, 0, `    abuse.web(),`);
@@ -1711,7 +1710,9 @@ ${mounts.join('\n')}
   ],
 });
 
-await app.run();
+const code = await app.run();
+// ... 如果有其他业务，请在 app.exit() 之前执行
+await app.exit(code);
 
 declare module '@aomex/console' {
   namespace ConsoleApp {
@@ -2548,6 +2549,17 @@ export default class PassportService extends Service {
 `;
 };
 
+/** 本地 / Prisma CLI 共用；容器无 .env 时 ENOENT 忽略（密钥走 compose env_file） */
+export const generateLoadEnvScript =
+  (): string => `import { loadEnvFile } from 'node:process';
+
+try {
+  loadEnvFile('.env');
+} catch (err) {
+  if (err?.code !== 'ENOENT') throw err;
+}
+`;
+
 export const generateStartScript = (opts: {
   orm: Orm;
   hasCron: boolean;
@@ -2555,16 +2567,6 @@ export const generateStartScript = (opts: {
   packageManager: PackageManager;
 }): string => {
   const exec = packageManagerExec(opts.packageManager);
-  const cronSpawnArgs =
-    opts.packageManager === 'pnpm' || opts.packageManager === 'yarn'
-      ? `['aomex', 'cron:start']`
-      : `['exec', '--', 'aomex', 'cron:start']`;
-  const cronBin =
-    opts.packageManager === 'pnpm'
-      ? 'pnpm'
-      : opts.packageManager === 'yarn'
-        ? 'yarn'
-        : 'npm';
 
   const prismaBlock =
     opts.orm === 'prisma'
@@ -2578,20 +2580,59 @@ if (existsSync('prisma/migrations')) {
 `
       : '';
 
-  const childrenEntries = [
-    ...(opts.hasWeb
+  const webSpawn = opts.hasWeb
+    ? `// node --watch 会监听到 volumes，原因未知，换成 tsx
+const web = spawn(
+  'node',
+  [
+    ...devOnlyArgs,
+    fileURLToPath(import.meta.resolve('tsx/cli')),
+    'watch',
+    '--include=src',
+    '--include=.env',
+    'src/web.ts',
+  ],
+  spawnOpts,
+);
+`
+    : '';
+
+  const cronSpawn = opts.hasCron
+    ? `// 等同 \`${exec} aomex cron:start\`，额外挂上本地开发旗标
+const cron = spawn(
+  'node',
+  [...devOnlyArgs, './node_modules/@aomex/console/bin.mjs', 'cron:start'],
+  spawnOpts,
+);
+`
+    : '';
+
+  const childrenList = [
+    ...(opts.hasWeb ? ['web'] : []),
+    ...(opts.hasCron ? ['cron'] : []),
+  ].join(', ');
+
+  const shutdownSignals = [
+    ...(opts.hasWeb ? [`  web.kill('SIGINT');`] : []),
+    ...(opts.hasCron
       ? [
-          `spawn('node', ['--config-file=node.config.json', '--env-file=.env', '--import', 'tsx/esm', '--watch', '--watch-path=src', '--watch-path=.env', 'src/web.ts'], spawnOpts)`,
+          `  // 比直接 SIGINT cron 更好：等任务把 isAlive() 收完再退出`,
+          `  try {`,
+          `    execSync('${exec} aomex cron:stop', { stdio: 'inherit' });`,
+          `  } catch {`,
+          `    // 双 Ctrl+C / cron 已退出等：继续后面的等待与强杀`,
+          `  }`,
         ]
       : []),
-    ...(opts.hasCron
-      ? [`spawn('${cronBin}', ${cronSpawnArgs}, spawnOpts)`]
-      : []),
-  ].join(',\n  ');
+  ].join('\n');
+
+  const urlImport = opts.hasWeb
+    ? `\nimport { fileURLToPath } from 'node:url';`
+    : '';
 
   return `import { execSync, spawn } from 'node:child_process';
 import { copyFileSync, existsSync } from 'node:fs';
-import process from 'node:process';
+import process from 'node:process';${urlImport}
 import { sleep } from '@aomex/common';
 
 if (!existsSync('.env')) {
@@ -2602,30 +2643,30 @@ execSync('docker compose -f docker-compose.yml up --wait', { stdio: 'inherit' })
 const healthCheck = execSync('docker compose -f docker-compose.yml ps', { encoding: 'utf8' });
 if (healthCheck.includes('unhealthy')) process.exit(1);
 ${prismaBlock}
-// detached：避免终端 SIGINT 同时打到 --watch watcher/worker
-// NODE_OPTIONS：本地 DX（trace-warnings；关停超时 dump：@aomex-contrib/why-running）
+const gracefulShutdownMs = 10_000;
 const spawnOpts = {
+  // 避免终端 SIGINT 同时打到子进程
   detached: true,
   stdio: ['ignore', 'inherit', 'inherit'],
   env: {
     ...process.env,
-    NODE_OPTIONS: [
-      process.env.NODE_OPTIONS,
-      '--trace-warnings',
-      '--import @aomex-contrib/why-running/register',
-    ]
-      .filter(Boolean)
-      .join(' '),
+    // WHY_RUNNING_DELAY 须小于强杀超时
+    WHY_RUNNING_DELAY: String(gracefulShutdownMs - 2_000),
   },
 };
-const children = [
-  ${childrenEntries}
+// 本地开发用 CLI 旗标（可与 node.config.json 的 import 合并）；勿塞 NODE_OPTIONS，否则会整份顶掉 config 的 nodeOptions
+const devOnlyArgs = [
+  '--config-file=node.config.json',
+  '--trace-warnings',
+  '--import',
+  '@aomex-contrib/why-running/register',
 ];
+${webSpawn}${cronSpawn}const children = [${childrenList}];
 
 const alive = (child) => child.exitCode == null && child.signalCode == null;
 const waitExit = (child) =>
   new Promise((resolve) => (alive(child) ? child.once('exit', resolve) : resolve()));
-// 强杀整组以清 --watch worker；优雅退出用 child.kill(SIGINT)
+// 强杀整组以清 tsx watch worker；优雅退出用 child.kill(SIGINT) / cron:stop
 const killGroup = (child, signal) => {
   if (child.pid == null) return;
   if (process.platform !== 'win32') {
@@ -2639,9 +2680,12 @@ const killGroup = (child, signal) => {
 
 process.on('SIGINT', async () => {
   console.error('\\nShutting down...\\n');
-  for (const child of children) child.kill('SIGINT');
+${shutdownSignals}
   const waitExits = Promise.all(children.map(waitExit));
-  const timedOut = await Promise.race([waitExits.then(() => false), sleep(5_000).then(() => true)]);
+  const timedOut = await Promise.race([
+    waitExits.then(() => false),
+    sleep(gracefulShutdownMs).then(() => true),
+  ]);
   if (timedOut) {
     for (const child of children) {
       if (alive(child)) killGroup(child, 'SIGKILL');
@@ -2776,7 +2820,9 @@ export const generateDeployCompose = (opts: {
     image: ${image}
     env_file:
       - ${envFile}
-${migrationDepends}    # tini 作 PID 1：转发停机信号、回收任务子进程僵尸
+${migrationDepends}    volumes:
+      - ./volumes/logs-cron:/codes/logs
+    # tini 作 PID 1：转发停机信号、回收任务子进程僵尸
     init: true
     command: ${exec} aomex cron:start
     restart: unless-stopped
@@ -2797,7 +2843,9 @@ ${migration}  api:
     image: ${image}
     env_file:
       - ${envFile}
-${migrationDepends}    restart: unless-stopped
+${migrationDepends}    volumes:
+      - ./volumes/logs-api:/codes/logs
+    restart: unless-stopped
     ulimits:
       nofile:
         soft: 65535
@@ -2815,15 +2863,23 @@ export const generatePm2Ecosystem = (): string => `export const apps = [
     instances: 'max',
     exec_mode: 'cluster',
     // 由 Dockerfile CMD pm2-runtime 加载；勿与 clusterListen / 容器多副本叠用
-    node_args: '--config-file=node.config.json --env-file-if-exists=.env',
+    node_args: '--config-file=node.config.json',
   },
 ];
 `;
 
+export type DockerComposeImages = {
+  mysql: string;
+  redis: string;
+  postgres: string;
+  mongo: string;
+};
+
 export const generateDockerCompose = (
   projectName: string,
   orm: Orm,
-  db?: PrismaDatabase,
+  db: PrismaDatabase | undefined,
+  images: DockerComposeImages,
 ): string => {
   const services: string[] = [];
 
@@ -2835,16 +2891,16 @@ export const generateDockerCompose = (
 
   if (needMysql) {
     services.push(`  mysql:
-    image: mysql:8.4
+    image: mysql:${images.mysql}
     environment:
-      # 与 DATABASE_URL 保持一致；首次初始化 data 目录时自动建库（改库名需清 volumes/mysql）
+      # 与 DATABASE_URL 保持一致；首次初始化 data 目录时自动建库（改库名 / 升镜像需清 volumes/mysql）
       MYSQL_ROOT_PASSWORD: abcde
       MYSQL_DATABASE: ${projectName}
     volumes:
       - ./volumes/mysql:/var/lib/mysql
     ports:
       - 3306:3306
-    # 字符集/排序规则用 8.x 默认：utf8mb4 + utf8mb4_0900_ai_ci
+    # 字符集/排序规则默认：utf8mb4 + utf8mb4_0900_ai_ci
     command:
       # binlog 保留 2 天（172800 秒）
       - --binlog_expire_logs_seconds=172800
@@ -2873,9 +2929,9 @@ export const generateDockerCompose = (
 
   if (needPostgres && db === 'postgresql') {
     services.push(`  postgres:
-    image: postgres:16
+    image: postgres:${images.postgres}
     environment:
-      # 与 DATABASE_URL 保持一致；首次初始化 data 目录时自动建库（改库名需清 volumes/postgres）
+      # 与 DATABASE_URL 保持一致；首次初始化 data 目录时自动建库（改库名 / 升镜像需清 volumes/postgres）
       POSTGRES_PASSWORD: abcde
       POSTGRES_DB: ${projectName}
     volumes:
@@ -2897,7 +2953,7 @@ export const generateDockerCompose = (
 
   if (needMongo) {
     services.push(`  mongo:
-    image: mongo:7
+    image: mongo:${images.mongo}
     environment:
       MONGO_INITDB_ROOT_USERNAME: root
       MONGO_INITDB_ROOT_PASSWORD: abcde
@@ -2908,7 +2964,7 @@ export const generateDockerCompose = (
   }
 
   services.push(`  redis:
-    image: redis:8.0
+    image: redis:${images.redis}
     env_file:
       - .env
     volumes:
@@ -2941,10 +2997,18 @@ export const generateEnvExample = (
     );
   }
 
-  lines.push(`REDIS_PASSWORD=${password}`);
+  // 本地开发用 .env 带 TZ；integration/production 由 Dockerfile ENV TZ 提供
+  if (mode === 'local') {
+    lines.push(
+      '# 本地开发时配置在.env，部署时配置在Dockerfile',
+      `TZ=${opts.timezone}`,
+    );
+  }
 
-  // TZ 固定第二行（有 DATABASE_URL 时紧随其后）
-  lines.splice(1, 0, `TZ=${opts.timezone}`);
+  lines.push(
+    `REDIS_HOST=${mode === 'local' ? 'localhost' : ''}`,
+    `REDIS_PASSWORD=${password}`,
+  );
 
   if (
     opts.auth.includes('oauth2') &&
@@ -3024,7 +3088,7 @@ export const generatePackageJson = (opts: {
   };
   if (opts.scaffoldOptions.platforms.includes('console')) {
     scripts['aomex'] =
-      'node --config-file=node.config.json --env-file-if-exists=.env ./node_modules/@aomex/console/bin.mjs';
+      'node --config-file=node.config.json ./node_modules/@aomex/console/bin.mjs';
   }
   scripts['prepare'] = 'husky || true';
   scripts['deploy:production'] = 'node scripts/deploy.mjs production';
@@ -3138,19 +3202,23 @@ export const generateTsconfig = (_opts: { orm: Orm }): string => {
 export const generateDockerfile = (
   env: 'production' | 'integration',
   cluster: ClusterStrategy = 'none',
+  timezone = 'UTC',
 ): string => {
   const cmd =
     cluster === 'pm2'
       ? `# 容器内用 pm2-runtime 作 PID 1（单容器多进程）；勿在宿主机再 pm2 start
 CMD ["./node_modules/.bin/pm2-runtime", "ecosystem.config.mjs"]`
-      : `CMD ["node", "--config-file=node.config.json", "--env-file-if-exists=.env", "src/web.js"]`;
+      : `CMD ["node", "--config-file=node.config.json", "src/web.js"]`;
 
   return `FROM node:{{nodeVersion}}
-COPY . /codes
-WORKDIR /codes
 
+ENV TZ=${timezone}
 ENV PORT=3000
 ENV NODE_ENV=${env}
+ENV FORCE_COLOR=3
+
+COPY . /codes
+WORKDIR /codes
 
 RUN sh scripts/build-in-docker.sh
 
@@ -3158,7 +3226,7 @@ ${cmd}
 `;
 };
 
-const dockerRunHelpers = `import { execFileSync } from 'node:child_process';
+const dockerRunHelpersBase = `import { execFileSync } from 'node:child_process';
 import process from 'node:process';
 
 const run = (file, args) => {
@@ -3167,9 +3235,12 @@ const run = (file, args) => {
 };
 
 const sudoDocker = (...args) => run('sudo', ['docker', ...args]);
+`;
 
-/** aomex cron:stop / cron:stats 常以 exit 130（SIGINT）结束 */
-const ignoreExit = (fn, codes = [130]) => {
+/** aomex cron:stop：常以 130（SIGINT）结束；主进程退出或子进程被强杀时也可能是 137（SIGKILL） */
+const dockerIgnoreExitHelper = `
+/** aomex cron:stop / cron:stats：常以 130（SIGINT）结束；也可能是 137（SIGKILL） */
+const ignoreExit = (fn, codes = [130, 137]) => {
   try {
     fn();
   } catch (err) {
@@ -3178,6 +3249,8 @@ const ignoreExit = (fn, codes = [130]) => {
   }
 };
 `;
+
+const dockerRunHelpers = `${dockerRunHelpersBase}${dockerIgnoreExitHelper}`;
 
 const dockerCronIsRunningHelper = `
 const isCronRunning = (composeFile) => {
@@ -3208,15 +3281,15 @@ const resolveRunningCronComposeFiles = () =>
   CRON_COMPOSE_CANDIDATES.filter((file) => isCronRunning(file));
 `;
 
-/** exit 130 SIGINT；再 compose stop（依赖同文件内的 isCronRunning） */
+/** exit 130/137 可忽略；再 compose stop（依赖同文件内的 isCronRunning） */
 const dockerCronGracefulStopFn = (pm: PackageManager): string => {
   const exec = packageManagerExec(pm);
   return `
-/** exit 130 SIGINT；再 compose stop，避免 unless-stopped 因主进程退出而把容器拉起 */
+/** exit 130/137 可忽略；再 compose stop，避免 unless-stopped 因主进程退出而把容器拉起 */
 const gracefulCronStop = (composeFile) => {
   if (!isCronRunning(composeFile)) return;
   ignoreExit(() =>
-    sudoDocker('compose', '--file', composeFile, 'exec', '-T', 'cron', '/bin/sh', '-c', '${exec} aomex cron:stop'),
+    sudoDocker('compose', '--file', composeFile, 'exec', '-it', 'cron', '/bin/sh', '-c', '${exec} aomex cron:stop'),
   );
   sudoDocker('compose', '--file', composeFile, 'stop', 'cron', '--timeout', '0');
 };
@@ -3248,7 +3321,8 @@ gracefulCronStop(composeFile);
 sudoDocker('compose', '--file', composeFile, 'up', '-d', '--remove-orphans');
 `;
 
-export const generateDockerDeployApiScript = (): string => `${dockerRunHelpers}
+export const generateDockerDeployApiScript =
+  (): string => `${dockerRunHelpersBase}
 const env = process.argv[2];
 if (!env) {
   console.error('usage: node scripts/deploy-api.mjs <production|integration>');
@@ -3290,10 +3364,10 @@ if (composeFiles.length === 0) {
   process.exit(1);
 }
 
-// exit 130 SIGINT
+// exit 130/137 可忽略
 for (const composeFile of composeFiles) {
   ignoreExit(() =>
-    sudoDocker('compose', '--file', composeFile, 'exec', '-T', 'cron', '/bin/sh', '-c', '${exec} aomex cron:stats'),
+    sudoDocker('compose', '--file', composeFile, 'exec', '-it', 'cron', '/bin/sh', '-c', '${exec} aomex cron:stats'),
   );
 }
 `;
@@ -3360,9 +3434,9 @@ rm -rf node_modules/@types node_modules/*/*.d.ts
 };
 
 const PACKAGE_MANAGER_FALLBACK: Record<PackageManager, string> = {
-  pnpm: '12.21.0',
+  pnpm: '12.26.0',
   yarn: '1.22.22',
-  npm: '10.0.0',
+  npm: '12.2.3',
 };
 
 /** 从 registry 取 latest，避免调用本机 npm（预发布 Node 上会触发 devEngines / 兼容性警告） */
@@ -3381,6 +3455,77 @@ export const resolvePackageManagerVersion = async (
     return fallback;
   }
 };
+
+const DOCKER_LIBRARY_IMAGES = ['mysql', 'redis', 'postgres', 'mongo'] as const;
+
+/** MySQL 用 lts（latest 为 innovation）；其余用 latest */
+const DOCKER_LIBRARY_ALIAS: Record<
+  (typeof DOCKER_LIBRARY_IMAGES)[number],
+  string
+> = {
+  mysql: 'lts',
+  redis: 'latest',
+  postgres: 'latest',
+  mongo: 'latest',
+};
+
+/** 钉到 major.minor（如 9.7 / 8.12）；无二段 tag 时从更细版本截断 */
+const pickMajorMinorVersionTag = (tags: string[]): string | undefined => {
+  const majorMinor = tags.filter((t) => /^\d+\.\d+$/.test(t));
+  if (majorMinor.length > 0) {
+    return [...majorMinor].sort((a, b) => compareSemver(b, a))[0];
+  }
+  const finer = tags.filter((t) => /^\d+(\.\d+){2,}$/.test(t));
+  if (finer.length === 0) return undefined;
+  const best = [...finer].sort((a, b) => compareSemver(b, a))[0]!;
+  const [maj, min] = best.split('.');
+  return `${maj}.${min}`;
+};
+
+const resolveDockerLibraryTag = async (
+  image: (typeof DOCKER_LIBRARY_IMAGES)[number],
+): Promise<string> => {
+  const alias = DOCKER_LIBRARY_ALIAS[image];
+  const url = `https://raw.githubusercontent.com/docker-library/official-images/master/library/${image}`;
+  let res: Response;
+  try {
+    res = await fetch(url);
+  } catch (err) {
+    throw new Error(
+      `无法获取 ${image} 镜像版本（网络不可用）：${err instanceof Error ? err.message : String(err)}`,
+    );
+  }
+  if (!res.ok) {
+    throw new Error(`无法获取 ${image} 镜像版本：HTTP ${res.status}`);
+  }
+  const text = await res.text();
+  for (const line of text.split('\n')) {
+    const m = line.match(/^(?:Tags|SharedTags):\s*(.+)$/);
+    if (!m?.[1]) continue;
+    const tags = m[1]
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (!tags.includes(alias)) continue;
+    const concrete = pickMajorMinorVersionTag(tags);
+    if (concrete) return concrete;
+  }
+  throw new Error(
+    `official-images/${image} 未找到别名 ${alias} 对应的 major.minor tag`,
+  );
+};
+
+/**
+ * 解析本地 docker-compose 依赖镜像最新 major.minor 并钉死（同 minor 内 patch 可跟；跨 minor 需清 volume）。
+ * MySQL 取 LTS；Redis / Postgres / Mongo 取 latest。
+ */
+export const resolveDockerImageTags =
+  async (): Promise<DockerComposeImages> => {
+    const [mysql, redis, postgres, mongo] = await Promise.all(
+      DOCKER_LIBRARY_IMAGES.map((image) => resolveDockerLibraryTag(image)),
+    );
+    return { mysql: mysql!, redis: redis!, postgres: postgres!, mongo: mongo! };
+  };
 
 /**
  * 查询 npm 上 `@aomex/common` 版本，整系 `@aomex/*` 共用。
@@ -3517,12 +3662,12 @@ export const buildDependencyGroups = (
 
   const devDeps = new Set<string>([
     'typescript@^7.0.2',
-    'tsc-alias@^1.9.10',
-    '@types/node@^26.6.6',
+    'tsc-alias@^1.9.12',
+    '@types/node@^26.6.11',
     'husky@^9.1.7',
-    'prettier@^3.10.1',
-    '@commitlint/cli@^21.2.4',
-    '@commitlint/config-conventional@^21.2.4',
+    'prettier@^3.10.2',
+    '@commitlint/cli@^21.3.0',
+    '@commitlint/config-conventional@^21.3.0',
   ]);
 
   // 本地 start 用 tsx；镜像构建用 esbuild
@@ -3571,9 +3716,10 @@ export const buildDependencyGroups = (
     if (opts.docsUI === 'redoc') deps.add(aomex('@aomex/redoc-ui'));
     if (opts.docsUI === 'scalar') deps.add(aomex('@aomex/scalar-ui'));
 
-    // auth 中间件在 Web 项目始终生成；jwt 包便于解开注释即用
+    // auth / abuse 在 Web 项目始终生成
     deps.add(aomex('@aomex/auth'));
     deps.add(aomex('@aomex/auth-jwt-strategy'));
+    deps.add(aomex('@aomex/abuse'));
 
     if (
       opts.auth.includes('oauth2') &&
@@ -3606,7 +3752,6 @@ export const buildDependencyGroups = (
     deps.add(aomex('@aomex/websocket-redis-hub'));
     deps.add(aomex('@aomex/rate-limit'));
     deps.add(aomex('@aomex/rate-limit-redis-store'));
-    deps.add(aomex('@aomex/abuse'));
     if (opts.webPlugins.includes('access-log')) {
       deps.add(aomex('@aomex/access-log'));
     }

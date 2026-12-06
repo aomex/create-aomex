@@ -7,10 +7,10 @@ const parsed = new URL(configs.database);
 const adapter = new PrismaMariaDb({
   host: parsed.hostname,
   port: parseInt(parsed.port || '3306', 10),
-  user: parsed.username,
-  password: parsed.password,
-  database: parsed.pathname.slice(1),
-  connectionLimit: configs.runtime === 'cli' ? 15 : 60,
+  user: decodeURIComponent(parsed.username),
+  password: decodeURIComponent(parsed.password),
+  database: decodeURIComponent(parsed.pathname.slice(1)),
+  connectionLimit: configs.runtime === 'cli' ? 10 : 40,
   acquireTimeout: 10_000,
   allowPublicKeyRetrieval: true,
 });

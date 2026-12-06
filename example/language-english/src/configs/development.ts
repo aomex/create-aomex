@@ -7,7 +7,7 @@ const secrets = createEnvReader<EnvSecrets>(process.env);
 export const development: AppConfig = {
   ...baseConfig,
   redis: {
-    host: 'localhost',
+    host: secrets('REDIS_HOST'),
     port: 6379,
     password: secrets('REDIS_PASSWORD'),
     db: 0,

@@ -22,6 +22,7 @@ import { databaseUrl } from '../src/generators';
 import {
   AOMEX_CONTRIB_VERSIONS,
   AOMEX_VERSION,
+  DOCKER_IMAGE_TAGS,
   MIN_NODE_VERSION,
   PRISMA_VERSION,
 } from '../src/pinned-versions';
@@ -29,7 +30,7 @@ import { esVersionForNodeMajor } from '../src/select-node-version';
 import type { PrismaDatabase } from '../src/types';
 import { exampleCases } from './example-cases';
 
-const PACKAGE_MANAGER_VERSION = '12.21.0';
+const PACKAGE_MANAGER_VERSION = '12.26.0';
 /** 示例固定值：与根 package.json 对齐（真实脚手架运行时仍 resolve npm latest） */
 const PROJECT_NAME = 'snapshot-demo';
 const NODE_VERSION = MIN_NODE_VERSION;
@@ -232,6 +233,7 @@ describe('generateProjectFiles examples', () => {
           aomexVersion: AOMEX_VERSION,
           aomexContribVersions: AOMEX_CONTRIB_VERSIONS,
           prismaVersion: PRISMA_VERSION,
+          dockerImageTags: { ...DOCKER_IMAGE_TAGS },
           docsPathSecret: DOCS_PATH_SECRET,
           cronPort: CRON_PORT,
         }),

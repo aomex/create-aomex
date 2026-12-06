@@ -8,8 +8,8 @@ const run = (file, args) => {
 
 const sudoDocker = (...args) => run('sudo', ['docker', ...args]);
 
-/** aomex cron:stop / cron:stats 常以 exit 130（SIGINT）结束 */
-const ignoreExit = (fn, codes = [130]) => {
+/** aomex cron:stop / cron:stats：常以 130（SIGINT）结束；也可能是 137（SIGKILL） */
+const ignoreExit = (fn, codes = [130, 137]) => {
   try {
     fn();
   } catch (err) {
@@ -48,7 +48,7 @@ if (composeFiles.length === 0) {
   process.exit(1);
 }
 
-// exit 130 SIGINT
+// exit 130/137 可忽略
 for (const composeFile of composeFiles) {
   ignoreExit(() =>
     sudoDocker(
@@ -56,7 +56,7 @@ for (const composeFile of composeFiles) {
       '--file',
       composeFile,
       'exec',
-      '-T',
+      '-it',
       'cron',
       '/bin/sh',
       '-c',
