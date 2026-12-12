@@ -1422,14 +1422,12 @@ const pluginMount = (
   switch (plugin) {
     case 'cors':
       return `    cors({
+      origin: ['*.example.com'],
+      allowLocalhost: configs.environment === 'development',
       // 前端请求需携带 Cookies 时解开
       // credentials: true,
       // 开启 credentials 后必须限制 origin（禁止 *）；仅此不能防 CSRF
       // Cookie 会话（如 Session 鉴权）请再挂载 @aomex/csrf 做双提交校验
-      // origin: [
-      //   'https://www.example.com',
-      //   'https://admin.example.com',
-      // ],
     }),`;
     case 'etag':
       return `    etag(),`;
@@ -2420,8 +2418,11 @@ export const generateArticleSchema = (): string => {
 import { rule, Validator } from '@aomex/common';
 
 const tags = rule.array(rule.string());
-const input = prismaInput.article.extend({ tags: tags.nullable() });
-const output = prismaOutput.article.extend({ tags: tags.nullable() });
+const input = prismaInput.article
+  .extend('tags', () => tags.nullable())
+  .extend('title', (v) => v.trim().length({ min: 5, max: 50 }))
+  .extend('summary', (v) => v.trim().length({ max: 200 }));
+const output = prismaOutput.article.extend('tags', () => tags.nullable());
 
 export const articleResponse = output;
 
