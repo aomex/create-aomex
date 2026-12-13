@@ -3,7 +3,7 @@ import { cache } from '@/services/cache.service';
 
 /**
  * HTTP 默认挂载；有 WebSocket 时再挂 `abuse.socket()`，共用封禁态。
- * 业务侧可调用 `abuse.ipAbuse` / `abuse.blockIP`。
+ * 业务侧可调用 `abuse.ipAbuse` / `abuse.userAbuse` / `abuse.blockIP`。
  */
 export const abuse = new Abuse({
   store: cache,
@@ -29,6 +29,7 @@ export const abuse = new Abuse({
       window: '1 hour',
       blockFor: '1 week',
     },
+
     {
       strategy: 'http-error',
       statusCodes: [401, 403, 404],
@@ -36,6 +37,8 @@ export const abuse = new Abuse({
       window: '20 minutes',
       blockFor: '1 day',
     },
+
+    // WebSocket 事件蜜罐（仅 abuse.socket() 生效）
     {
       strategy: 'socket-events',
       events: [/^(?:admin|debug|internal|system|exec|eval)(?:\.|$)/i],
@@ -43,5 +46,39 @@ export const abuse = new Abuse({
       window: '1 hour',
       blockFor: '1 week',
     },
+
+    // 业务上报 IP 滥用：abuse.ipAbuse(ip, reason)
+    // {
+    //   strategy: 'ip-abuse',
+    //   reason: 'reason1',
+    //   limit: 20,
+    //   window: '1 hour',
+    //   blockFor: '1 day',
+    // },
+
+    // {
+    //   strategy: 'ip-abuse',
+    //   reason: 'reason2',
+    //   limit: 20,
+    //   window: '1 hour',
+    //   blockFor: '1 day',
+    // },
+
+    // 业务上报用户滥用：abuse.userAbuse(id, reason)；启用时须配置 onBanUser 写库封号
+    // {
+    //   strategy: 'user-abuse',
+    //   reason: 'reason1',
+    //   limit: 10,
+    //   window: '1 hour',
+    //   banFor: '1 day',
+    // },
+
+    // {
+    //   strategy: 'user-abuse',
+    //   reason: 'reason2',
+    //   limit: 10,
+    //   window: '1 hour',
+    //   banFor: '1 day',
+    // },
   ],
 });

@@ -1133,13 +1133,31 @@ channel.on('chat.send', {
 `;
 
 /** 滥用计数 / IP 封禁（HTTP + WebSocket 共用） */
-export const generateAbuse =
-  (): string => `import { Abuse } from '@aomex/abuse';
+export const generateAbuse = (opts?: { websocket?: boolean }): string => {
+  const socketEvents = `    {
+      strategy: 'socket-events',
+      events: [/^(?:admin|debug|internal|system|exec|eval)(?:\\.|$)/i],
+      limit: 1,
+      window: '1 hour',
+      blockFor: '1 week',
+    },`;
+  const socketEventsBlock = opts?.websocket
+    ? socketEvents
+    : socketEvents
+        .split('\n')
+        .map((line) =>
+          line.startsWith('    ')
+            ? `    // ${line.slice(4)}`
+            : `    // ${line}`,
+        )
+        .join('\n');
+
+  return `import { Abuse } from '@aomex/abuse';
 import { cache } from '@/services/cache.service';
 
 /**
  * HTTP 默认挂载；有 WebSocket 时再挂 \`abuse.socket()\`，共用封禁态。
- * 业务侧可调用 \`abuse.ipAbuse\` / \`abuse.blockIP\`。
+ * 业务侧可调用 \`abuse.ipAbuse\` / \`abuse.userAbuse\` / \`abuse.blockIP\`。
  */
 export const abuse = new Abuse({
   store: cache,
@@ -1165,6 +1183,7 @@ export const abuse = new Abuse({
       window: '1 hour',
       blockFor: '1 week',
     },
+
     {
       strategy: 'http-error',
       statusCodes: [401, 403, 404],
@@ -1172,16 +1191,47 @@ export const abuse = new Abuse({
       window: '20 minutes',
       blockFor: '1 day',
     },
-    {
-      strategy: 'socket-events',
-      events: [/^(?:admin|debug|internal|system|exec|eval)(?:\\.|$)/i],
-      limit: 1,
-      window: '1 hour',
-      blockFor: '1 week',
-    },
+
+    // WebSocket 事件蜜罐（仅 abuse.socket() 生效）
+${socketEventsBlock}
+
+    // 业务上报 IP 滥用：abuse.ipAbuse(ip, reason)
+    // {
+    //   strategy: 'ip-abuse',
+    //   reason: 'reason1',
+    //   limit: 20,
+    //   window: '1 hour',
+    //   blockFor: '1 day',
+    // },
+
+    // {
+    //   strategy: 'ip-abuse',
+    //   reason: 'reason2',
+    //   limit: 20,
+    //   window: '1 hour',
+    //   blockFor: '1 day',
+    // },
+
+    // 业务上报用户滥用：abuse.userAbuse(id, reason)；启用时须配置 onBanUser 写库封号
+    // {
+    //   strategy: 'user-abuse',
+    //   reason: 'reason1',
+    //   limit: 10,
+    //   window: '1 hour',
+    //   banFor: '1 day',
+    // },
+
+    // {
+    //   strategy: 'user-abuse',
+    //   reason: 'reason2',
+    //   limit: 10,
+    //   window: '1 hour',
+    //   banFor: '1 day',
+    // },
   ],
 });
 `;
+};
 
 /** WebsocketApp 独立模块（HTTP 入口只 attach 一次） */
 export const generateWs = (opts: {

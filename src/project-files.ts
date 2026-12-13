@@ -491,7 +491,10 @@ export const configs = configList[nodeEnv] as AppConfig;
     );
   }
   if (enableWeb) {
-    add('src/middleware/abuse.md.ts', text(generateAbuse()));
+    add(
+      'src/middleware/abuse.md.ts',
+      text(generateAbuse({ websocket: enableWebsocket })),
+    );
   }
   if (enableWebsocket) {
     add(
