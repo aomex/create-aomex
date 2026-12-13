@@ -50,6 +50,18 @@ const normalizeNewlines = (s: string) => s.replace(/\r\n/g, '\n');
 
 const isGeneratedPath = (p: string) => p.startsWith('src/generated/');
 
+/**
+ * 与生成物 `.gitignore`（`.env*` + `!.env.example`）对齐：这些文件不会进 git，
+ * 不能纳入 example 磁盘比对，否则 CI / 干净 clone 必挂。
+ */
+const GITIGNORED_ENV_PATHS = new Set([
+  '.env',
+  '.env.integration',
+  '.env.production',
+]);
+
+const isGitignoredEnvPath = (p: string) => GITIGNORED_ENV_PATHS.has(p);
+
 const listFilesRecursive = (dir: string, prefix = ''): string[] => {
   const out: string[] = [];
   for (const name of readdirSync(dir, { withFileTypes: true })) {
@@ -180,12 +192,18 @@ const expectExampleDirectory = async (
   prismaDatabase?: PrismaDatabase | null,
 ) => {
   const caseDir = path.join(EXAMPLES_ROOT, caseName);
-  const expectedPaths = Object.keys(files).sort((a, b) => a.localeCompare(b));
+  const generatedPaths = Object.keys(files).sort((a, b) => a.localeCompare(b));
+  const expectedPaths = generatedPaths.filter((p) => !isGitignoredEnvPath(p));
+
+  for (const rel of GITIGNORED_ENV_PATHS) {
+    expect(files[rel], `${caseName} should generate ${rel}`).toBeDefined();
+  }
 
   if (shouldUpdateSnapshots()) {
     rmSync(caseDir, { recursive: true, force: true });
     mkdirSync(caseDir, { recursive: true });
-    for (const rel of expectedPaths) {
+    // 仍写入 gitignore 的 .env*，方便本地打开；比对阶段会跳过
+    for (const rel of generatedPaths) {
       const abs = path.join(caseDir, rel);
       mkdirSync(path.dirname(abs), { recursive: true });
       writeFileSync(abs, normalizeNewlines(files[rel]!.content), 'utf8');
@@ -200,7 +218,7 @@ const expectExampleDirectory = async (
   }
 
   const onDisk = listFilesRecursive(caseDir)
-    .filter((p) => !isGeneratedPath(p))
+    .filter((p) => !isGeneratedPath(p) && !isGitignoredEnvPath(p))
     .sort((a, b) => a.localeCompare(b));
 
   expect(onDisk, `${caseName} file list`).toEqual(expectedPaths);
