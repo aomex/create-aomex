@@ -11,6 +11,7 @@ services:
       - 3306:3306
     # 字符集/排序规则默认：utf8mb4 + utf8mb4_0900_ai_ci
     command:
+      - --max_connections=4096
       # binlog 保留 2 天（172800 秒）
       - --binlog_expire_logs_seconds=172800
       # 开启慢查询日志（默认写在数据目录：./volumes/mysql/<hostname>-slow.log）
