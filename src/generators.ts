@@ -3022,7 +3022,15 @@ export const generateDockerCompose = (
       - ./volumes/redis:/data
     ports:
       - 6379:6379
-    command: --requirepass \${REDIS_PASSWORD}`);
+    command:
+      - --requirepass
+      - \${REDIS_PASSWORD}
+      # 内存上限；未设置时淘汰策略不会生效
+      - --maxmemory
+      - 2gb
+      # 所有 key 按 LRU 淘汰（适合缓存）
+      - --maxmemory-policy
+      - allkeys-lru`);
 
   return `services:
 ${services.join('\n')}
