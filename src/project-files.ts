@@ -124,7 +124,7 @@ export const generateProjectFiles = (opts: {
     webPlugins: hasPlatform(opts.options.platforms, 'web')
       ? withBaseWebPlugins([
           ...opts.options.webPlugins,
-          // Websocket 平台默认带上 Node 层 rate-limit（Redis store）
+          // Websocket 平台默认带上 Node 层 rate-limit（cache store）
           ...(enableWebsocketEarly &&
           !opts.options.webPlugins.includes('rate-limit')
             ? (['rate-limit'] as const)

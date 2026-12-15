@@ -6,7 +6,7 @@ import { httpAccessLog } from '@/middleware/access-log.md';
 import { responseTime } from '@aomex/response-time';
 import { cors } from '@aomex/cors';
 import { rateLimit } from '@aomex/rate-limit';
-import { RateLimitRedisStore } from '@aomex/rate-limit-redis-store';
+import { cache } from '@/services/cache.service';
 import { etag } from '@aomex/etag';
 import { httpSlowTrace } from '@/middleware/trace.md';
 import { helmet } from '@aomex/helmet';
@@ -45,8 +45,9 @@ export const app = new WebApp({
       // 开启 credentials 后必须限制 origin（禁止 *）；仅此不能防 CSRF
       // Cookie 会话（如 Session 鉴权）请再挂载 @aomex/csrf 做双提交校验
     }),
+    // 生产亦可交给 nginx limit_req / limit_conn
     rateLimit({
-      store: new RateLimitRedisStore(configs.redis),
+      store: cache,
     }),
     // 优先用 nginx gzip / brotli；确需 Node 层再解开并：pnpm add @aomex/compress
     // compress(),

@@ -39,7 +39,7 @@ export const app = new WebApp({
       // Cookie 会话（如 Session 鉴权）请再挂载 @aomex/csrf 做双提交校验
     }),
     // 优先用 nginx limit_req / limit_conn；确需 Node 层再解开并：pnpm add @aomex/rate-limit
-    // rateLimit(),
+    // rateLimit({ store: cache }),
     // 优先用 nginx gzip / brotli；确需 Node 层再解开并：pnpm add @aomex/compress
     // compress(),
     etag(),

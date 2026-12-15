@@ -7,7 +7,7 @@ import { responseTime } from '@aomex/response-time';
 import { cors } from '@aomex/cors';
 import { csrf } from '@aomex/csrf';
 import { rateLimit } from '@aomex/rate-limit';
-import { RateLimitRedisStore } from '@aomex/rate-limit-redis-store';
+import { cache } from '@/services/cache.service';
 import { compress } from '@aomex/compress';
 import { etag } from '@aomex/etag';
 import { httpSlowTrace } from '@/middleware/trace.md';
@@ -50,8 +50,9 @@ export const app = new WebApp({
       // Cookie 会话（如 Session 鉴权）请再挂载 @aomex/csrf 做双提交校验
     }),
     csrf(),
+    // 生产亦可交给 nginx limit_req / limit_conn
     rateLimit({
-      store: new RateLimitRedisStore(configs.redis),
+      store: cache,
     }),
     // 生产亦可交给 nginx gzip / brotli
     compress(),

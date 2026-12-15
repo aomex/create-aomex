@@ -1244,8 +1244,8 @@ export const generateWs = (opts: {
     `import { WsTransport } from '@aomex/websocket-ws-transport';`,
     `import { RedisHub } from '@aomex/websocket-redis-hub';`,
     `import { websocketRateLimit } from '@aomex/rate-limit/websocket';`,
-    `import { RateLimitRedisStore } from '@aomex/rate-limit-redis-store';`,
     `import { configs } from '@/configs';`,
+    `import { cache } from '@/services/cache.service';`,
     `import { logger } from '@/services/logger.service';`,
     `import { abuse } from '@/middleware/abuse.md';`,
   ];
@@ -1257,7 +1257,7 @@ export const generateWs = (opts: {
   }
   mounts.push(`    abuse.socket(),`);
   mounts.push(`    websocketRateLimit({
-      store: new RateLimitRedisStore(configs.redis),
+      store: cache,
       limit: 60,
       window: '10s',
     }),`);
@@ -1434,10 +1434,7 @@ export const docs = scalarUI({
   };
 };
 
-const pluginImport = (
-  plugin: WebPlugin,
-  ctx?: { websocket?: boolean },
-): string => {
+const pluginImport = (plugin: WebPlugin): string => {
   switch (plugin) {
     case 'cors':
       return `import { cors } from '@aomex/cors';`;
@@ -1452,10 +1449,8 @@ const pluginImport = (
     case 'pretty-json':
       return `import { prettyJson } from '@aomex/pretty-json';`;
     case 'rate-limit':
-      return ctx?.websocket
-        ? `import { rateLimit } from '@aomex/rate-limit';
-import { RateLimitRedisStore } from '@aomex/rate-limit-redis-store';`
-        : `import { rateLimit } from '@aomex/rate-limit';`;
+      return `import { rateLimit } from '@aomex/rate-limit';
+import { cache } from '@/services/cache.service';`;
     case 'access-log':
       return `import { httpAccessLog } from '@/middleware/access-log.md';`;
     case 'async-trace':
@@ -1465,10 +1460,7 @@ import { RateLimitRedisStore } from '@aomex/rate-limit-redis-store';`
   }
 };
 
-const pluginMount = (
-  plugin: WebPlugin,
-  ctx?: { websocket?: boolean },
-): string => {
+const pluginMount = (plugin: WebPlugin): string => {
   switch (plugin) {
     case 'cors':
       return `    cors({
@@ -1491,12 +1483,10 @@ const pluginMount = (
     case 'pretty-json':
       return `    prettyJson(),`;
     case 'rate-limit':
-      return ctx?.websocket
-        ? `    rateLimit({
-      store: new RateLimitRedisStore(configs.redis),
-    }),`
-        : `    // 生产亦可交给 nginx limit_req / limit_conn（多实例勿只靠进程内限流）
-    rateLimit(),`;
+      return `    // 生产亦可交给 nginx limit_req / limit_conn
+    rateLimit({
+      store: cache,
+    }),`;
     case 'access-log':
       return `    httpAccessLog.skip(configs.environment === 'production'),`;
     case 'async-trace':
@@ -1531,15 +1521,14 @@ const NGINX_PREFERRED_PLUGINS: readonly WebPlugin[] = [
 const nginxPreferredMount = (
   plugin: 'compress' | 'rate-limit',
   enabled: boolean,
-  ctx?: { websocket?: boolean },
 ): string => {
-  if (enabled) return pluginMount(plugin, ctx);
+  if (enabled) return pluginMount(plugin);
   if (plugin === 'compress') {
     return `    // 优先用 nginx gzip / brotli；确需 Node 层再解开并：pnpm add @aomex/compress
     // compress(),`;
   }
   return `    // 优先用 nginx limit_req / limit_conn；确需 Node 层再解开并：pnpm add @aomex/rate-limit
-    // rateLimit(),`;
+    // rateLimit({ store: cache }),`;
 };
 
 export const generateWeb = (opts: {
@@ -1554,7 +1543,6 @@ export const generateWeb = (opts: {
   asyncapiDocs: boolean;
 }): string => {
   const useClusterListen = opts.cluster === 'cluster-listen';
-  const pluginCtx = { websocket: opts.websocket };
   const enabled = new Set(opts.plugins);
   const ordered = PLUGIN_ORDER.filter(
     (p) => enabled.has(p) || NGINX_PREFERRED_PLUGINS.includes(p),
@@ -1569,9 +1557,7 @@ export const generateWeb = (opts: {
   const imports = [
     webImports,
     `import { globalErrorRewrite } from '@/middleware/format-error.md';`,
-    ...ordered
-      .filter((p) => enabled.has(p))
-      .map((p) => pluginImport(p, pluginCtx)),
+    ...ordered.filter((p) => enabled.has(p)).map((p) => pluginImport(p)),
   ];
   imports.push(`import { abuse } from '@/middleware/abuse.md';`);
   if (opts.websocket) {
@@ -1580,8 +1566,8 @@ export const generateWeb = (opts: {
 
   const mounts = ordered.map((p) =>
     p === 'compress' || p === 'rate-limit'
-      ? nginxPreferredMount(p, enabled.has(p), pluginCtx)
-      : pluginMount(p, pluginCtx),
+      ? nginxPreferredMount(p, enabled.has(p))
+      : pluginMount(p),
   );
 
   // abuse.web：紧跟 access-log（有则），否则最前；有 WS 时与 abuse.socket() 共用封禁态
@@ -3810,7 +3796,6 @@ export const buildDependencyGroups = (
     deps.add(aomex('@aomex/websocket-ws-transport'));
     deps.add(aomex('@aomex/websocket-redis-hub'));
     deps.add(aomex('@aomex/rate-limit'));
-    deps.add(aomex('@aomex/rate-limit-redis-store'));
     if (opts.webPlugins.includes('access-log')) {
       deps.add(aomex('@aomex/access-log'));
     }

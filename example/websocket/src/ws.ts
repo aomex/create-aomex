@@ -2,8 +2,8 @@ import { WebsocketApp, channels } from '@aomex/websocket';
 import { WsTransport } from '@aomex/websocket-ws-transport';
 import { RedisHub } from '@aomex/websocket-redis-hub';
 import { websocketRateLimit } from '@aomex/rate-limit/websocket';
-import { RateLimitRedisStore } from '@aomex/rate-limit-redis-store';
 import { configs } from '@/configs';
+import { cache } from '@/services/cache.service';
 import { logger } from '@/services/logger.service';
 import { abuse } from '@/middleware/abuse.md';
 import { wsAccessLog } from '@/middleware/access-log.md';
@@ -29,7 +29,7 @@ export const ws = new WebsocketApp({
     wsAccessLog,
     abuse.socket(),
     websocketRateLimit({
-      store: new RateLimitRedisStore(configs.redis),
+      store: cache,
       limit: 60,
       window: '10s',
     }),

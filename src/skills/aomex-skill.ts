@@ -296,7 +296,7 @@ Prisma/Mongoose 连接跟现有 \`*.service.ts\` + \`registerLifecycle\`；连�
 - 读写：\`import { cache } from '@/services/cache.service'\`；键用 \`cache.key('前缀', 'v1').key(id)\` / \`.keyHash(...)\`，发版改版本号即可整批失效。
 - 方法级缓存：\`@remember(ms|'1 minute')\` / \`@remember({ duration, key, defaultValue })\`——**只挂读多写少**；写库/发短信/扣库存别挂。返回 \`null\` 默认不写缓存。
 - 幂等 / 抢锁：\`cache.setNX\`；计数窗口：\`cache.increment\` + \`cache.expire\`；短时单飞：\`cache.singleFlight\`。
-- 插件复用：session / abuse / cron / oauth2 等 \`store: cache\`，不要另 \`new Caching(...)\`。
+- 插件复用：session / abuse / cron / oauth2 / rate-limit 等 \`store: cache\`，不要另 \`new Caching(...)\`。
 - 业务日志：\`import { logger } from '@/services/logger.service'\` 或 \`ctx.logger\`（info/warn/error/fatal）；别 \`console.log\` 打生产。密钥走 \`configs.logger.*\`。
 
 ## SSE（服务端推送）
