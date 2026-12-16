@@ -84,7 +84,7 @@ router.post('/', {
       statusCode: 201,
       content: rule.object({ id: rule.int(), title: rule.string() }),
     }),
-    response({ statusCode: 400 }),
+    response({ statusCode: 422 }), // body/query/params 的 rule 校验失败
   ],
   action: async (ctx) => {
     const article = await services.article.create(ctx.body);
@@ -119,7 +119,7 @@ router.delete('/:id', {
 
 要点：
 
-- 入参：`body` / `query` / `params`；出参：`response`（OpenAPI 与类型依赖它们）。可多次挂 `response`（成功 + 404/400 等）。
+- 入参：`body` / `query` / `params`；出参：`response`（OpenAPI 与类型依赖它们）。可多次挂 `response`（成功 + 404/422 等）。
 - 同前缀共享中间件：`new Router({ prefix, mount })`；单接口放方法级 `mount`。公开接口与需登录接口**拆文件**，别在已鉴权 Router 里到处 skip。
 - 字面量路径优先于 `:param`（`/articles/count` 不会被 `/:id` 吃掉）。路径参数键名须与 `params()` 字段一致；不挂 `params` 时全是字符串。
 - 文件必须 `export const router`，文件名 `*.router.ts`。
@@ -132,6 +132,7 @@ router.delete('/:id', {
 | -------------------------- | ------------------------------------------------------------------------------------ |
 | 成功 200                   | `ctx.send(data)`                                                                     |
 | 成功其它 2xx               | `ctx.send(201, data)`；204 用 `ctx.send(204)`                                        |
+| `rule` 校验失败            | 框架自动 `422`（须声明 `response({ statusCode: 422 })`）                             |
 | 业务失败                   | `ctx.throw(404)` / `ctx.throw(403, { code: 'FORBIDDEN' })` / `ctx.throw(400, 'msg')` |
 | 重定向                     | `ctx.redirect(302, url)`（先声明对应 `response`）                                    |
 | 特殊媒体类型               | `response({ contentType: 'application/pdf' \| 'text/event-stream', ... })`           |
@@ -148,7 +149,7 @@ router.delete('/:id', {
 - `rule.enum(MyEnum)` **可直接传 TS enum**，不要手抄成员数组。
 - 复用字段表用 `schema({...})`，放 `src/schemas/`；路由上 `body(userSchema.omit('id'))`、`body(userSchema.pick(...).partial())`（PATCH）。
 - `optional()` = 可不传（`undefined`）；`nullable()` = 可 `null`（PATCH 清空字段）；`default(v)` = 没传则用默认。三者别混。
-- **query 不要 `strict()`**（查询串几乎全是字符串，strict 易整页 400）。
+- **query 不要 `strict()`**（查询串几乎全是字符串，strict 易整页 422）。
 - `transform(fn)` 只做整形（CSV 拆分、大小写）；权限/配额放 Service，别塞 transform。
 - 类型：`type User = Validator.Infer<typeof userSchema>`，与 `ctx.body` 对齐；别再手写一份 interface。
 - OpenAPI 组件名：`schema(...).asName('User')`；`pick`/`omit`/`extend` 后的新形状要各自再 `asName`。
@@ -298,6 +299,7 @@ router.get('/events', {
 
 | 场景                           | 做法                                                                                                                         |
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| 入参 `rule` 不过               | 自动 `422`；声明 `response({ statusCode: 422 })`                                                                             |
 | 缺资源 / 无权限 / 业务拒绝     | `ctx.throw(404\|403\|400, …)` + 对应 `response({ statusCode })`                                                              |
 | 需要登录                       | `auth.authenticate('<策略>')`（Router 或方法级 `mount`）                                                                     |
 | 读写缓存 / 方法级缓存          | 领域 Service 调 `cache`；`@remember`（只挂查询）                                                                             |

@@ -1186,8 +1186,17 @@ export const abuse = new Abuse({
 
     {
       strategy: 'http-error',
-      statusCodes: [401, 403, 404],
+      statusCodes: [400, 401, 403, 404, 413, 429],
       limit: 50,
+      window: '20 minutes',
+      blockFor: '1 day',
+    },
+
+    // rule 校验失败（422）单独计数，阈值更松，避免误伤正常表单试错
+    {
+      strategy: 'http-error',
+      statusCodes: [422],
+      limit: 200,
       window: '20 minutes',
       blockFor: '1 day',
     },
