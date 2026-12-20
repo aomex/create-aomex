@@ -3283,16 +3283,16 @@ ${cmd}
 `;
 };
 
-/** 部署 / cron 脚本共用：探测 docker 是否免 sudo，以及 stop&+exec+wait */
+/** 部署 / cron 脚本共用：探测 docker 是否免 sudo，以及 stop + exec + wait */
 export const generateDockerCliScript =
-  (): string => `import { spawn, spawnSync } from 'node:child_process';
+  (): string => `import { spawnSync } from 'node:child_process';
 import process from 'node:process';
 
 /** @type {string[] | undefined} */
 let cachedDockerCmd;
 
 /** @returns {string[]} 如 ['docker'] 或 ['sudo', 'docker'] */
-export const dockerCmd = () => {
+const dockerCmd = () => {
   if (cachedDockerCmd) return cachedDockerCmd;
   if (spawnSync('docker', ['info'], { stdio: 'ignore' }).status === 0) {
     return (cachedDockerCmd = ['docker']);
@@ -3324,11 +3324,20 @@ export const runDocker = (args, opts = {}) => {
   return code;
 };
 
-/** @param {string[]} args @param {import('node:child_process').SpawnOptions} [opts] */
-export const spawnDocker = (args, opts = {}) => {
+/** @param {string} composeFile */
+const cronContainerIds = (composeFile) => {
   const cmd = dockerCmd();
-  return spawn(cmd[0], [...cmd.slice(1), ...args], { stdio: 'inherit', ...opts });
+  const result = spawnSync(
+    cmd[0],
+    [...cmd.slice(1), 'compose', '--file', composeFile, 'ps', '-q', 'cron'],
+    { encoding: 'utf8' },
+  );
+  if (result.status !== 0) return [];
+  return (result.stdout ?? '').trim().split(/\\s+/).filter(Boolean);
 };
+
+/** aomex cron:stop：常以 130（SIGINT）结束；也可能是 137（SIGKILL） */
+const isIgnorableCronCliExit = (code) => code === 0 || code === 130 || code === 137;
 
 /** docker update 成功会打印容器 id；只藏 stdout，stderr 仍可见 */
 const dockerUpdateStdio = { stdio: ['inherit', 'ignore', 'inherit'] };
@@ -3343,61 +3352,51 @@ const runDockerOrThrow = (args, opts = {}) => {
   }
 };
 
+/** @param {unknown} err */
+const exitCodeOf = (err) =>
+  err && typeof err === 'object' && 'exitCode' in err && typeof err.exitCode === 'number'
+    ? err.exitCode
+    : 1;
+
 /** @param {string} composeFile @param {string} aomexExec */
 export const stopCronWithProgress = async (composeFile, aomexExec) => {
-  const cmd = dockerCmd();
-  const ps = spawnSync(
-    cmd[0],
-    [...cmd.slice(1), 'compose', '--file', composeFile, 'ps', '-q', 'cron'],
-    { encoding: 'utf8' },
-  );
-  const containerIds = (ps.stdout ?? '').trim().split(/\\s+/).filter(Boolean);
+  const containerIds = cronContainerIds(composeFile);
   // 无 running cron 时 exec 会失败，由调用方（如 cron:stop 脚本）自行处理空列表
   if (containerIds.length === 0) return;
-  /** @type {unknown} */
-  let failure;
+  let exitCode = 0;
+  // 进度表 / 等待排空时 Ctrl+C 勿让 Node 被信号打死，否则 finally 写不回 unless-stopped
+  const ignoreSigint = () => {};
+  process.on('SIGINT', ignoreSigint);
   try {
     for (const id of containerIds) {
       runDockerOrThrow(['update', '--restart=no', id], dockerUpdateStdio);
     }
-    runDockerOrThrow([
-      'compose',
-      '--file',
-      composeFile,
-      'exec',
-      '-it',
-      'cron',
-      '/bin/sh',
-      '-c',
-      \`\${aomexExec} aomex cron:stop\`,
-    ]);
-    // cron:stop 返回 ≠ 槽已释放；等到进程走完 pong / 主流程再 stop
-    const deadline = Date.now() + 120_000;
-    while (Date.now() < deadline) {
-      const still = spawnSync(
-        cmd[0],
-        [
-          ...cmd.slice(1),
-          'compose',
-          '--file',
-          composeFile,
-          'ps',
-          '--status',
-          'running',
-          '--services',
-        ],
-        { encoding: 'utf8' },
+    // exit 130/137 可忽略；停机指令已发出，随后 compose stop
+    const stopCli = runDocker(
+      [
+        'compose',
+        '--file',
+        composeFile,
+        'exec',
+        '-it',
+        'cron',
+        '/bin/sh',
+        '-c',
+        \`\${aomexExec} aomex cron:stop\`,
+      ],
+      { exitOnError: false },
+    );
+    if (!isIgnorableCronCliExit(stopCli)) {
+      const err = new Error(
+        \`docker compose --file \${composeFile} exec cron aomex cron:stop exited \${stopCli}\`,
       );
-      const running = (still.stdout ?? '')
-        .split(/\\r?\\n/)
-        .map((line) => line.trim())
-        .includes('cron');
-      if (!running) break;
-      await new Promise((r) => setTimeout(r, 500));
+      err.exitCode = stopCli;
+      throw err;
     }
+    // cron:stop 返回后主进程多已在退出；compose stop 用默认宽限收尾并定 desired=stopped
     runDockerOrThrow(['compose', '--file', composeFile, 'stop', 'cron']);
   } catch (err) {
-    failure = err;
+    exitCode = exitCodeOf(err);
   } finally {
     // stop 不删容器；无论成败都写回 unless-stopped（process.exit 不会跑 finally，故上面只抛错）
     for (const id of containerIds) {
@@ -3405,26 +3404,14 @@ export const stopCronWithProgress = async (composeFile, aomexExec) => {
         exitOnError: false,
         ...dockerUpdateStdio,
       });
-      if (code !== 0 && failure == null) {
-        const err = new Error(\`docker update --restart=unless-stopped exited \${code}\`);
-        err.exitCode = code;
-        failure = err;
-      }
+      if (code !== 0 && exitCode === 0) exitCode = code;
     }
+    process.off('SIGINT', ignoreSigint);
   }
-  if (failure != null) {
-    const code =
-      typeof failure === 'object' &&
-      failure !== null &&
-      'exitCode' in failure &&
-      typeof failure.exitCode === 'number'
-        ? failure.exitCode
-        : 1;
-    process.exit(code);
-  }
+  if (exitCode !== 0) process.exit(exitCode);
 };
 
-export const CRON_COMPOSE_CANDIDATES = [
+const CRON_COMPOSE_CANDIDATES = [
   'docker-compose-production.yml',
   'docker-compose-integration.yml',
 ];
@@ -3432,25 +3419,10 @@ export const CRON_COMPOSE_CANDIDATES = [
 /** 探测哪份部署 compose 里 cron 在跑（勿用本地 docker-compose.yml）。
  * production / integration 默认共用目录名作 project，ps 会命中同一容器；按容器 id 去重，避免 stats/stop 跑两遍。
  */
-export const resolveRunningCronComposeFiles = () => {
+const resolveRunningCronComposeFiles = () => {
   const seen = new Set();
   return CRON_COMPOSE_CANDIDATES.filter((composeFile) => {
-    const cmd = dockerCmd();
-    const result = spawnSync(
-      cmd[0],
-      [
-        ...cmd.slice(1),
-        'compose',
-        '--file',
-        composeFile,
-        'ps',
-        '-q',
-        'cron',
-      ],
-      { encoding: 'utf8' },
-    );
-    if (result.status !== 0) return false;
-    const ids = (result.stdout ?? '').trim().split(/\\s+/).filter(Boolean);
+    const ids = cronContainerIds(composeFile);
     if (ids.length === 0) return false;
     const key = ids.slice().sort().join(',');
     if (seen.has(key)) return false;
