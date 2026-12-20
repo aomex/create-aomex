@@ -1,6 +1,6 @@
 {
   "name": "create-aomex",
-  "version": "0.0.109",
+  "version": "0.0.110",
   "repository": "git@github.com:aomex/create-aomex.git",
   "license": "MIT",
   "type": "module",
