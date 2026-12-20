@@ -15,10 +15,13 @@
 ### Fixes
 
 - PM2 \`ecosystem.config.mjs\`（ESM \`export const apps\`）：补 \`--env-file*\` 与 config 对齐（供容器内 pm2-runtime）
-- `cron:stats` / `cron:stop`：自动探测哪份 `docker-compose-{production|integration}.yml` 里 cron 在跑（不碰本地 `docker-compose.yml`）
+- `cron:stats` / `cron:stop`：自动探测哪份 `docker-compose-{production|integration}.yml` 里 cron 在跑（不碰本地 `docker-compose.yml`）；按容器 id 去重（两份 compose 默认共用项目名，否则会连跑两遍、Ctrl+C 要按两次）
 - 部署 compose：`api` / `cron` `depends_on` migration `service_completed_successfully`
+- 容器停 cron：\`deploy\` / \`deploy:cron\` / \`cron:stop\` / \`cron:stats\` 统一 \`.mjs\`（共享 \`scripts/docker-cli.mjs\`）；停 cron 为 \`restart=no\` → \`exec aomex cron:stop\` → **等容器自退（pong 释放 redis 槽）** → \`compose stop\` → 写回 \`unless-stopped\`（stop 不删容器）；\`docker update\` 成功时的容器 id 不再打到终端（失败 stderr 仍可见）；已去掉 cron \`stop_grace_period\`（脚本路径下容器多已自退）
+- 部署 / cron：运行时 \`docker info\` 探测，能直连则不用 \`sudo\`（无 docker 组 / Windows 无 sudo 也可）
 
 ### Chore
 
+- 钉版：`@aomex/*` 升至 `4.24.0`
 - CI：`pnpm test` + `pnpm tsc`；发版前同样强制
 - 快照版本单源：`src/pinned-versions.ts` 从根 `package.json` 读取

@@ -2869,8 +2869,8 @@ ${migrationDepends}    volumes:
       - ./volumes/logs-cron:/codes/logs
     # tini 作 PID 1：转发停机信号、回收任务子进程僵尸
     init: true
-    command: ${exec} aomex cron:start
     restart: unless-stopped
+    command: ${exec} aomex cron:start
 `
     : '';
 
@@ -3280,87 +3280,207 @@ ${cmd}
 `;
 };
 
-const dockerRunHelpersBase = `import { execFileSync } from 'node:child_process';
+/** 部署 / cron 脚本共用：探测 docker 是否免 sudo，以及 stop&+exec+wait */
+export const generateDockerCliScript =
+  (): string => `import { spawn, spawnSync } from 'node:child_process';
 import process from 'node:process';
 
-const run = (file, args) => {
-  console.log('+', file, ...args);
-  execFileSync(file, args, { stdio: 'inherit' });
+/** @type {string[] | undefined} */
+let cachedDockerCmd;
+
+/** @returns {string[]} 如 ['docker'] 或 ['sudo', 'docker'] */
+export const dockerCmd = () => {
+  if (cachedDockerCmd) return cachedDockerCmd;
+  if (spawnSync('docker', ['info'], { stdio: 'ignore' }).status === 0) {
+    return (cachedDockerCmd = ['docker']);
+  }
+  if (spawnSync('sudo', ['-n', 'docker', 'info'], { stdio: 'ignore' }).status === 0) {
+    return (cachedDockerCmd = ['sudo', 'docker']);
+  }
+  // 可能要输入密码：stdio inherit 才能提示
+  if (spawnSync('sudo', ['docker', 'info'], { stdio: 'inherit' }).status === 0) {
+    return (cachedDockerCmd = ['sudo', 'docker']);
+  }
+  console.error('docker unavailable (need docker permission or sudo)');
+  process.exit(1);
 };
 
-const sudoDocker = (...args) => run('sudo', ['docker', ...args]);
-`;
+/**
+ * @param {string[]} args
+ * @param {{ exitOnError?: boolean } & import('node:child_process').SpawnSyncOptions} [opts]
+ */
+export const runDocker = (args, opts = {}) => {
+  const { exitOnError = true, ...spawnOpts } = opts;
+  const cmd = dockerCmd();
+  const result = spawnSync(cmd[0], [...cmd.slice(1), ...args], {
+    stdio: 'inherit',
+    ...spawnOpts,
+  });
+  const code = result.status ?? 1;
+  if (exitOnError && code !== 0) process.exit(code);
+  return code;
+};
 
-/** aomex cron:stop：常以 130（SIGINT）结束；主进程退出或子进程被强杀时也可能是 137（SIGKILL） */
-const dockerIgnoreExitHelper = `
-/** aomex cron:stop / cron:stats：常以 130（SIGINT）结束；也可能是 137（SIGKILL） */
-const ignoreExit = (fn, codes = [130, 137]) => {
+/** @param {string[]} args @param {import('node:child_process').SpawnOptions} [opts] */
+export const spawnDocker = (args, opts = {}) => {
+  const cmd = dockerCmd();
+  return spawn(cmd[0], [...cmd.slice(1), ...args], { stdio: 'inherit', ...opts });
+};
+
+/** docker update 成功会打印容器 id；只藏 stdout，stderr 仍可见 */
+const dockerUpdateStdio = { stdio: ['inherit', 'ignore', 'inherit'] };
+
+/** 失败抛错（带 exitCode），便于 finally；勿在此 process.exit */
+const runDockerOrThrow = (args, opts = {}) => {
+  const code = runDocker(args, { exitOnError: false, ...opts });
+  if (code !== 0) {
+    const err = new Error(\`docker \${args.join(' ')} exited \${code}\`);
+    err.exitCode = code;
+    throw err;
+  }
+};
+
+/** @param {string} composeFile @param {string} aomexExec */
+export const stopCronWithProgress = async (composeFile, aomexExec) => {
+  const cmd = dockerCmd();
+  const ps = spawnSync(
+    cmd[0],
+    [...cmd.slice(1), 'compose', '--file', composeFile, 'ps', '-q', 'cron'],
+    { encoding: 'utf8' },
+  );
+  const containerIds = (ps.stdout ?? '').trim().split(/\\s+/).filter(Boolean);
+  // 无 running cron 时 exec 会失败，由调用方（如 cron:stop 脚本）自行处理空列表
+  if (containerIds.length === 0) return;
+  /** @type {unknown} */
+  let failure;
   try {
-    fn();
+    for (const id of containerIds) {
+      runDockerOrThrow(['update', '--restart=no', id], dockerUpdateStdio);
+    }
+    runDockerOrThrow([
+      'compose',
+      '--file',
+      composeFile,
+      'exec',
+      '-it',
+      'cron',
+      '/bin/sh',
+      '-c',
+      \`\${aomexExec} aomex cron:stop\`,
+    ]);
+    // cron:stop 返回 ≠ 槽已释放；等到进程走完 pong / 主流程再 stop
+    const deadline = Date.now() + 120_000;
+    while (Date.now() < deadline) {
+      const still = spawnSync(
+        cmd[0],
+        [
+          ...cmd.slice(1),
+          'compose',
+          '--file',
+          composeFile,
+          'ps',
+          '--status',
+          'running',
+          '--services',
+        ],
+        { encoding: 'utf8' },
+      );
+      const running = (still.stdout ?? '')
+        .split(/\\r?\\n/)
+        .map((line) => line.trim())
+        .includes('cron');
+      if (!running) break;
+      await new Promise((r) => setTimeout(r, 500));
+    }
+    runDockerOrThrow(['compose', '--file', composeFile, 'stop', 'cron']);
   } catch (err) {
-    const status = err && typeof err === 'object' && 'status' in err ? err.status : undefined;
-    if (!codes.includes(status)) throw err;
+    failure = err;
+  } finally {
+    // stop 不删容器；无论成败都写回 unless-stopped（process.exit 不会跑 finally，故上面只抛错）
+    for (const id of containerIds) {
+      const code = runDocker(['update', '--restart=unless-stopped', id], {
+        exitOnError: false,
+        ...dockerUpdateStdio,
+      });
+      if (code !== 0 && failure == null) {
+        const err = new Error(\`docker update --restart=unless-stopped exited \${code}\`);
+        err.exitCode = code;
+        failure = err;
+      }
+    }
+  }
+  if (failure != null) {
+    const code =
+      typeof failure === 'object' &&
+      failure !== null &&
+      'exitCode' in failure &&
+      typeof failure.exitCode === 'number'
+        ? failure.exitCode
+        : 1;
+    process.exit(code);
   }
 };
-`;
 
-const dockerRunHelpers = `${dockerRunHelpersBase}${dockerIgnoreExitHelper}`;
-
-const dockerCronIsRunningHelper = `
-const isCronRunning = (composeFile) => {
-  try {
-    const out = execFileSync(
-      'sudo',
-      ['docker', 'compose', '--file', composeFile, 'ps', '--status', 'running', '--services'],
-      { encoding: 'utf8' },
-    );
-    return out
-      .split('\\n')
-      .map((s) => s.trim())
-      .includes('cron');
-  } catch {
-    return false;
-  }
-};
-`;
-
-const dockerCronDetectHelpers = `${dockerCronIsRunningHelper}
-const CRON_COMPOSE_CANDIDATES = [
+export const CRON_COMPOSE_CANDIDATES = [
   'docker-compose-production.yml',
   'docker-compose-integration.yml',
 ];
 
-/** 探测当前哪份部署 compose 里的 cron 在跑（勿用本地 docker-compose.yml） */
-const resolveRunningCronComposeFiles = () =>
-  CRON_COMPOSE_CANDIDATES.filter((file) => isCronRunning(file));
-`;
+/** 探测哪份部署 compose 里 cron 在跑（勿用本地 docker-compose.yml）。
+ * production / integration 默认共用目录名作 project，ps 会命中同一容器；按容器 id 去重，避免 stats/stop 跑两遍。
+ */
+export const resolveRunningCronComposeFiles = () => {
+  const seen = new Set();
+  return CRON_COMPOSE_CANDIDATES.filter((composeFile) => {
+    const cmd = dockerCmd();
+    const result = spawnSync(
+      cmd[0],
+      [
+        ...cmd.slice(1),
+        'compose',
+        '--file',
+        composeFile,
+        'ps',
+        '-q',
+        'cron',
+      ],
+      { encoding: 'utf8' },
+    );
+    if (result.status !== 0) return false;
+    const ids = (result.stdout ?? '').trim().split(/\\s+/).filter(Boolean);
+    if (ids.length === 0) return false;
+    const key = ids.slice().sort().join(',');
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+};
 
-/** exit 130/137 可忽略；再 compose stop（依赖同文件内的 isCronRunning） */
-const dockerCronGracefulStopFn = (pm: PackageManager): string => {
-  const exec = packageManagerExec(pm);
-  return `
-/** exit 130/137 可忽略；再 compose stop，避免 unless-stopped 因主进程退出而把容器拉起 */
-const gracefulCronStop = (composeFile) => {
-  if (!isCronRunning(composeFile)) return;
-  ignoreExit(() =>
-    sudoDocker('compose', '--file', composeFile, 'exec', '-it', 'cron', '/bin/sh', '-c', '${exec} aomex cron:stop'),
-  );
-  sudoDocker('compose', '--file', composeFile, 'stop', 'cron', '--timeout', '0');
+/** 探测正在跑的 cron compose；没有则打印一次并按调用方退出码结束 */
+export const requireRunningCronComposeFiles = (emptyExitCode) => {
+  const composeFiles = resolveRunningCronComposeFiles();
+  if (composeFiles.length === 0) {
+    console.error(
+      'no running cron service (checked docker-compose-production.yml / docker-compose-integration.yml)',
+    );
+    process.exit(emptyExitCode);
+  }
+  return composeFiles;
 };
 `;
-};
-
-/** deploy / deploy-cron：环境由 argv 指定，只需按给定 compose 优雅停 */
-const dockerCronStopHelpers = (pm: PackageManager): string =>
-  `${dockerCronIsRunningHelper}${dockerCronGracefulStopFn(pm)}`;
-
-/** cron:stop：无 argv，需探测哪份 compose 在跑 */
-const dockerCronStopWithDetectHelpers = (pm: PackageManager): string =>
-  `${dockerCronDetectHelpers}${dockerCronGracefulStopFn(pm)}`;
 
 export const generateDockerDeployScript = (opts: {
+  hasCron: boolean;
   packageManager: PackageManager;
-}): string => `${dockerRunHelpers}${dockerCronStopHelpers(opts.packageManager)}
+}): string => {
+  const exec = packageManagerExec(opts.packageManager);
+  const stopCron = opts.hasCron
+    ? `await stopCronWithProgress(composeFile, '${exec}');
+`
+    : '';
+  const importStop = opts.hasCron ? ', stopCronWithProgress' : '';
+  return `import { runDocker${importStop} } from './docker-cli.mjs';
+
 const env = process.argv[2];
 if (!env) {
   console.error('usage: node scripts/deploy.mjs <production|integration>');
@@ -3370,13 +3490,15 @@ if (!env) {
 const projectName = '{{projectName}}';
 const composeFile = \`docker-compose-\${env}.yml\`;
 
-sudoDocker('build', '--tag', \`\${projectName}:\${env}\`, '--file', \`Dockerfile.\${env}\`, '.');
-gracefulCronStop(composeFile);
-sudoDocker('compose', '--file', composeFile, 'up', '-d', '--remove-orphans');
+runDocker(['build', '--tag', \`\${projectName}:\${env}\`, '--file', \`Dockerfile.\${env}\`, '.']);
+${stopCron}runDocker(['compose', '--file', composeFile, 'stop', 'api']);
+runDocker(['compose', '--file', composeFile, 'up', '-d', '--remove-orphans']);
 `;
+};
 
 export const generateDockerDeployApiScript =
-  (): string => `${dockerRunHelpersBase}
+  (): string => `import { runDocker } from './docker-cli.mjs';
+
 const env = process.argv[2];
 if (!env) {
   console.error('usage: node scripts/deploy-api.mjs <production|integration>');
@@ -3386,13 +3508,17 @@ if (!env) {
 const projectName = '{{projectName}}';
 const composeFile = \`docker-compose-\${env}.yml\`;
 
-sudoDocker('build', '--tag', \`\${projectName}:\${env}\`, '--file', \`Dockerfile.\${env}\`, '.');
-sudoDocker('compose', '--file', composeFile, 'up', 'api', '-d');
+runDocker(['build', '--tag', \`\${projectName}:\${env}\`, '--file', \`Dockerfile.\${env}\`, '.']);
+runDocker(['compose', '--file', composeFile, 'stop', 'api']);
+runDocker(['compose', '--file', composeFile, 'up', 'api', '-d']);
 `;
 
 export const generateDockerDeployCronScript = (opts: {
   packageManager: PackageManager;
-}): string => `${dockerRunHelpers}${dockerCronStopHelpers(opts.packageManager)}
+}): string => {
+  const exec = packageManagerExec(opts.packageManager);
+  return `import { runDocker, stopCronWithProgress } from './docker-cli.mjs';
+
 const env = process.argv[2];
 if (!env) {
   console.error('usage: node scripts/deploy-cron.mjs <production|integration>');
@@ -3402,26 +3528,35 @@ if (!env) {
 const projectName = '{{projectName}}';
 const composeFile = \`docker-compose-\${env}.yml\`;
 
-sudoDocker('build', '--tag', \`\${projectName}:\${env}\`, '--file', \`Dockerfile.\${env}\`, '.');
-gracefulCronStop(composeFile);
-sudoDocker('compose', '--file', composeFile, 'up', 'cron', '-d');
+runDocker(['build', '--tag', \`\${projectName}:\${env}\`, '--file', \`Dockerfile.\${env}\`, '.']);
+await stopCronWithProgress(composeFile, '${exec}');
+runDocker(['compose', '--file', composeFile, 'up', 'cron', '-d']);
 `;
+};
 
 export const generateDockerCronStatsScript = (opts: {
   packageManager: PackageManager;
 }): string => {
   const exec = packageManagerExec(opts.packageManager);
-  return `${dockerRunHelpers}${dockerCronDetectHelpers}
-const composeFiles = resolveRunningCronComposeFiles();
-if (composeFiles.length === 0) {
-  console.error('no running cron service (checked docker-compose-production.yml / docker-compose-integration.yml)');
-  process.exit(1);
-}
+  return `import { requireRunningCronComposeFiles, runDocker } from './docker-cli.mjs';
 
-// exit 130/137 可忽略
+const composeFiles = requireRunningCronComposeFiles(1);
+
+// aomex cron:stats 常以 130（SIGINT）结束，忽略
 for (const composeFile of composeFiles) {
-  ignoreExit(() =>
-    sudoDocker('compose', '--file', composeFile, 'exec', '-it', 'cron', '/bin/sh', '-c', '${exec} aomex cron:stats'),
+  runDocker(
+    [
+      'compose',
+      '--file',
+      composeFile,
+      'exec',
+      '-it',
+      'cron',
+      '/bin/sh',
+      '-c',
+      '${exec} aomex cron:stats',
+    ],
+    { exitOnError: false },
   );
 }
 `;
@@ -3429,17 +3564,20 @@ for (const composeFile of composeFiles) {
 
 export const generateDockerCronStopScript = (opts: {
   packageManager: PackageManager;
-}): string => `${dockerRunHelpers}${dockerCronStopWithDetectHelpers(opts.packageManager)}
-const composeFiles = resolveRunningCronComposeFiles();
-if (composeFiles.length === 0) {
-  console.error('no running cron service (checked docker-compose-production.yml / docker-compose-integration.yml)');
-  process.exit(0);
-}
+}): string => {
+  const exec = packageManagerExec(opts.packageManager);
+  return `import {
+  requireRunningCronComposeFiles,
+  stopCronWithProgress,
+} from './docker-cli.mjs';
+
+const composeFiles = requireRunningCronComposeFiles(0);
 
 for (const composeFile of composeFiles) {
-  gracefulCronStop(composeFile);
+  await stopCronWithProgress(composeFile, '${exec}');
 }
 `;
+};
 
 export const generateBuildInDockerScript = (pm: PackageManager): string => {
   const exec = packageManagerExec(pm);

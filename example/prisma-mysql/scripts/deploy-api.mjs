@@ -1,12 +1,4 @@
-import { execFileSync } from 'node:child_process';
-import process from 'node:process';
-
-const run = (file, args) => {
-  console.log('+', file, ...args);
-  execFileSync(file, args, { stdio: 'inherit' });
-};
-
-const sudoDocker = (...args) => run('sudo', ['docker', ...args]);
+import { runDocker } from './docker-cli.mjs';
 
 const env = process.argv[2];
 if (!env) {
@@ -17,5 +9,6 @@ if (!env) {
 const projectName = 'snapshot-demo';
 const composeFile = `docker-compose-${env}.yml`;
 
-sudoDocker('build', '--tag', `${projectName}:${env}`, '--file', `Dockerfile.${env}`, '.');
-sudoDocker('compose', '--file', composeFile, 'up', 'api', '-d');
+runDocker(['build', '--tag', `${projectName}:${env}`, '--file', `Dockerfile.${env}`, '.']);
+runDocker(['compose', '--file', composeFile, 'stop', 'api']);
+runDocker(['compose', '--file', composeFile, 'up', 'api', '-d']);

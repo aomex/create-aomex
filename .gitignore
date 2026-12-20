@@ -8,3 +8,4 @@ coverage/
 *.log
 ./volumes
 hello-aomex/
+tmp-deploy-cron/

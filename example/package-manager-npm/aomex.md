@@ -342,18 +342,9 @@ commander.create('daily', {
 // 特性开关：disabled: process.env['FEATURE_X'] !== '1'
 ```
 
-- 文件 `*.cmd.ts`，`export const commander`。手动跑：`pnpm aomex report:daily`（或项目包管理器等价命令）；`pnpm aomex -h` 看列表。`pnpm aomex` 走 `package.json` → `scripts.aomex`（已带 `--config-file` → `node.config.json` 的 `import` 加载 `.env`），不要直接当裸 bin 用。
-- 长循环听停：`while (ctx.cron.isAlive()) { … }`（`aomex cron:stop` 后变 false）。本轮窗内做完就收：查 `ctx.cron.isCurrentEpoch()` 再 break。
-- 默认 `concurrent: 1` 防重叠；长任务跨点可加大 `concurrent` / `waitingTimeout`。定时参数走同一套 `options()`，用 `cron({ ..., args: ['--verbose'] })` 传入。
-- **容器里停 cron**：用项目脚本 `pnpm cron:stop`（`scripts/docker-cron-stop.mjs`：先 `aomex cron:stop` 再 `compose stop`），勿直接 `docker kill` / 只停容器。
-
-### `.env` 谁加载
-
-| 场景                   | 方式                                                                                        |
-| ---------------------- | ------------------------------------------------------------------------------------------- |
-| 本地 `start` / `aomex` | `node.config.json` → `import: ./scripts/load-env.mjs`（无文件则忽略）                       |
-| Docker api/cron        | compose `env_file: .env.production` 等（`.dockerignore` 排除 `.env*`；镜像内不靠 load-env） |
-| Prisma CLI             | `prisma.config.ts` `import './scripts/load-env.mjs'`（与业务共用同一脚本）                  |
+- 文件 `*.cmd.ts`，`export const commander`。手动跑：`pnpm aomex report:daily`（或项目包管理器等价命令）；`pnpm aomex -h` 看列表。
+- 长循环听停：`while (ctx.cron.isAlive()) { … }`（`aomex cron:stop` 或进程收到 SIGTERM 后变 false）。本轮窗内做完就收：查 `ctx.cron.isCurrentEpoch()` 再 break。
+- 默认 `concurrent: 1` 防重叠；长任务跨点可加大 `concurrent`。定时参数走同一套 `options()`，用 `cron({ ..., args: ['--verbose'] })` 传入。
 
 ## 中间件（自写业务中间件时）
 
@@ -369,7 +360,6 @@ export const withUser = middleware.web<{ userId: number }>(async (ctx, next) => 
 - 仅 Web：`middleware.web`；Web+Console 共用：`middleware.mixin`。往 ctx 挂字段务必写泛型，下游才有类型。
 - 假定上游已挂某中间件、只借类型：`middleware.dependsOn(上游).web(...)`（运行时不会替你执行上游；挂载时仍要把上游放前面）。
 - 按条件跳过：`.skip(boolean \| (ctx) => boolean)`（如测试环境关某层）；skip **不改** Props 类型。
-- 全局顺序在 `web.ts`，一般不用动。
 
 ## 不要做
 

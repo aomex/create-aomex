@@ -18,6 +18,7 @@ import {
   generateWs,
   generateDockerCompose,
   type DockerComposeImages,
+  generateDockerCliScript,
   generateDockerCronStatsScript,
   generateDockerCronStopScript,
   generateDockerDeployApiScript,
@@ -917,10 +918,14 @@ coverage/
     'scripts/build-in-docker.sh',
     sh(generateBuildInDockerScript(options.packageManager)),
   );
+  add('scripts/docker-cli.mjs', text(generateDockerCliScript()));
   add(
     'scripts/deploy.mjs',
     text(
-      generateDockerDeployScript({ packageManager: options.packageManager }),
+      generateDockerDeployScript({
+        hasCron,
+        packageManager: options.packageManager,
+      }),
     ),
   );
   add('scripts/deploy-api.mjs', text(generateDockerDeployApiScript()));

@@ -20,5 +20,5 @@ services:
       - ./volumes/logs-cron:/codes/logs
     # tini 作 PID 1：转发停机信号、回收任务子进程僵尸
     init: true
-    command: yarn aomex cron:start
     restart: unless-stopped
+    command: yarn aomex cron:start
