@@ -244,6 +244,7 @@ declare global {
 - Json：\`rule\` + \`Validator.Infer\` → \`PrismaJson\`；schema.prisma 用 \`/// [TypeName]\`。不要手写与 validator 脱节的 interface。
 - 路由：\`body(articleCreateBody)\` / \`response({ content: articleResponse })\`；改表后先 \`prisma generate\`。
 - 可空 Json 写入：\`import { nullToDbNull } from '@aomex/prisma'\`，进 Service 前 \`nullToDbNull(data, ['tags'])\`（或接口不收 null）。
+- 事务：\`await prisma.$transaction(async () => { await prisma.xxx... })\`。回调里继续用导出的 \`prisma\`，不必改用 \`tx\`、也不必逐层传递。
 
 ### Mongoose（若项目用了）
 

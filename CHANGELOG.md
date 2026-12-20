@@ -12,6 +12,10 @@
 - Prisma CLI 仍在 `prisma.config.ts` 使用 `loadEnvFile`（仅 migrate/generate，与业务进程分离）。
 - **PM2 方案改为容器内 `pm2-runtime` demo**：去掉宿主机 \`pm2:start\` / \`reload\` / \`stop\`；由 Dockerfile \`CMD pm2-runtime ecosystem.config.mjs\` 启动（示例 \`example/cluster-pm2\`）。
 
+### Features
+
+- Prisma：\`prisma.service.ts\` 用 \`withPrismaTransactionContext\` 包装客户端，\`$transaction\` 回调内继续用 \`prisma\`，不必传 \`tx\`
+
 ### Fixes
 
 - PM2 \`ecosystem.config.mjs\`（ESM \`export const apps\`）：补 \`--env-file*\` 与 config 对齐（供容器内 pm2-runtime）
