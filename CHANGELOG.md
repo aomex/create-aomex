@@ -25,6 +25,7 @@
 - \`cron:stop\`：恢复忽略 exit 130（SIGINT）/ 137（SIGKILL）；进度表 Ctrl+C 后继续 \`compose stop\`，避免 \`unless-stopped\` 把刚排空的 cron 拉起来
 - 部署 / cron：运行时 \`docker info\` 探测，能直连则不用 \`sudo\`（无 docker 组 / Windows 无 sudo 也可）
 - \`scripts/docker-cli.mjs\`：去掉未使用的 \`spawnDocker\`，内部探测函数不再 export，停 cron 的容器 id 查询与退出码处理收拢
+- \`build-in-docker.sh\`：生产安装后分别删除 \`node_modules\` 里的 source map 与声明文件（原先只清一层 .d.ts）
 
 ### Chore
 

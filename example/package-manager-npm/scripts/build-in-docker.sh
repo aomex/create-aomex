@@ -12,4 +12,6 @@ node ./scripts/build-fix-source-map.mjs
 rm -rf src
 mv build/src .
 npm prune --omit=dev
-rm -rf node_modules/@types node_modules/*/*.d.ts
+rm -rf node_modules/@types
+find ./node_modules -name "*.map" -type f -delete
+find ./node_modules -name "*.d.ts" -type f -delete

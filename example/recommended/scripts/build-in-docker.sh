@@ -17,4 +17,6 @@ rm -rf src
 mv build/src .
 pnpm install --prod --no-runtime
 pnpm store prune
-rm -rf node_modules/@types node_modules/*/*.d.ts
+rm -rf node_modules/@types
+find ./node_modules -name "*.map" -type f -delete
+find ./node_modules -name "*.d.ts" -type f -delete
