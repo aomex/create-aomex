@@ -1,3 +1,5 @@
+name: snapshot-demo-development
+
 services:
   redis:
     image: redis:8.12

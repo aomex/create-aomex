@@ -1,3 +1,5 @@
+name: snapshot-demo-integration
+
 services:
   migration:
     image: snapshot-demo:integration

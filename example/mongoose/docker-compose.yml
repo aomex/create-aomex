@@ -1,3 +1,5 @@
+name: snapshot-demo-development
+
 services:
   mongo:
     image: mongo:9.0

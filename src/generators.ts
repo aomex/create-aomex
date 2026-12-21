@@ -2824,7 +2824,9 @@ ${migrationDepends}    volumes:
 `
         : '';
 
-  return `services:
+  return `name: {{projectName}}-${opts.env}
+
+services:
 ${migration}  api:
     image: ${image}
     env_file:
@@ -2968,7 +2970,9 @@ export const generateDockerCompose = (
       - --maxmemory-policy
       - allkeys-lru`);
 
-  return `services:
+  return `name: ${projectName}-development
+
+services:
 ${services.join('\n')}
 `;
 };

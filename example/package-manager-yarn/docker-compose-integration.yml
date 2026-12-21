@@ -1,3 +1,5 @@
+name: snapshot-demo-integration
+
 services:
   api:
     image: snapshot-demo:integration

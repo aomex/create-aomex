@@ -24,6 +24,8 @@
 
 - PM2 \`ecosystem.config.mjs\`（ESM \`export const apps\`）：补 \`--env-file*\` 与 config 对齐（供容器内 pm2-runtime）
 - `cron:stats` / `cron:stop`：有部署 `cron` 容器时走 `docker-compose-{production|integration}.yml`；没有则走本地宿主机 `aomex cron:*`。按容器 id 去重（两份 compose 默认共用项目名，否则会连跑两遍、Ctrl+C 要按两次）
+- 部署 compose 增加顶层 `name: <project>-<env>`，production / integration 不再共用目录名当 Compose 项目名
+- 本地 `docker-compose.yml` 增加顶层 `name: <project>-development`，与部署栈、旧目录名项目隔离
 - 部署 compose：`api` / `cron` `depends_on` migration `service_completed_successfully`
 - 容器停 cron：\`deploy\` / \`deploy:cron\` / \`cron:stop\` / \`cron:stats\` 统一 \`.mjs\`（共享 \`scripts/docker-cli.mjs\`）；停 cron 为 \`restart=no\` → \`exec aomex cron:stop\` → \`compose stop\`（默认宽限）→ 写回 \`unless-stopped\`（stop 不删容器）；\`docker update\` 成功时的容器 id 不再打到终端（失败 stderr 仍可见）；已去掉 cron \`stop_grace_period\`（脚本路径下容器多已自退）
 - \`cron:stop\`：恢复忽略 exit 130（SIGINT）/ 137（SIGKILL）；进度表 Ctrl+C 后继续 \`compose stop\`，避免 \`unless-stopped\` 把刚排空的 cron 拉起来

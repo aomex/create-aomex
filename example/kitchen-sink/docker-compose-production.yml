@@ -1,3 +1,5 @@
+name: snapshot-demo-production
+
 services:
   migration:
     image: snapshot-demo:production

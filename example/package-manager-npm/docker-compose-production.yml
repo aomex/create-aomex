@@ -1,3 +1,5 @@
+name: snapshot-demo-production
+
 services:
   api:
     image: snapshot-demo:production
