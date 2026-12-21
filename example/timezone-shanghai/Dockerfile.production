@@ -8,6 +8,6 @@ ENV FORCE_COLOR=3
 COPY . /codes
 WORKDIR /codes
 
-RUN sh scripts/build-in-docker.sh
+RUN sh scripts/build.sh
 
 CMD ["node", "--config-file=node.config.json", "src/web.js"]

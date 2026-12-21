@@ -12,14 +12,14 @@
     "prepare": "husky || true",
     "deploy:production": "node scripts/deploy.mjs production",
     "deploy:integration": "node scripts/deploy.mjs integration",
-    "deploy:api": "node scripts/deploy-api.mjs production",
-    "deploy:cron": "node scripts/deploy-cron.mjs production",
-    "cron:stats": "node scripts/docker-cron-stats.mjs",
-    "cron:stop": "node scripts/docker-cron-stop.mjs"
+    "deploy:api": "node scripts/deploy.mjs production api",
+    "deploy:cron": "node scripts/deploy.mjs production cron",
+    "cron:stats": "project-tools cron-stats cron",
+    "cron:stop": "project-tools cron-stop cron"
   },
   "packageManager": "yarn@12.26.0",
   "dependencies": {
-    "@aomex-contrib/why-running": "0.2.0",
+    "@aomex-contrib/project-tools": "0.1.1",
     "@aomex/abuse": "4.24.0",
     "@aomex/auth": "4.24.0",
     "@aomex/auth-jwt-strategy": "4.24.0",
@@ -33,17 +33,16 @@
     "@aomex/helmet": "4.24.0",
     "@aomex/logger": "4.24.0",
     "@aomex/response-time": "4.24.0",
-    "@aomex/web": "4.24.0"
+    "@aomex/web": "4.24.0",
+    "dotenv": "^18.0.10"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@types/node": "^26.6.11",
-    "esbuild": "^0.28.2",
     "husky": "^9.1.7",
     "prettier": "^3.10.2",
     "tsc-alias": "^1.9.12",
-    "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   },
   "dependenciesMeta": {

@@ -198,9 +198,9 @@ importers:
       '@aomex-contrib/oauth2-google':
         specifier: 0.1.1
         version: 0.1.1(@aomex/oauth2-client@4.24.0(@aomex/cache@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/web@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))))
-      '@aomex-contrib/why-running':
-        specifier: 0.2.0
-        version: 0.2.0
+      '@aomex-contrib/project-tools':
+        specifier: 0.1.1
+        version: 0.1.1
       '@aomex/abuse':
         specifier: 4.24.0
         version: 4.24.0(@aomex/cache@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/web@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))))(@aomex/websocket@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))(@aomex/web@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))))
@@ -324,6 +324,9 @@ importers:
       '@types/yargs-parser':
         specifier: ^21.0.3
         version: 21.0.3
+      dotenv:
+        specifier: ^18.0.10
+        version: 18.0.10
       husky:
         specifier: ^9.1.7
         version: 9.1.7
@@ -369,8 +372,13 @@ packages:
     peerDependencies:
       '@aomex/oauth2-client': ^4.3.0
 
-  '@aomex-contrib/why-running@0.2.0':
-    resolution: {integrity: sha512-iKh6upzgVrDmZV9a4hI+G62vpH+J5LX52aKpXB+dHsngGpQO7xxLqMP49V2OfER2A29cDoJmvY7q9VJBVqGGOg==}
+  '@aomex-contrib/project-tools@0.1.1':
+    resolution: {integrity: sha512-azpKsoW+JZABmS0zQMEIYxNuSMU6DjFjkdvJvElFPK+ifw+/77rLiehhiRJuFMsXag1KRL/yR6/f+5YYxrKWdw==}
+    engines: {node: '>=26.13.0'}
+    hasBin: true
+
+  '@aomex-contrib/why-running@0.3.0':
+    resolution: {integrity: sha512-DLPpEEZx7y5/OizpD29dIeR2ZBVPVn4mmuJoL0q/11ifZ8MA8RgSM4hqDmZdQrPppGZPkGpVeWSOT7BeJHNSTQ==}
 
   '@aomex/abuse@4.24.0':
     resolution: {integrity: sha512-3AOjQ+kr7YdFdJm2QnDY/iDQxtQ22w1D9RqWV3MfXy3PWKYIFFoDx58p799YW9tW5ehzX0z9O/4RHcWINkXJ+w==}
@@ -2786,6 +2794,11 @@ packages:
     resolution: {integrity: sha512-nI4U3TottKAcAD9LLud4Cb7b2QztQMUEfHbvhTH09bqXTxnSie8WnjPALV/WMCrJZ6UV/qHJ6L03OqO3LcdYZw==}
     engines: {node: '>=12'}
 
+  dotenv@18.0.10:
+    resolution: {integrity: sha512-89FAA1xchzK2mxVWdr5F/0rldwiueXs6zJM86rO66EzekR1iBdiXRthyG+m5GvkJaFH3C2LESzamTkgndmLT2A==}
+    engines: {node: '>=12'}
+    hasBin: true
+
   dts-resolver@3.0.0:
     resolution: {integrity: sha512-1T1f+z+4tl9XD+m+0HBgWoL/nm0bOIffyWaUuUSBlFg/86IWvfx+wjNaO/ybU0AJzG9/Mi5hBUgGV6zCmWEN7Q==}
     engines: {node: ^22.18.0 || >=24.0.0}
@@ -4607,7 +4620,13 @@ snapshots:
     dependencies:
       '@aomex/oauth2-client': 4.24.0(@aomex/cache@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/web@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))))
 
-  '@aomex-contrib/why-running@0.2.0': {}
+  '@aomex-contrib/project-tools@0.1.1':
+    dependencies:
+      '@aomex-contrib/why-running': 0.3.0
+      esbuild: 0.28.2
+      tsx: 4.23.15
+
+  '@aomex-contrib/why-running@0.3.0': {}
 
   '@aomex/abuse@4.24.0(@aomex/cache@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/web@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))))(@aomex/websocket@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))(@aomex/web@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))))':
     dependencies:
@@ -6811,6 +6830,8 @@ snapshots:
       wrappy: 1.0.2
 
   dotenv@17.4.2: {}
+
+  dotenv@18.0.10: {}
 
   dts-resolver@3.0.0: {}
 

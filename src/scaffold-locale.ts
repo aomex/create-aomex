@@ -327,14 +327,14 @@ const buildScriptsTable = (opts: ReadmeOpts, zh: boolean): string => {
       [
         `${pm} cron:stats`,
         zh
-          ? '查看正在运行的 cron 状态（自动识别 production/integration compose）'
-          : 'Cron stats (auto-detect running production/integration compose)',
+          ? '查看正在运行的 cron 状态（本地走宿主机，部署走 compose）'
+          : 'Cron stats (host locally, compose when deployed)',
       ],
       [
         `${pm} cron:stop`,
         zh
-          ? '优雅停止正在运行的 cron（自动识别 production/integration compose）'
-          : 'Graceful stop cron (auto-detect running production/integration compose)',
+          ? '优雅停止正在运行的 cron（本地走宿主机，部署走 compose）'
+          : 'Graceful stop cron (host locally, compose when deployed)',
       ],
     );
   }
@@ -484,7 +484,7 @@ ${docsParts.join('\n')}
 1. Node.js 版本见 \`package.json\` → \`engines.node\`；共用运行参数见 \`node.config.json\`（启动需 \`--config-file=node.config.json\`）
 2. 安装 [Docker](https://www.docker.com/) 或 [OrbStack](https://orbstack.dev/)（本地 \`docker-compose.yml\` 用于数据库 / Redis）
 3. 复制环境变量：\`cp .env.example .env\`（按需修改）
-4. **\`.env\` 由谁加载**：本地 \`start\` / \`aomex\` 经 \`node.config.json\` 的 \`import\` 跑 \`scripts/load-env.mjs\`；Docker 部署靠 compose \`env_file\`（\`.dockerignore\` 排除 \`.env*\`）；Prisma CLI 在 \`prisma.config.ts\` 里同样 \`import\` 该脚本
+4. **\`.env\` 由谁加载**：本地 \`start\` / \`aomex\` 经 \`node.config.json\` 的 \`import\` 预加载 \`dotenv/config\`；Docker 部署靠 compose \`env_file\`（\`.dockerignore\` 排除 \`.env*\`）；Prisma CLI 在 \`prisma.config.ts\` 里同样 \`import 'dotenv/config'\`
 5. 安装依赖：
 
 \`\`\`bash
@@ -558,7 +558,7 @@ Node.js server scaffolded with [aomex](https://aomex.js.org). Read the docs befo
 1. Node.js version: \`package.json\` → \`engines.node\`; shared runtime flags: \`node.config.json\` (start with \`--config-file=node.config.json\`)
 2. Install [Docker](https://www.docker.com/) or [OrbStack](https://orbstack.dev/) (local \`docker-compose.yml\` for DB / Redis)
 3. Copy env: \`cp .env.example .env\` (edit as needed)
-4. **Who loads \`.env\`**: local \`start\` / \`aomex\` load via \`node.config.json\` \`import\` → \`scripts/load-env.mjs\`; Docker deploy uses compose \`env_file\` (\`.dockerignore\` excludes \`.env*\`); Prisma CLI imports the same script in \`prisma.config.ts\`
+4. **Who loads \`.env\`**: local \`start\` / \`aomex\` preload \`dotenv/config\` via \`node.config.json\` \`import\`; Docker deploy uses compose \`env_file\` (\`.dockerignore\` excludes \`.env*\`); Prisma CLI imports \`dotenv/config\` in \`prisma.config.ts\`
 5. Install deps:
 
 \`\`\`bash

@@ -3,6 +3,6 @@
   "nodeOptions": {
     "enable-source-maps": true,
     "stack-trace-limit": 30,
-    "import": ["./scripts/load-env.mjs"]
+    "import": ["dotenv/config"]
   }
 }

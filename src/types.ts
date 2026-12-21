@@ -231,7 +231,7 @@ export interface ScaffoldOptions {
   loggerTransports: LoggerTransport[];
   consoleMiddlewares: ConsoleMiddleware[];
   language: DefaultLanguage;
-  /** IANA 时区：只写入 .env*（Docker compose env_file / load-env.mjs 共用） */
+  /** IANA 时区：只写入 .env*（Docker compose env_file / dotenv/config 共用） */
   timezone: string;
   /** 集群方案（勿叠用多种） */
   cluster: ClusterStrategy;

@@ -18,11 +18,6 @@ import {
   generateWs,
   generateDockerCompose,
   type DockerComposeImages,
-  generateDockerCliScript,
-  generateDockerCronStatsScript,
-  generateDockerCronStopScript,
-  generateDockerDeployApiScript,
-  generateDockerDeployCronScript,
   generateDockerDeployScript,
   generateDockerfile,
   generateEnvExample,
@@ -43,7 +38,6 @@ import {
   generateArticleSchema,
   generateArticleService,
   generateMongooseFiles,
-  generateLoadEnvScript,
   generatePackageJson,
   generatePm2Ecosystem,
   generatePrismaClient,
@@ -108,7 +102,7 @@ export const generateProjectFiles = (opts: {
   packageManagerVersion: string;
   /** @aomex/* 统一版本 */
   aomexVersion: string;
-  /** @aomex-contrib/* 各包版本（至少含 why-running；启用 oauth2 时另含对应预设） */
+  /** @aomex-contrib/* 各包版本（至少含 project-tools；启用 oauth2 时另含对应预设） */
   aomexContribVersions?: Record<string, string>;
   /** prisma / @prisma/* 统一版本（仅 7.x）；非 prisma 可省略 */
   prismaVersion?: string;
@@ -291,7 +285,7 @@ ${exec} commitlint --edit $1
           nodeOptions: {
             'enable-source-maps': true,
             'stack-trace-limit': 30,
-            'import': ['./scripts/load-env.mjs'],
+            'import': ['dotenv/config'],
           },
         },
         null,
@@ -715,7 +709,7 @@ commander.create('hello', {
     );
     add(
       'prisma.config.ts',
-      text(`import './scripts/load-env.mjs';
+      text(`import 'dotenv/config';
 import { defineConfig, env } from 'prisma/config';
 
 export default defineConfig({
@@ -793,7 +787,6 @@ ${deployEnv}`),
   );
 
   // —— 本地启动 / 构建辅助 ——
-  add('scripts/load-env.mjs', text(generateLoadEnvScript()));
   add(
     'scripts/start.mjs',
     text(
@@ -811,62 +804,6 @@ ${deployEnv}`),
   }
 
   // —— Docker 部署（生产 / 集成；服务端默认容器化）——
-  add(
-    'scripts/build-minify.mjs',
-    text(`import * as esbuild from 'esbuild';
-import { readdirSync, readFileSync } from 'node:fs';
-import path from 'node:path';
-
-const tsconfig = JSON.parse(readFileSync('./tsconfig.json', 'utf8'));
-const target = tsconfig.compilerOptions?.target ?? 'esnext';
-
-const baseDir = path.resolve('./build');
-const entryPoints = readdirSync(baseDir, { encoding: 'utf8', recursive: true })
-  .filter((file) => file.endsWith('.js'))
-  .map((file) => path.join(baseDir, file));
-
-if (entryPoints.length === 0) {
-  console.error('No .js files found in build/');
-  process.exit(1);
-}
-
-await esbuild.build({
-  entryPoints,
-  outdir: baseDir,
-  outbase: baseDir,
-  allowOverwrite: true,
-  minify: true,
-  keepNames: true,
-  sourcemap: true,
-  sourcesContent: false,
-  legalComments: 'none',
-  drop: ['debugger'],
-  charset: 'utf8',
-  target,
-  platform: 'node',
-  format: 'esm',
-  logLevel: 'info',
-});
-`),
-  );
-  add(
-    'scripts/build-fix-source-map.mjs',
-    text(`import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import path from 'node:path';
-
-const baseDir = path.resolve('./build');
-const files = readdirSync(baseDir, { encoding: 'utf8', recursive: true });
-
-for (const file of files) {
-  if (file.endsWith('.js.map')) {
-    const fullPath = path.join(baseDir, file);
-    const content = JSON.parse(readFileSync(fullPath, 'utf8'));
-    content.sources = content.sources.map((sourceFile) => path.basename(sourceFile));
-    writeFileSync(fullPath, JSON.stringify(content));
-  }
-}
-`),
-  );
   add(
     '.dockerignore',
     text(`volumes/
@@ -915,10 +852,9 @@ coverage/
     ),
   );
   add(
-    'scripts/build-in-docker.sh',
+    'scripts/build.sh',
     sh(generateBuildInDockerScript(options.packageManager)),
   );
-  add('scripts/docker-cli.mjs', text(generateDockerCliScript()));
   add(
     'scripts/deploy.mjs',
     text(
@@ -928,34 +864,6 @@ coverage/
       }),
     ),
   );
-  add('scripts/deploy-api.mjs', text(generateDockerDeployApiScript()));
-  if (hasCron) {
-    add(
-      'scripts/deploy-cron.mjs',
-      text(
-        generateDockerDeployCronScript({
-          packageManager: options.packageManager,
-        }),
-      ),
-    );
-    add(
-      'scripts/docker-cron-stats.mjs',
-      text(
-        generateDockerCronStatsScript({
-          packageManager: options.packageManager,
-        }),
-      ),
-    );
-    add(
-      'scripts/docker-cron-stop.mjs',
-      text(
-        generateDockerCronStopScript({
-          packageManager: options.packageManager,
-        }),
-      ),
-    );
-  }
-
   add('README.md', text(generateReadmeFromOptions(opts.projectName, options)));
 
   return files;

@@ -2598,17 +2598,6 @@ export default class PassportService extends Service {
 `;
 };
 
-/** 本地 / Prisma CLI 共用；容器无 .env 时 ENOENT 忽略（密钥走 compose env_file） */
-export const generateLoadEnvScript =
-  (): string => `import { loadEnvFile } from 'node:process';
-
-try {
-  loadEnvFile('.env');
-} catch (err) {
-  if (err?.code !== 'ENOENT') throw err;
-}
-`;
-
 export const generateStartScript = (opts: {
   orm: Orm;
   hasCron: boolean;
@@ -2629,119 +2618,68 @@ if (existsSync('prisma/migrations')) {
       : '';
 
   const webSpawn = opts.hasWeb
-    ? `// node --watch 会监听到 volumes，原因未知，换成 tsx
-const web = spawn(
-  'node',
-  [
-    ...devOnlyArgs,
-    fileURLToPath(import.meta.resolve('tsx/cli')),
-    'watch',
-    '--include=src',
-    '--include=.env',
-    'src/web.ts',
-  ],
-  spawnOpts,
-);
+    ? `const api = startLocalWeb('src/web.ts', { gracefulShutdownMs });
 `
     : '';
 
   const cronSpawn = opts.hasCron
-    ? `// 等同 \`${exec} aomex cron:start\`，额外挂上本地开发旗标
-const cron = spawn(
-  'node',
-  [...devOnlyArgs, './node_modules/@aomex/console/bin.mjs', 'cron:start'],
-  spawnOpts,
-);
+    ? `const cron = startLocalCli('cron:start', { gracefulShutdownMs });
 `
     : '';
 
   const childrenList = [
-    ...(opts.hasWeb ? ['web'] : []),
+    ...(opts.hasWeb ? ['api'] : []),
     ...(opts.hasCron ? ['cron'] : []),
   ].join(', ');
 
   const shutdownSignals = [
-    ...(opts.hasWeb ? [`  web.kill('SIGINT');`] : []),
+    ...(opts.hasWeb ? [`  api.kill('SIGINT');`] : []),
     ...(opts.hasCron
       ? [
           `  // 比直接 SIGINT cron 更好：等任务把 isAlive() 收完再退出`,
-          `  try {`,
-          `    execSync('${exec} aomex cron:stop', { stdio: 'inherit' });`,
-          `  } catch {`,
-          `    // 双 Ctrl+C / cron 已退出等：继续后面的等待与强杀`,
-          `  }`,
+          `  const cronExitCode = await runCronStop('cron');`,
         ]
       : []),
   ].join('\n');
 
-  const urlImport = opts.hasWeb
-    ? `\nimport { fileURLToPath } from 'node:url';`
-    : '';
+  const childProcessImport =
+    opts.orm === 'prisma'
+      ? `import { execSync } from 'node:child_process';
+`
+      : '';
+  const startImports = [
+    'downCompose',
+    ...(opts.hasCron ? ['runCronStop'] : []),
+    ...(opts.hasCron ? ['startLocalCli'] : []),
+    ...(opts.hasWeb ? ['startLocalWeb'] : []),
+    'upCompose',
+    'waitChildrenOrKill',
+  ]
+    .map((name) => `  ${name},`)
+    .join('\n');
 
-  return `import { execSync, spawn } from 'node:child_process';
-import { copyFileSync, existsSync } from 'node:fs';
-import process from 'node:process';${urlImport}
-import { sleep } from '@aomex/common';
+  return `${childProcessImport}import { copyFileSync, existsSync } from 'node:fs';
+import process from 'node:process';
+import {
+${startImports}
+} from '@aomex-contrib/project-tools';
+
+const composeFile = 'docker-compose.yml';
 
 if (!existsSync('.env')) {
   copyFileSync('.env.example', '.env');
 }
 
-execSync('docker compose -f docker-compose.yml up --wait', { stdio: 'inherit' });
-const healthCheck = execSync('docker compose -f docker-compose.yml ps', { encoding: 'utf8' });
-if (healthCheck.includes('unhealthy')) process.exit(1);
+upCompose(composeFile);
 ${prismaBlock}
 const gracefulShutdownMs = 10_000;
-const spawnOpts = {
-  // 避免终端 SIGINT 同时打到子进程
-  detached: true,
-  stdio: ['ignore', 'inherit', 'inherit'],
-  env: {
-    ...process.env,
-    // WHY_RUNNING_DELAY 须小于强杀超时
-    WHY_RUNNING_DELAY: String(gracefulShutdownMs - 2_000),
-  },
-};
-// 本地开发用 CLI 旗标（可与 node.config.json 的 import 合并）；勿塞 NODE_OPTIONS，否则会整份顶掉 config 的 nodeOptions
-const devOnlyArgs = [
-  '--config-file=node.config.json',
-  '--trace-warnings',
-  '--import',
-  '@aomex-contrib/why-running/register',
-];
-${webSpawn}${cronSpawn}const children = [${childrenList}];
-
-const alive = (child) => child.exitCode == null && child.signalCode == null;
-const waitExit = (child) =>
-  new Promise((resolve) => (alive(child) ? child.once('exit', resolve) : resolve()));
-// 强杀整组以清 tsx watch worker；优雅退出用 child.kill(SIGINT) / cron:stop
-const killGroup = (child, signal) => {
-  if (child.pid == null) return;
-  if (process.platform !== 'win32') {
-    try {
-      process.kill(-child.pid, signal);
-      return;
-    } catch {}
-  }
-  child.kill(signal);
-};
-
+${webSpawn}${cronSpawn}
 process.on('SIGINT', async () => {
   console.error('\\nShutting down...\\n');
 ${shutdownSignals}
-  const waitExits = Promise.all(children.map(waitExit));
-  const timedOut = await Promise.race([
-    waitExits.then(() => false),
-    sleep(gracefulShutdownMs).then(() => true),
-  ]);
-  if (timedOut) {
-    for (const child of children) {
-      if (alive(child)) killGroup(child, 'SIGKILL');
-    }
-    await waitExits;
-  }
-  execSync('docker compose -f docker-compose.yml down', { stdio: 'inherit' });
-  process.exit(0);
+  await waitChildrenOrKill([${childrenList}], gracefulShutdownMs);
+  downCompose(composeFile);
+  process.exit(${opts.hasCron ? 'cronExitCode' : '0'});
 });
 `;
 };
@@ -3135,7 +3073,7 @@ export const generatePackageJson = (opts: {
   scaffoldOptions: ScaffoldOptions;
   /** @aomex/* 统一版本（由 resolveAomexVersion 解析） */
   aomexVersion: string;
-  /** @aomex-contrib/* 各包版本（至少含 why-running） */
+  /** @aomex-contrib/* 各包版本（至少含 project-tools） */
   aomexContribVersions?: Record<string, string>;
   /** prisma / @prisma/* 统一版本（由 resolvePrismaVersion 解析，仅 7.x）；非 prisma 可省略 */
   prismaVersion?: string;
@@ -3150,11 +3088,11 @@ export const generatePackageJson = (opts: {
   scripts['prepare'] = 'husky || true';
   scripts['deploy:production'] = 'node scripts/deploy.mjs production';
   scripts['deploy:integration'] = 'node scripts/deploy.mjs integration';
-  scripts['deploy:api'] = 'node scripts/deploy-api.mjs production';
+  scripts['deploy:api'] = 'node scripts/deploy.mjs production api';
   if (opts.hasCron) {
-    scripts['deploy:cron'] = 'node scripts/deploy-cron.mjs production';
-    scripts['cron:stats'] = 'node scripts/docker-cron-stats.mjs';
-    scripts['cron:stop'] = 'node scripts/docker-cron-stop.mjs';
+    scripts['deploy:cron'] = 'node scripts/deploy.mjs production cron';
+    scripts['cron:stats'] = 'project-tools cron-stats cron';
+    scripts['cron:stop'] = 'project-tools cron-stop cron';
   }
 
   const groups = buildDependencyGroups(
@@ -3277,188 +3215,44 @@ ENV FORCE_COLOR=3
 COPY . /codes
 WORKDIR /codes
 
-RUN sh scripts/build-in-docker.sh
+RUN sh scripts/build.sh
 
 ${cmd}
 `;
 };
-
-/** 部署 / cron 脚本共用：探测 docker 是否免 sudo，以及 stop + exec + wait */
-export const generateDockerCliScript =
-  (): string => `import { spawnSync } from 'node:child_process';
-import process from 'node:process';
-
-/** @type {string[] | undefined} */
-let cachedDockerCmd;
-
-/** @returns {string[]} 如 ['docker'] 或 ['sudo', 'docker'] */
-const dockerCmd = () => {
-  if (cachedDockerCmd) return cachedDockerCmd;
-  if (spawnSync('docker', ['info'], { stdio: 'ignore' }).status === 0) {
-    return (cachedDockerCmd = ['docker']);
-  }
-  if (spawnSync('sudo', ['-n', 'docker', 'info'], { stdio: 'ignore' }).status === 0) {
-    return (cachedDockerCmd = ['sudo', 'docker']);
-  }
-  // 可能要输入密码：stdio inherit 才能提示
-  if (spawnSync('sudo', ['docker', 'info'], { stdio: 'inherit' }).status === 0) {
-    return (cachedDockerCmd = ['sudo', 'docker']);
-  }
-  console.error('docker unavailable (need docker permission or sudo)');
-  process.exit(1);
-};
-
-/**
- * @param {string[]} args
- * @param {{ exitOnError?: boolean } & import('node:child_process').SpawnSyncOptions} [opts]
- */
-export const runDocker = (args, opts = {}) => {
-  const { exitOnError = true, ...spawnOpts } = opts;
-  const cmd = dockerCmd();
-  const result = spawnSync(cmd[0], [...cmd.slice(1), ...args], {
-    stdio: 'inherit',
-    ...spawnOpts,
-  });
-  const code = result.status ?? 1;
-  if (exitOnError && code !== 0) process.exit(code);
-  return code;
-};
-
-/** @param {string} composeFile */
-const cronContainerIds = (composeFile) => {
-  const cmd = dockerCmd();
-  const result = spawnSync(
-    cmd[0],
-    [...cmd.slice(1), 'compose', '--file', composeFile, 'ps', '-q', 'cron'],
-    { encoding: 'utf8' },
-  );
-  if (result.status !== 0) return [];
-  return (result.stdout ?? '').trim().split(/\\s+/).filter(Boolean);
-};
-
-/** aomex cron:stop：常以 130（SIGINT）结束；也可能是 137（SIGKILL） */
-const isIgnorableCronCliExit = (code) => code === 0 || code === 130 || code === 137;
-
-/** docker update 成功会打印容器 id；只藏 stdout，stderr 仍可见 */
-const dockerUpdateStdio = { stdio: ['inherit', 'ignore', 'inherit'] };
-
-/** 失败抛错（带 exitCode），便于 finally；勿在此 process.exit */
-const runDockerOrThrow = (args, opts = {}) => {
-  const code = runDocker(args, { exitOnError: false, ...opts });
-  if (code !== 0) {
-    const err = new Error(\`docker \${args.join(' ')} exited \${code}\`);
-    err.exitCode = code;
-    throw err;
-  }
-};
-
-/** @param {unknown} err */
-const exitCodeOf = (err) =>
-  err && typeof err === 'object' && 'exitCode' in err && typeof err.exitCode === 'number'
-    ? err.exitCode
-    : 1;
-
-/** @param {string} composeFile @param {string} aomexExec */
-export const stopCronWithProgress = async (composeFile, aomexExec) => {
-  const containerIds = cronContainerIds(composeFile);
-  // 无 running cron 时 exec 会失败，由调用方（如 cron:stop 脚本）自行处理空列表
-  if (containerIds.length === 0) return;
-  let exitCode = 0;
-  // 进度表 / 等待排空时 Ctrl+C 勿让 Node 被信号打死，否则 finally 写不回 unless-stopped
-  const ignoreSigint = () => {};
-  process.on('SIGINT', ignoreSigint);
-  try {
-    for (const id of containerIds) {
-      runDockerOrThrow(['update', '--restart=no', id], dockerUpdateStdio);
-    }
-    // exit 130/137 可忽略；停机指令已发出，随后 compose stop
-    const stopCli = runDocker(
-      [
-        'compose',
-        '--file',
-        composeFile,
-        'exec',
-        '-it',
-        'cron',
-        '/bin/sh',
-        '-c',
-        \`\${aomexExec} aomex cron:stop\`,
-      ],
-      { exitOnError: false },
-    );
-    if (!isIgnorableCronCliExit(stopCli)) {
-      const err = new Error(
-        \`docker compose --file \${composeFile} exec cron aomex cron:stop exited \${stopCli}\`,
-      );
-      err.exitCode = stopCli;
-      throw err;
-    }
-    // cron:stop 返回后主进程多已在退出；compose stop 用默认宽限收尾并定 desired=stopped
-    runDockerOrThrow(['compose', '--file', composeFile, 'stop', 'cron']);
-  } catch (err) {
-    exitCode = exitCodeOf(err);
-  } finally {
-    // stop 不删容器；无论成败都写回 unless-stopped（process.exit 不会跑 finally，故上面只抛错）
-    for (const id of containerIds) {
-      const code = runDocker(['update', '--restart=unless-stopped', id], {
-        exitOnError: false,
-        ...dockerUpdateStdio,
-      });
-      if (code !== 0 && exitCode === 0) exitCode = code;
-    }
-    process.off('SIGINT', ignoreSigint);
-  }
-  if (exitCode !== 0) process.exit(exitCode);
-};
-
-const CRON_COMPOSE_CANDIDATES = [
-  'docker-compose-production.yml',
-  'docker-compose-integration.yml',
-];
-
-/** 探测哪份部署 compose 里 cron 在跑（勿用本地 docker-compose.yml）。
- * production / integration 默认共用目录名作 project，ps 会命中同一容器；按容器 id 去重，避免 stats/stop 跑两遍。
- */
-const resolveRunningCronComposeFiles = () => {
-  const seen = new Set();
-  return CRON_COMPOSE_CANDIDATES.filter((composeFile) => {
-    const ids = cronContainerIds(composeFile);
-    if (ids.length === 0) return false;
-    const key = ids.slice().sort().join(',');
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-};
-
-/** 探测正在跑的 cron compose；没有则打印一次并按调用方退出码结束 */
-export const requireRunningCronComposeFiles = (emptyExitCode) => {
-  const composeFiles = resolveRunningCronComposeFiles();
-  if (composeFiles.length === 0) {
-    console.error(
-      'no running cron service (checked docker-compose-production.yml / docker-compose-integration.yml)',
-    );
-    process.exit(emptyExitCode);
-  }
-  return composeFiles;
-};
-`;
 
 export const generateDockerDeployScript = (opts: {
   hasCron: boolean;
   packageManager: PackageManager;
 }): string => {
   const exec = packageManagerExec(opts.packageManager);
+  const importStop = opts.hasCron ? ', stopCronWithProgress' : '';
+  const serviceConsts = opts.hasCron
+    ? `const apiServiceName = 'api';
+const cronServiceName = 'cron';
+`
+    : `const apiServiceName = 'api';
+`;
+  const usage = opts.hasCron
+    ? 'usage: node scripts/deploy.mjs <env> [${apiServiceName}|${cronServiceName}]'
+    : 'usage: node scripts/deploy.mjs <env> [${apiServiceName}]';
+  const invalidTarget = opts.hasCron
+    ? `target && target !== apiServiceName && target !== cronServiceName`
+    : `target && target !== apiServiceName`;
   const stopCron = opts.hasCron
-    ? `await stopCronWithProgress(composeFile, '${exec}');
+    ? `if (!target || target === cronServiceName) {
+  const stopCode = await stopCronWithProgress(composeFile, '${exec}', cronServiceName);
+  if (stopCode !== 0) process.exit(stopCode);
+}
 `
     : '';
-  const importStop = opts.hasCron ? ', stopCronWithProgress' : '';
-  return `import { runDocker${importStop} } from './docker-cli.mjs';
+  return `import { runDocker${importStop} } from '@aomex-contrib/project-tools';
 
+${serviceConsts}
 const env = process.argv[2];
-if (!env) {
-  console.error('usage: node scripts/deploy.mjs <production|integration>');
+const target = process.argv[3];
+if (!env || (${invalidTarget})) {
+  console.error(\`${usage}\`);
   process.exit(1);
 }
 
@@ -3466,90 +3260,13 @@ const projectName = '{{projectName}}';
 const composeFile = \`docker-compose-\${env}.yml\`;
 
 runDocker(['build', '--tag', \`\${projectName}:\${env}\`, '--file', \`Dockerfile.\${env}\`, '.']);
-${stopCron}runDocker(['compose', '--file', composeFile, 'stop', 'api']);
-runDocker(['compose', '--file', composeFile, 'up', '-d', '--remove-orphans']);
-`;
-};
-
-export const generateDockerDeployApiScript =
-  (): string => `import { runDocker } from './docker-cli.mjs';
-
-const env = process.argv[2];
-if (!env) {
-  console.error('usage: node scripts/deploy-api.mjs <production|integration>');
-  process.exit(1);
+${stopCron}if (!target || target === apiServiceName) {
+  runDocker(['compose', '--file', composeFile, 'stop', apiServiceName]);
 }
-
-const projectName = '{{projectName}}';
-const composeFile = \`docker-compose-\${env}.yml\`;
-
-runDocker(['build', '--tag', \`\${projectName}:\${env}\`, '--file', \`Dockerfile.\${env}\`, '.']);
-runDocker(['compose', '--file', composeFile, 'stop', 'api']);
-runDocker(['compose', '--file', composeFile, 'up', 'api', '-d']);
-`;
-
-export const generateDockerDeployCronScript = (opts: {
-  packageManager: PackageManager;
-}): string => {
-  const exec = packageManagerExec(opts.packageManager);
-  return `import { runDocker, stopCronWithProgress } from './docker-cli.mjs';
-
-const env = process.argv[2];
-if (!env) {
-  console.error('usage: node scripts/deploy-cron.mjs <production|integration>');
-  process.exit(1);
-}
-
-const projectName = '{{projectName}}';
-const composeFile = \`docker-compose-\${env}.yml\`;
-
-runDocker(['build', '--tag', \`\${projectName}:\${env}\`, '--file', \`Dockerfile.\${env}\`, '.']);
-await stopCronWithProgress(composeFile, '${exec}');
-runDocker(['compose', '--file', composeFile, 'up', 'cron', '-d']);
-`;
-};
-
-export const generateDockerCronStatsScript = (opts: {
-  packageManager: PackageManager;
-}): string => {
-  const exec = packageManagerExec(opts.packageManager);
-  return `import { requireRunningCronComposeFiles, runDocker } from './docker-cli.mjs';
-
-const composeFiles = requireRunningCronComposeFiles(1);
-
-// aomex cron:stats 常以 130（SIGINT）结束，忽略
-for (const composeFile of composeFiles) {
-  runDocker(
-    [
-      'compose',
-      '--file',
-      composeFile,
-      'exec',
-      '-it',
-      'cron',
-      '/bin/sh',
-      '-c',
-      '${exec} aomex cron:stats',
-    ],
-    { exitOnError: false },
-  );
-}
-`;
-};
-
-export const generateDockerCronStopScript = (opts: {
-  packageManager: PackageManager;
-}): string => {
-  const exec = packageManagerExec(opts.packageManager);
-  return `import {
-  requireRunningCronComposeFiles,
-  stopCronWithProgress,
-} from './docker-cli.mjs';
-
-const composeFiles = requireRunningCronComposeFiles(0);
-
-for (const composeFile of composeFiles) {
-  await stopCronWithProgress(composeFile, '${exec}');
+if (!target) {
+  runDocker(['compose', '--file', composeFile, 'up', '-d', '--remove-orphans']);
+} else {
+  runDocker(['compose', '--file', composeFile, 'up', target, '-d']);
 }
 `;
 };
@@ -3564,12 +3281,10 @@ export const generateBuildInDockerScript = (pm: PackageManager): string => {
         : 'npm ci';
   const installProd =
     pm === 'pnpm'
-      ? `pnpm install --prod --no-runtime
-pnpm store prune`
+      ? 'pnpm install --prod --no-runtime'
       : pm === 'yarn'
         ? 'yarn install --production --frozen-lockfile'
         : 'npm prune --omit=dev';
-
   // npm 随 Node 镜像自带；pnpm / yarn 靠 corepack 按 packageManager 拉起
   const bootstrap =
     pm === 'npm'
@@ -3591,14 +3306,12 @@ set -ex
 ${bootstrap}${installDev}
 ${exec} tsc
 ${exec} tsc-alias --resolve-full-paths
-node ./scripts/build-minify.mjs
-node ./scripts/build-fix-source-map.mjs
+${exec} project-tools esbuild-minify build tsconfig.json
+${exec} project-tools fix-source-map build
 rm -rf src
 mv build/src .
 ${installProd}
-rm -rf node_modules/@types
-find ./node_modules -name "*.map" -type f -delete
-find ./node_modules -name "*.d.ts" -type f -delete
+${exec} project-tools delete-files
 `;
 };
 
@@ -3746,16 +3459,16 @@ export const resolveNpmLatest = async (pkg: string): Promise<string> => {
   return version;
 };
 
-const WHY_RUNNING_PKG = '@aomex-contrib/why-running';
+const PROJECT_TOOLS_PKG = '@aomex-contrib/project-tools';
 
 /**
- * 解析脚手架所需的 `@aomex-contrib/*` latest（始终含 why-running；另含已选 OAuth 预设）。
+ * 解析脚手架所需的 `@aomex-contrib/*` latest（始终含 project-tools；另含已选 OAuth 预设）。
  */
 export const resolveAomexContribVersions = async (
   presets: OAuth2Preset[] = [],
 ): Promise<Record<string, string>> => {
   const out: Record<string, string> = {
-    [WHY_RUNNING_PKG]: await resolveNpmLatest(WHY_RUNNING_PKG),
+    [PROJECT_TOOLS_PKG]: await resolveNpmLatest(PROJECT_TOOLS_PKG),
   };
   for (const meta of oauth2PresetMetas(presets)) {
     if (out[meta.npmPackage]) continue;
@@ -3820,12 +3533,15 @@ export const buildDependencyGroups = (
     aomex('@aomex/cache'),
     aomex('@aomex/cache-redis-adapter'),
     aomex('@aomex/logger'),
+    // 生产 CMD 也会 --config-file 预加载 dotenv/config；缺 .env 时 dotenv 静默跳过
+    'dotenv@^18.0.10',
   ]);
-  const whyRunningVer = aomexContribVersions?.[WHY_RUNNING_PKG];
-  if (!whyRunningVer) {
-    throw new Error(`必须提供 ${WHY_RUNNING_PKG} 版本`);
+  const projectToolsVer = aomexContribVersions?.[PROJECT_TOOLS_PKG];
+  if (!projectToolsVer) {
+    throw new Error(`必须提供 ${PROJECT_TOOLS_PKG} 版本`);
   }
-  deps.add(`${WHY_RUNNING_PKG}@${whyRunningVer}`);
+  // delete-files 在 install --prod 之后执行；宿主机 deploy / cron / 本地 start 也要 import 本包
+  deps.add(`${PROJECT_TOOLS_PKG}@${projectToolsVer}`);
   if (enableWeb) deps.add(aomex('@aomex/web'));
   if (enableConsole) deps.add(aomex('@aomex/console'));
 
@@ -3839,9 +3555,6 @@ export const buildDependencyGroups = (
     '@commitlint/config-conventional@^21.3.0',
   ]);
 
-  // 本地 start 用 tsx；镜像构建用 esbuild
-  devDeps.add('tsx@^4.23.15');
-  if (enableWeb) devDeps.add('esbuild@^0.28.2');
   if (enableWeb) {
     for (const plugin of opts.webPlugins) {
       switch (plugin) {
