@@ -35,6 +35,6 @@
 
 ### Chore
 
-- 钉版：`@aomex/*` 升至 `4.24.0`
+- 钉版：`@aomex/*` 升至 `4.25.0`
 - CI：`pnpm test` + `pnpm tsc`；发版前同样强制
 - 快照版本单源：`src/pinned-versions.ts` 从根 `package.json` 读取
