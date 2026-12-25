@@ -1,0 +1,38 @@
+name: snapshot-demo-production
+
+services:
+  migration:
+    image: snapshot-demo:production
+    env_file:
+      - .env.production
+    command: pnpm drizzle-kit migrate
+    restart: 'no'
+  api:
+    image: snapshot-demo:production
+    env_file:
+      - .env.production
+    depends_on:
+      migration:
+        condition: service_completed_successfully
+    volumes:
+      - ./volumes/logs-api:/codes/logs
+    restart: unless-stopped
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
+    ports:
+      - 3000:3000
+  cron:
+    image: snapshot-demo:production
+    env_file:
+      - .env.production
+    depends_on:
+      migration:
+        condition: service_completed_successfully
+    volumes:
+      - ./volumes/logs-cron:/codes/logs
+    # tini 作 PID 1：转发停机信号、回收任务子进程僵尸
+    init: true
+    restart: unless-stopped
+    command: pnpm aomex cron:start

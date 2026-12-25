@@ -21,6 +21,8 @@ import {
   resolveAomexVersion,
   resolveDockerImageTags,
   resolvePackageManagerVersion,
+  resolveDrizzleKitVersion,
+  resolveDrizzleOrmVersion,
   resolvePrismaVersion,
   type DockerComposeImages,
 } from './generators';
@@ -66,6 +68,8 @@ const main = async () => {
     aomexVersion: string;
     aomexContribVersions?: Record<string, string>;
     prismaVersion?: string;
+    drizzleOrmVersion?: string;
+    drizzleKitVersion?: string;
     dockerImageTags: DockerComposeImages;
   };
 
@@ -101,6 +105,16 @@ const main = async () => {
           ctx.prismaVersion = await resolvePrismaVersion();
         }
 
+        if (options.orm === 'drizzle') {
+          api.suffix = '解析 Drizzle 版本…';
+          const [drizzleOrmVersion, drizzleKitVersion] = await Promise.all([
+            resolveDrizzleOrmVersion(),
+            resolveDrizzleKitVersion(),
+          ]);
+          ctx.drizzleOrmVersion = drizzleOrmVersion;
+          ctx.drizzleKitVersion = drizzleKitVersion;
+        }
+
         api.suffix = '';
       },
     },
@@ -131,6 +145,8 @@ const main = async () => {
           aomexVersion: ctx.aomexVersion,
           aomexContribVersions: ctx.aomexContribVersions,
           prismaVersion: ctx.prismaVersion,
+          drizzleOrmVersion: ctx.drizzleOrmVersion,
+          drizzleKitVersion: ctx.drizzleKitVersion,
           dockerImageTags: ctx.dockerImageTags,
         });
 

@@ -12,7 +12,7 @@ export const generateAgentsMd = (): string => `# AGENTS.md
 
 本项目基于 [aomex](https://aomex.js.org)。
 
-编写或修改 \`src/web.ts\`、\`src/cli.ts\`、routers、middleware、services、schemas，或用户提到 aomex / WebApp / Router / combineServices 时：
+编写或修改 \`src/web.ts\`、\`src/cli.ts\`、\`src/ws.ts\`、routers、channels、commanders、middleware、services、schemas，或用户提到 aomex / WebApp / Router / Channel / Commander / combineServices 时：
 
 1. **先阅读并遵循** 根目录 [\`aomex.md\`](./aomex.md)
 2. **先对照现有代码**，再动手改；不要重复发明脚手架已有能力
@@ -52,14 +52,15 @@ export const generateAomexSkill = (): string => `# aomex 开发指引（给 AI�
 | 业务逻辑、DB、外部 API、业务缓存 | \`src/services/<名>.service.ts\`（\`export default class\`），并在 \`services/index.ts\` 注册 |
 | 共享缓存 / \`@remember\` | \`src/services/cache.service.ts\`（\`export const cache\`） |
 | 应用日志 | \`src/services/logger.service.ts\`（\`export const logger\`） |
-| 入参/出参校验复用、Prisma 派生 | \`src/schemas/\`（可 \`*.schema.ts\`）；生成物见 \`src/generated/aomex/prisma\` |
+| 入参/出参校验复用、Drizzle / Prisma 派生 | \`src/schemas/\`（可 \`*.schema.ts\`）；Drizzle 表定义见 \`src/models/*.model.ts\`；Prisma 生成物见 \`src/generated/aomex/prisma\` |
 | 环境相关配置 | \`src/configs/\`（不要把密钥硬编码进路由） |
 | 一次性/运维指令、定时任务 | \`src/commanders/<名>.cmd.ts\`（定时用 \`cron()\` 挂在指令上，由已有 \`cli.ts\` 调度） |
+| Drizzle 模型（若选了 drizzle） | \`src/models/*.model.ts\`；迁移配置 \`drizzle.config.ts\` |
 | Mongoose 模型（若选了 mongoose） | \`src/models/\` + \`defineMongooseModel\`（与路由共用 \`rule\`） |
 
 路径别名：\`@/*\` → \`src/*\`。
 
-**分层**：Router 只做校验 + 鉴权挂载 + 调 Service + \`ctx.send\` / \`ctx.throw\`；SQL / 事务 / 业务缓存 / 第三方调用进 Service。不要自己 \`new XxxService()\`。
+**分层**：Router / Channel / Commander 都只做入参校验、鉴权挂载、调 Service，以及各自出口（HTTP \`ctx.send\` / \`ctx.throw\`，WebSocket \`join\` / \`emit\` / \`send\`，指令日志或退出码）。SQL / 事务 / 业务规则 / 业务缓存 / 第三方调用进 Service。入口 \`action\` 里不要堆业务。不要自己 \`new XxxService()\`。
 
 ## 路由怎么写
 
@@ -209,6 +210,35 @@ body({
 }),
 \`\`\`
 
+### Drizzle 字段收紧
+
+表定义在 \`src/models/*.model.ts\`。\`drizzleInput(table)\` / \`drizzleOutput(table)\` 按列生成校验（有默认值或可空的列 optional；可空列 nullable）。Json 等列用 \`withValidator(column, rule)\` 收紧；列类型取 \`rule\` 的 Infer。\`varchar\` / \`int\` 等列若对应业务枚举，同样用 \`withValidator(..., rule.enum(MyEnum))\` 收紧。须先完成 \`.notNull()\` / \`.default()\` 再包一层。业务侧在 \`*.schema.ts\` 里 **omit / extend / pick**：
+
+\`\`\`ts
+import { drizzleInput, drizzleOutput } from '@aomex/drizzle';
+import { articleModel } from '@/models/article.model';
+
+const input = drizzleInput(articleModel)
+  .extend('title', (v) => v.trim().length({ min: 5, max: 50 }))
+  .extend('summary', (v) => v.trim().length({ max: 200 }));
+const output = drizzleOutput(articleModel);
+
+export const articleResponse = output;
+export const articleCreateBody = input.pick(
+  'title',
+  'content',
+  'summary',
+  'published',
+  'tags',
+);
+export const articleUpdateBody = articleCreateBody.partial();
+\`\`\`
+
+- 路由：\`body(articleCreateBody)\` / \`response({ content: articleResponse })\`；改表后本地 \`drizzle-kit push\`，要落迁移再 \`drizzle-kit generate\`。
+- 事务：\`await db.transaction(async () => { await db.insert(...) })\`。回调里继续用导出的 \`db\`，不必改用 \`tx\`。
+- 唯一约束：需要固定 409 文案时挂 \`drizzleUniqueConstraint()\`（\`@aomex/drizzle\`）。
+- 业务枚举：\`status: withValidator(varchar({ length: 32 }).notNull(), rule.enum(ArticleStatus))\`；\`int\` 列同理，\`rule.enum\` 可直接传 TS enum。
+
 ### Prisma 字段收紧
 
 \`prisma generate\` 后直接用 \`src/generated/aomex/prisma\` 的 \`prismaInput\` / \`prismaOutput\` / \`prismaEnum\`（不要改生成物）。业务侧在 \`*.schema.ts\` 里 **omit / extend / pick**（藏密码、收紧 Json、Int→业务 enum）：
@@ -274,7 +304,7 @@ combineServices({
 
 \`services.xxx\` 是**懒加载代理**：从路由 / 其它 Service / commander 调用时**一律 \`await\`**（类型已是 \`Promise\`），即使 Class 里写的是同步方法。Service **内部** \`this.bar()\` 仍同步。互调：\`import { services } from '@/services'\` → \`await services.other....\`。\`onInit\` / \`onDestroy\` / private **不会**出现在 \`services.xxx\` 类型上。\`combineServices\` 负责登记关停生命周期。
 
-Prisma/Mongoose 连接跟现有 \`*.service.ts\` + \`registerLifecycle\`；连接串读 \`configs.database\`（各环境写入 \`DATABASE_URL\`）。**不要**塞进 \`combineServices\`。
+Drizzle / Prisma / Mongoose 连接跟现有 \`*.service.ts\` + \`registerLifecycle\`；连接串读 \`configs.database\`（各环境写入 \`DATABASE_URL\`）。**不要**塞进 \`combineServices\`。
 
 ## 鉴权
 
@@ -338,6 +368,7 @@ router.get('/events', {
 | 入参复用 / PATCH | \`schema\` + \`pick\`/\`omit\`/\`extend\`/\`partial\` |
 | 上传文件 | \`rule.file()\` + 响应结束前搬走 |
 | 互斥 JSON / 根级数组体 | \`rule.oneOf([...])\` / \`body(rule.array(...))\` |
+| Drizzle 模型校验 | \`body(drizzleInput(table)…)\` / \`response({ content: drizzleOutput(table) })\` |
 | Prisma 模型校验 | \`body(prismaInput.x…)\` / \`response({ content: prismaOutput.x })\` |
 | 新业务 Service | 新文件 + \`combineServices\` 动态 import；需启动初始化的进 \`eager\` |
 | OpenAPI 分组 / 摘要 | \`docs.tags\` / \`docs.summary\`；隐藏用 \`showInOpenapi: false\` |
@@ -355,6 +386,7 @@ router.get('/events', {
 import { Commander, options } from '@aomex/console';
 import { rule } from '@aomex/common';
 import { cron } from '@aomex/cron'; // 需要定时时再引
+import { services } from '@/services';
 
 export const commander = new Commander({ prefix: 'report:' });
 
@@ -374,6 +406,7 @@ commander.create('daily', {
 \`\`\`
 
 - 文件 \`*.cmd.ts\`，\`export const commander\`。手动跑：\`pnpm aomex report:daily\`（或项目包管理器等价命令）；\`pnpm aomex -h\` 看列表。
+- 分层同路由：\`action\` 只挂 \`options\` / \`cron\`、调 Service；SQL / 事务 / 业务规则 / 第三方不要写在 \`*.cmd.ts\`。长循环里的业务也进 Service，commander 只看 \`ctx.cron.isAlive()\` / \`isCurrentEpoch()\` 决定继续或停下。
 - 长循环听停：\`while (ctx.cron.isAlive()) { … }\`（\`aomex cron:stop\` 或进程收到 SIGTERM 后变 false）。本轮窗内做完就收：查 \`ctx.cron.isCurrentEpoch()\` 再 break。
 - 默认 \`concurrent: 1\` 防重叠；长任务跨点可加大 \`concurrent\`。定时参数走同一套 \`options()\`，用 \`cron({ ..., args: ['--verbose'] })\` 传入。
 
@@ -392,9 +425,36 @@ export const withUser = middleware.web<{ userId: number }>(async (ctx, next) => 
 - 假定上游已挂某中间件、只借类型：\`middleware.dependsOn(上游).web(...)\`（运行时不会替你执行上游；挂载时仍要把上游放前面）。
 - 按条件跳过：\`.skip(boolean \\| (ctx) => boolean)\`（如测试环境关某层）；skip **不改** Props 类型。
 
+## Channel（WebSocket）
+
+\`*.channel.ts\` 的 \`action\` 同样只编排：挂 \`payload\` / \`emit\`，做房间进出与推送，业务调 Service。
+
+\`\`\`ts
+import { rule } from '@aomex/common';
+import { Channel, emit, payload } from '@aomex/websocket';
+import { services } from '@/services';
+
+export const channel = new Channel();
+
+channel.on('chat.send', {
+  mount: [
+    payload({ roomId: rule.string(), text: rule.string() }),
+    emit({ event: 'chat.message', data: { from: rule.string(), text: rule.string() } }),
+  ],
+  action: async (ctx) => {
+    const message = await services.chat.post(ctx.payload);
+    await ctx.room(ctx.payload.roomId).send('chat.message', message);
+  },
+});
+\`\`\`
+
+- 文件 \`*.channel.ts\`，\`export const channel\`；挂到已有 \`src/ws.ts\`。
+- 入参 \`payload\`，出站事件 \`emit\`（AsyncAPI 依赖它们）。
+- SQL / 落库 / 鉴权后的业务判断进 Service；不要在 channel 里查库或调第三方。
+
 ## 不要做
 
-- 在路由里堆 SQL / 事务 / 第三方 SDK
+- 在 Router / Channel / Commander 的 \`action\` 里堆 SQL / 事务 / 业务规则 / 第三方 SDK
 - 自己 \`new Service()\`，或不走 \`combineServices\` 动态 import（正式代码写成 \`async () => Class\` 也等于没懒加载）
 - 用 \`send(4xx)\` 代替 \`throw\`；或再造一套错误/鉴权/缓存/cron/logger
 - 往 \`cache.service.ts\` 堆业务方法，或再 \`new Caching\`
@@ -408,10 +468,10 @@ export const withUser = middleware.web<{ userId: number }>(async (ctx, next) => 
 ## 动手前检查
 
 - [ ] 新能力是否已有 \`@aomex/*\` / \`@aomex-contrib/*\`（先查两仓再装别的）
-- [ ] 新文件目录与命名符合扫描约定（\`*.router.ts\` / \`*.cmd.ts\` / \`export default class\`）
-- [ ] 有入参则挂 \`body\`/\`query\`/\`params\`；有出参则挂 \`response\`（含会 throw 的状态码）
+- [ ] 新文件目录与命名符合扫描约定（\`*.router.ts\` / \`*.channel.ts\` / \`*.cmd.ts\` / \`export default class\`）
+- [ ] 有入参则挂 \`body\`/\`query\`/\`params\`/\`payload\`/\`options\`；HTTP 有出参则挂 \`response\`（含会 throw 的状态码）
 - [ ] OpenAPI：\`tags\` + \`summary\`（或有意 \`showInOpenapi: false\`）
-- [ ] 业务在 Service；路由只编排；\`await services.xxx\`
+- [ ] 业务在 Service；Router / Channel / Commander 只编排；\`await services.xxx\`
 - [ ] 业务缓存写在领域 Service；新 Service 已注册；需启动即连的进 \`eager\`
 - [ ] 鉴权 / 缓存 / 日志 / 错误格式复用现有文件，不另起炉灶
 `;

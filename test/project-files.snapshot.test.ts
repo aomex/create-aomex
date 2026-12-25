@@ -24,6 +24,8 @@ import {
   AOMEX_VERSION,
   DOCKER_IMAGE_TAGS,
   MIN_NODE_VERSION,
+  DRIZZLE_KIT_VERSION,
+  DRIZZLE_ORM_VERSION,
   PRISMA_VERSION,
 } from '../src/pinned-versions';
 import { esVersionForNodeMajor } from '../src/select-node-version';
@@ -251,6 +253,8 @@ describe('generateProjectFiles examples', () => {
           aomexVersion: AOMEX_VERSION,
           aomexContribVersions: AOMEX_CONTRIB_VERSIONS,
           prismaVersion: PRISMA_VERSION,
+          drizzleOrmVersion: DRIZZLE_ORM_VERSION,
+          drizzleKitVersion: DRIZZLE_KIT_VERSION,
           dockerImageTags: { ...DOCKER_IMAGE_TAGS },
           docsPathSecret: DOCS_PATH_SECRET,
           cronPort: CRON_PORT,

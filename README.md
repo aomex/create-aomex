@@ -1,6 +1,6 @@
 # create-aomex
 
-交互式脚手架，用于生成基于 [aomex](https://aomex.js.org) 的 TypeScript 项目（Web + Console / Cron、可选 Prisma / Mongoose、Docker / 裸机部署等）。
+交互式脚手架，用于生成基于 [aomex](https://aomex.js.org) 的 TypeScript 项目（Web + Console / Cron、可选 Drizzle / Prisma / Mongoose、Docker 部署等）。
 
 脚手架要求 **Node.js `>=26.13.0`**。
 
@@ -33,8 +33,8 @@ pnpm start   # 或 yarn start / npm start
 | `--node`                | Node 版本（不询问；默认最新 LTS ≥26.13.0）                                                                                                       | `--node=26.13.0`                                               |
 | `--pm`                  | 包管理器（默认跟 create 命令走）                                                                                                                 | `--pm=pnpm` \| `yarn` \| `npm`                                 |
 | `--platforms`           | 平台（可多选；默认询问且 Web+Console 勾选；`websocket` 会自动带上 `web`）                                                                        | `--platforms=web,console` \| `web,console,websocket`           |
-| `--orm`                 | ORM                                                                                                                                              | `--orm=prisma` \| `mongoose` \| `none`                         |
-| `--db`                  | Prisma 数据库（仅 `--orm=prisma`）                                                                                                               | `--db=mysql` \| `postgresql` \| …                              |
+| `--orm`                 | ORM                                                                                                                                              | `--orm=drizzle` \| `prisma` \| `mongoose` \| `none`            |
+| `--db`                  | 数据库（`--orm=drizzle` 或 `--orm=prisma`；Drizzle 仅 mysql / postgresql / sqlite）                                                              | `--db=mysql` \| `postgresql` \| …                              |
 | `--auth`                | 认证，逗号多选：策略 + 入口（`oauth2-client`/`google-identity`/`wechat`…）+ 可选厂商（`github`…）；仅 `oauth2-client` 时只装 client；`none` 清空 | `--auth=bearer,oauth2-client` \| `--auth=oauth2-client,github` |
 | `--oauth2-presets`      | 显式启用 OAuth2 厂商（可与 `oauth2-client` 合用；只生成已选厂商）                                                                                | `--oauth2-presets=github,google`                               |
 | `--web-plugins`         | Web 中间件（不询问；默认 `access-log,async-trace`；`cors`/`etag`/`helmet`/`response-time` 始终安装）                                             | `--web-plugins=access-log,async-trace,csrf`                    |

@@ -4,6 +4,7 @@ import type {
   ConsoleMiddleware,
   DefaultLanguage,
   DocsUI,
+  DrizzleDatabase,
   LoggerTransport,
   OAuth2Preset,
   Orm,
@@ -12,12 +13,14 @@ import type {
   ScaffoldOptions,
   WebPlugin,
 } from './types';
+import { isDrizzleDatabase } from './types';
+import { drizzleAdapterMeta, generateDrizzleArticleService } from './drizzle';
 import {
   OAUTH2_PRESET_META,
   oauth2PresetMetas,
   type OAuth2PresetMeta,
 } from './oauth2-presets';
-import { scaffoldText } from './scaffold-locale';
+import { articleOpenapiBlocks, scaffoldText } from './scaffold-locale';
 
 /**
  * 本地执行依赖二进制前缀。
@@ -40,6 +43,7 @@ export const buildAllowInstallScripts = (): Record<string, boolean> => {
     '@prisma/client': true,
     '@prisma/engines': true,
     '@scarf/scarf': false,
+    'better-sqlite3': true,
     'esbuild': true,
     'prisma': true,
   };
@@ -1846,6 +1850,13 @@ export default class ArticleService extends Service {
 `;
   }
 
+  if (orm === 'drizzle') {
+    const db: DrizzleDatabase = isDrizzleDatabase(prismaDatabase ?? '')
+      ? (prismaDatabase as DrizzleDatabase)
+      : 'mysql';
+    return generateDrizzleArticleService(db);
+  }
+
   if (orm === 'mongoose') {
     return `import { Service } from '@aomex/common';
 import { ArticleModel } from '@/models/article.model';
@@ -1915,92 +1926,8 @@ export default class ArticleService extends Service {
   }
 
   throw new Error(
-    `article service is only available when orm is prisma or mongoose, got: ${orm}`,
+    `article service is only available when orm is prisma, drizzle or mongoose, got: ${orm}`,
   );
-};
-
-const articleOpenapiBlocks = (language: DefaultLanguage, idExample: string) => {
-  const t = scaffoldText(language);
-  const idDocs = `.docs({ description: '${t.articleIdDesc}', example: ${idExample} })`;
-  return {
-    routerDocs: `  docs: {
-    tags: ['${t.articleTag}'],
-    deprecated: false,
-  },`,
-    idParam: (idRule: string) => `params({ id: ${idRule}${idDocs} })`,
-    list: `  docs: {
-    tags: ['${t.articleTag}'],
-    summary: '${t.articleListSummary}',
-    description: '${t.articleListDesc}',
-    operationId: 'listArticles',
-    deprecated: false,
-    externalDocs: {
-      description: '${t.articleExternalDocsDesc}',
-      url: 'https://aomex.js.org',
-    },
-    showInOpenapi: true,
-  },`,
-    listResponse: `    response({
-      statusCode: 200,
-      description: '${t.articleListResponse}',
-      content: rule.array(articleResponse),
-    }),`,
-    get: `  docs: {
-    tags: ['${t.articleTag}'],
-    summary: '${t.articleGetSummary}',
-    description: '${t.articleGetDesc}',
-    operationId: 'getArticle',
-    deprecated: false,
-    showInOpenapi: true,
-  },`,
-    getResponses: `    response({
-      statusCode: 200,
-      description: '${t.articleGetResponse}',
-      content: articleResponse,
-    }),
-    response({
-      statusCode: 404,
-      description: '${t.articleNotFound}',
-    }),`,
-    create: `  docs: {
-    tags: ['${t.articleTag}'],
-    summary: '${t.articleCreateSummary}',
-    description: '${t.articleCreateDesc}',
-    operationId: 'createArticle',
-    deprecated: false,
-    showInOpenapi: true,
-  },`,
-    createResponse: `    response({
-      statusCode: 201,
-      description: '${t.articleCreateResponse}',
-      content: articleResponse,
-    }),`,
-    update: `  docs: {
-    tags: ['${t.articleTag}'],
-    summary: '${t.articleUpdateSummary}',
-    description: '${t.articleUpdateDesc}',
-    operationId: 'updateArticle',
-    deprecated: false,
-    showInOpenapi: true,
-  },`,
-    updateResponse: `    response({
-      statusCode: 200,
-      description: '${t.articleUpdateResponse}',
-      content: articleResponse,
-    }),`,
-    remove: `  docs: {
-    tags: ['${t.articleTag}'],
-    summary: '${t.articleDeleteSummary}',
-    description: '${t.articleDeleteDesc}',
-    operationId: 'deleteArticle',
-    deprecated: false,
-    showInOpenapi: true,
-  },`,
-    removeResponse: `    response({
-      statusCode: 204,
-      description: '${t.articleDeleteResponse}',
-    }),`,
-  };
 };
 
 export const generateMongooseFiles = (
@@ -2615,7 +2542,15 @@ if (existsSync('prisma/migrations')) {
   execSync('${exec} prisma db push', { stdio: 'inherit' });
 }
 `
-      : '';
+      : opts.orm === 'drizzle'
+        ? `
+if (existsSync('drizzle')) {
+  execSync('${exec} drizzle-kit migrate', { stdio: 'inherit' });
+} else if (existsSync('drizzle.config.ts')) {
+  execSync('${exec} drizzle-kit push', { stdio: 'inherit' });
+}
+`
+        : '';
 
   const webSpawn = opts.hasWeb
     ? `const api = startLocalWeb('src/web.ts', { gracefulShutdownMs });
@@ -2643,7 +2578,7 @@ if (existsSync('prisma/migrations')) {
   ].join('\n');
 
   const childProcessImport =
-    opts.orm === 'prisma'
+    opts.orm === 'prisma' || opts.orm === 'drizzle'
       ? `import { execSync } from 'node:child_process';
 `
       : '';
@@ -2784,23 +2719,26 @@ export const generateDeployCompose = (opts: {
   const image = `{{projectName}}:${opts.env}`;
   const envFile = `.env.${opts.env}`;
   const exec = packageManagerExec(opts.packageManager);
-  const migrationDepends =
-    opts.orm === 'prisma'
-      ? `    depends_on:
+  const needsMigration = opts.orm === 'prisma' || opts.orm === 'drizzle';
+  const migrationDepends = needsMigration
+    ? `    depends_on:
       migration:
         condition: service_completed_successfully
 `
-      : '';
-  const migration =
-    opts.orm === 'prisma'
-      ? `  migration:
+    : '';
+  const migrateCmd =
+    opts.orm === 'drizzle'
+      ? `${exec} drizzle-kit migrate`
+      : `${exec} prisma migrate deploy`;
+  const migration = needsMigration
+    ? `  migration:
     image: ${image}
     env_file:
       - ${envFile}
-    command: ${exec} prisma migrate deploy
+    command: ${migrateCmd}
     restart: "no"
 `
-      : '';
+    : '';
   const cron = opts.hasCron
     ? `  cron:
     image: ${image}
@@ -2871,9 +2809,11 @@ export const generateDockerCompose = (
 ): string => {
   const services: string[] = [];
 
-  const needMysql = (orm === 'prisma' && db === 'mysql') || false;
+  const needMysql =
+    ((orm === 'prisma' || orm === 'drizzle') && db === 'mysql') || false;
   const needPostgres =
-    orm === 'prisma' && (db === 'postgresql' || db === 'cockroachdb');
+    (orm === 'prisma' && (db === 'postgresql' || db === 'cockroachdb')) ||
+    (orm === 'drizzle' && db === 'postgresql');
   const needMongo =
     orm === 'mongoose' || (orm === 'prisma' && db === 'mongodb');
 
@@ -2986,7 +2926,10 @@ export const generateEnvExample = (
   const password = mode === 'local' ? 'abcde' : 'CHANGE_ME';
   const lines: string[] = [];
 
-  if (opts.orm === 'prisma' && opts.prismaDatabase) {
+  if (
+    (opts.orm === 'prisma' || opts.orm === 'drizzle') &&
+    opts.prismaDatabase
+  ) {
     lines.push(
       `DATABASE_URL=${databaseUrl(opts.prismaDatabase, projectName, password)}`,
     );
@@ -3081,6 +3024,10 @@ export const generatePackageJson = (opts: {
   aomexContribVersions?: Record<string, string>;
   /** prisma / @prisma/* 统一版本（由 resolvePrismaVersion 解析，仅 7.x）；非 prisma 可省略 */
   prismaVersion?: string;
+  /** drizzle-orm 版本（>=0.45 <1）；非 drizzle 可省略 */
+  drizzleOrmVersion?: string;
+  /** drizzle-kit 版本；非 drizzle 可省略 */
+  drizzleKitVersion?: string;
 }): Record<string, any> => {
   const scripts: Record<string, string> = {
     start: 'node scripts/start.mjs',
@@ -3104,6 +3051,8 @@ export const generatePackageJson = (opts: {
     opts.aomexVersion,
     opts.prismaVersion,
     opts.aomexContribVersions,
+    opts.drizzleOrmVersion,
+    opts.drizzleKitVersion,
   );
   const dependencies = dependencyRecord(groups.find((g) => !g.dev)?.pkgs ?? []);
   const devDependencies = dependencyRecord(
@@ -3520,11 +3469,63 @@ export const resolvePrismaVersion = async (): Promise<string> => {
   return latest7;
 };
 
+const resolveLatestMatching = async (
+  pkg: string,
+  match: (version: string) => boolean,
+  missing: string,
+): Promise<string> => {
+  let res: Response;
+  try {
+    res = await fetch(`https://registry.npmjs.org/${pkg}`);
+  } catch (err) {
+    throw new Error(
+      `无法获取 ${pkg} 版本（网络不可用）：${err instanceof Error ? err.message : String(err)}`,
+    );
+  }
+  if (!res.ok) {
+    throw new Error(`无法获取 ${pkg} 版本：HTTP ${res.status}`);
+  }
+  const data = (await res.json()) as {
+    versions?: Record<string, unknown>;
+  };
+  const latest = Object.keys(data.versions ?? {})
+    .filter((v) => /^\d+\.\d+\.\d+$/.test(v) && match(v))
+    .sort(compareSemver)
+    .at(-1);
+  if (!latest) {
+    throw new Error(missing);
+  }
+  return latest;
+};
+
+/**
+ * 查询 npm 上 drizzle-orm 最新稳定版，限制在 `@aomex/drizzle` peer：`>=0.45.0 <1`。
+ */
+export const resolveDrizzleOrmVersion = async (): Promise<string> =>
+  resolveLatestMatching(
+    'drizzle-orm',
+    (v) => {
+      const [maj, min] = v.split('.').map(Number);
+      return maj === 0 && (min ?? 0) >= 45;
+    },
+    'npm 上未找到可用的 drizzle-orm 0.45+ 稳定版本',
+  );
+
+/** 查询 npm 上 drizzle-kit 最新 0.x 稳定版（避开 1.x） */
+export const resolveDrizzleKitVersion = async (): Promise<string> =>
+  resolveLatestMatching(
+    'drizzle-kit',
+    (v) => v.startsWith('0.'),
+    'npm 上未找到可用的 drizzle-kit 0.x 稳定版本',
+  );
+
 export const buildDependencyGroups = (
   opts: ScaffoldOptions,
   aomexVersion: string,
   prismaVersion?: string,
   aomexContribVersions?: Record<string, string>,
+  drizzleOrmVersion?: string,
+  drizzleKitVersion?: string,
 ): { label: string; pkgs: string[]; dev?: boolean }[] => {
   const aomex = (name: string) => `${name}@${aomexVersion}`;
   const prisma = (name: string) => `${name}@${prismaVersion!}`;
@@ -3670,7 +3671,28 @@ export const buildDependencyGroups = (
 
   if (opts.orm === 'mongoose') {
     deps.add(aomex('@aomex/mongoose'));
-    deps.add('mongoose@^8.24.10');
+    deps.add('mongoose@^9.13.6');
+  }
+
+  if (opts.orm === 'drizzle' && opts.prismaDatabase) {
+    if (!drizzleOrmVersion || !drizzleKitVersion) {
+      throw new Error(
+        '选用 Drizzle 时必须提供 drizzleOrmVersion 与 drizzleKitVersion',
+      );
+    }
+    if (!isDrizzleDatabase(opts.prismaDatabase)) {
+      throw new Error(`Drizzle 不支持数据库：${opts.prismaDatabase}`);
+    }
+    deps.add(aomex('@aomex/drizzle'));
+    deps.add(`drizzle-orm@${drizzleOrmVersion}`);
+    devDeps.add(`drizzle-kit@${drizzleKitVersion}`);
+    const meta = drizzleAdapterMeta(opts.prismaDatabase);
+    for (const p of meta.driverPkgs) {
+      deps.add(p);
+    }
+    if (opts.prismaDatabase === 'sqlite') {
+      devDeps.add('@types/better-sqlite3@^9.6.0');
+    }
   }
 
   if (opts.cluster === 'pm2') {

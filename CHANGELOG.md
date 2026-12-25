@@ -18,6 +18,7 @@
 
 ### Features
 
+- ORM 增加 Drizzle：`--orm=drizzle`，数据库可选 MySQL / PostgreSQL / SQLite；生成 `src/models/*.model.ts`、`drizzle.config.ts`、`drizzleInput` / `drizzleOutput` 派生 schema，以及 `withDrizzleTransactionContext`
 - Prisma：\`prisma.service.ts\` 用 \`withPrismaTransactionContext\` 包装客户端，\`$transaction\` 回调内继续用 \`prisma\`，不必传 \`tx\`
 
 ### Fixes
@@ -35,6 +36,6 @@
 
 ### Chore
 
-- 钉版：`@aomex/*` 升至 `4.25.0`
+- 钉版：`@aomex/*` 升至 `4.26.0`；`drizzle-orm@0.45.4` / `drizzle-kit@0.31.11`；Mongoose 对齐 `@aomex/mongoose` peer，生成项目改为 `mongoose@^9.13.6`
 - CI：`pnpm test` + `pnpm tsc`；发版前同样强制
 - 快照版本单源：`src/pinned-versions.ts` 从根 `package.json` 读取

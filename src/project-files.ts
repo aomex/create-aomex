@@ -49,6 +49,13 @@ import {
   generateTsconfig,
   generateWeb,
 } from './generators';
+import {
+  generateDrizzleArticleRouter,
+  generateDrizzleArticleSchema,
+  generateDrizzleClient,
+  generateDrizzleConfig,
+  generateDrizzleSchema,
+} from './drizzle';
 import { generateReadmeFromOptions, scaffoldText } from './scaffold-locale';
 import {
   AOMEX_SKILL_FILE,
@@ -106,6 +113,10 @@ export const generateProjectFiles = (opts: {
   aomexContribVersions?: Record<string, string>;
   /** prisma / @prisma/* 统一版本（仅 7.x）；非 prisma 可省略 */
   prismaVersion?: string;
+  /** drizzle-orm 版本（>=0.45 <1）；非 drizzle 可省略 */
+  drizzleOrmVersion?: string;
+  /** drizzle-kit 版本；非 drizzle 可省略 */
+  drizzleKitVersion?: string;
   /** 本地 compose 依赖镜像具体 tag（create 时 resolve；快照用钉版） */
   dockerImageTags: DockerComposeImages;
   /** 文档 UI 路径随机后缀；不传则每次生成新的 */
@@ -132,6 +143,8 @@ export const generateProjectFiles = (opts: {
     aomexVersion,
     aomexContribVersions,
     prismaVersion,
+    drizzleOrmVersion,
+    drizzleKitVersion,
     dockerImageTags,
   } = opts;
   const enableWeb = hasPlatform(options.platforms, 'web');
@@ -247,7 +260,7 @@ ${exec} commitlint --edit $1
           'js/ts.suggest.autoImports': true,
           'js/ts.experimental.useTsgo': true,
           'js/ts.tsdk.path': './node_modules/typescript',
-          'cSpell.words': ['openapi', 'asyncapi', 'aomex'],
+          'cSpell.words': ['openapi', 'asyncapi', 'aomex', 'drizzle'],
         },
         null,
         2,
@@ -268,6 +281,8 @@ ${exec} commitlint --edit $1
           aomexVersion,
           aomexContribVersions,
           prismaVersion,
+          drizzleOrmVersion,
+          drizzleKitVersion,
         }),
         null,
         2,
@@ -338,10 +353,11 @@ ${prismaSkillsDeny}`,
   const loggerConfigValue = generateLoggerAppConfigValue(
     options.loggerTransports,
   );
-  // Prisma driver adapter 与 Mongoose 在运行时读 configs.database。
+  // Prisma driver adapter、Drizzle 与 Mongoose 在运行时读 configs.database。
   // MongoDB 的 Prisma Client 不走 adapter，连接串仍只给 prisma.config.ts 的 env()。
   const hasDatabaseConfig =
     options.orm === 'mongoose' ||
+    options.orm === 'drizzle' ||
     (options.orm === 'prisma' &&
       !!options.prismaDatabase &&
       options.prismaDatabase !== 'mongodb');
@@ -702,7 +718,25 @@ commander.create('hello', {
   }
 
   // —— ORM ——
-  if (options.orm === 'prisma' && options.prismaDatabase) {
+  if (
+    options.orm === 'drizzle' &&
+    options.prismaDatabase &&
+    (options.prismaDatabase === 'mysql' ||
+      options.prismaDatabase === 'postgresql' ||
+      options.prismaDatabase === 'sqlite')
+  ) {
+    const db = options.prismaDatabase;
+    add('src/models/article.model.ts', text(generateDrizzleSchema(db)));
+    add('drizzle.config.ts', text(generateDrizzleConfig(db)));
+    add('src/services/drizzle.service.ts', text(generateDrizzleClient(db)));
+    add('src/schemas/article.schema.ts', text(generateDrizzleArticleSchema()));
+    if (enableWeb) {
+      add(
+        'src/routers/article.router.ts',
+        text(generateDrizzleArticleRouter(options.language, enrichOpenapi)),
+      );
+    }
+  } else if (options.orm === 'prisma' && options.prismaDatabase) {
     add(
       'prisma/schema.prisma',
       text(generatePrismaSchema(options.prismaDatabase)),

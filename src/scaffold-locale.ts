@@ -15,6 +15,93 @@ import {
 export const isChineseLanguage = (language: DefaultLanguage) =>
   language.startsWith('zh');
 
+export const articleOpenapiBlocks = (
+  language: DefaultLanguage,
+  idExample: string,
+) => {
+  const t = scaffoldText(language);
+  const idDocs = `.docs({ description: '${t.articleIdDesc}', example: ${idExample} })`;
+  return {
+    routerDocs: `  docs: {
+    tags: ['${t.articleTag}'],
+    deprecated: false,
+  },`,
+    idParam: (idRule: string) => `params({ id: ${idRule}${idDocs} })`,
+    list: `  docs: {
+    tags: ['${t.articleTag}'],
+    summary: '${t.articleListSummary}',
+    description: '${t.articleListDesc}',
+    operationId: 'listArticles',
+    deprecated: false,
+    externalDocs: {
+      description: '${t.articleExternalDocsDesc}',
+      url: 'https://aomex.js.org',
+    },
+    showInOpenapi: true,
+  },`,
+    listResponse: `    response({
+      statusCode: 200,
+      description: '${t.articleListResponse}',
+      content: rule.array(articleResponse),
+    }),`,
+    get: `  docs: {
+    tags: ['${t.articleTag}'],
+    summary: '${t.articleGetSummary}',
+    description: '${t.articleGetDesc}',
+    operationId: 'getArticle',
+    deprecated: false,
+    showInOpenapi: true,
+  },`,
+    getResponses: `    response({
+      statusCode: 200,
+      description: '${t.articleGetResponse}',
+      content: articleResponse,
+    }),
+    response({
+      statusCode: 404,
+      description: '${t.articleNotFound}',
+    }),`,
+    create: `  docs: {
+    tags: ['${t.articleTag}'],
+    summary: '${t.articleCreateSummary}',
+    description: '${t.articleCreateDesc}',
+    operationId: 'createArticle',
+    deprecated: false,
+    showInOpenapi: true,
+  },`,
+    createResponse: `    response({
+      statusCode: 201,
+      description: '${t.articleCreateResponse}',
+      content: articleResponse,
+    }),`,
+    update: `  docs: {
+    tags: ['${t.articleTag}'],
+    summary: '${t.articleUpdateSummary}',
+    description: '${t.articleUpdateDesc}',
+    operationId: 'updateArticle',
+    deprecated: false,
+    showInOpenapi: true,
+  },`,
+    updateResponse: `    response({
+      statusCode: 200,
+      description: '${t.articleUpdateResponse}',
+      content: articleResponse,
+    }),`,
+    remove: `  docs: {
+    tags: ['${t.articleTag}'],
+    summary: '${t.articleDeleteSummary}',
+    description: '${t.articleDeleteDesc}',
+    operationId: 'deleteArticle',
+    deprecated: false,
+    showInOpenapi: true,
+  },`,
+    removeResponse: `    response({
+      statusCode: 204,
+      description: '${t.articleDeleteResponse}',
+    }),`,
+  };
+};
+
 /** 脚手架写入模板的文案：zh-* 用中文，其余用英文 */
 export const scaffoldText = (language: DefaultLanguage) => {
   if (isChineseLanguage(language)) {
@@ -94,6 +181,9 @@ type ReadmeOpts = {
 };
 
 const ormLabel = (orm: Orm, db?: PrismaDatabase, zh?: boolean): string => {
+  if (orm === 'drizzle') {
+    return zh ? `Drizzle（${db ?? 'mysql'}）` : `Drizzle (${db ?? 'mysql'})`;
+  }
   if (orm === 'prisma') {
     return zh ? `Prisma（${db ?? 'mysql'}）` : `Prisma (${db ?? 'mysql'})`;
   }
@@ -170,6 +260,16 @@ const buildTree = (opts: ReadmeOpts, zh: boolean): string => {
     ),
   );
 
+  if (opts.orm === 'drizzle') {
+    lines.push(
+      note(
+        'drizzle/',
+        zh
+          ? 'Drizzle migrations（generate 后）'
+          : 'Drizzle migrations (after generate)',
+      ),
+    );
+  }
   if (opts.orm === 'prisma') {
     lines.push(
       note('prisma/', zh ? '数据表结构与 migrations' : 'Schema and migrations'),
@@ -200,9 +300,9 @@ const buildTree = (opts: ReadmeOpts, zh: boolean): string => {
       `   ├─ middleware/                   ${zh ? '中间件' : 'Middleware'}`,
     );
   }
-  if (opts.orm === 'mongoose') {
+  if (opts.orm === 'drizzle' || opts.orm === 'mongoose') {
     lines.push(
-      `   ├─ models/                       ${zh ? 'Mongoose 模型' : 'Mongoose models'}`,
+      `   ├─ models/                       ${zh ? '数据模型' : 'Data models'}`,
     );
   }
   if (enableWeb) {
@@ -213,6 +313,11 @@ const buildTree = (opts: ReadmeOpts, zh: boolean): string => {
   if (enableWebsocket) {
     lines.push(
       `   ├─ channels/                     ${zh ? 'WebSocket Channel' : 'WebSocket channels'}`,
+    );
+  }
+  if (opts.orm === 'drizzle') {
+    lines.push(
+      `   ├─ schemas/                      ${zh ? '业务 schema（Drizzle 派生等）' : 'App schemas (Drizzle-derived, etc.)'}`,
     );
   }
   if (opts.orm === 'prisma') {
@@ -275,6 +380,11 @@ const buildTree = (opts: ReadmeOpts, zh: boolean): string => {
     );
   }
 
+  if (opts.orm === 'drizzle') {
+    lines.push(
+      note('drizzle.config.ts', zh ? 'Drizzle 配置' : 'Drizzle config'),
+    );
+  }
   if (opts.orm === 'prisma') {
     lines.push(note('prisma.config.ts', zh ? 'Prisma 配置' : 'Prisma config'));
   }
@@ -484,7 +594,7 @@ ${docsParts.join('\n')}
 1. Node.js 版本见 \`package.json\` → \`engines.node\`；共用运行参数见 \`node.config.json\`（启动需 \`--config-file=node.config.json\`）
 2. 安装 [Docker](https://www.docker.com/) 或 [OrbStack](https://orbstack.dev/)（本地 \`docker-compose.yml\` 用于数据库 / Redis）
 3. 复制环境变量：\`cp .env.example .env\`（按需修改）
-4. **\`.env\` 由谁加载**：本地 \`start\` / \`aomex\` 经 \`node.config.json\` 的 \`import\` 预加载 \`dotenv/config\`；Docker 部署靠 compose \`env_file\`（\`.dockerignore\` 排除 \`.env*\`）；Prisma CLI 在 \`prisma.config.ts\` 里同样 \`import 'dotenv/config'\`
+4. **\`.env\` 由谁加载**：本地 \`start\` / \`aomex\` 经 \`node.config.json\` 的 \`import\` 预加载 \`dotenv/config\`；Docker 部署靠 compose \`env_file\`（\`.dockerignore\` 排除 \`.env*\`）；Drizzle / Prisma CLI 分别在 \`drizzle.config.ts\` / \`prisma.config.ts\` 里 \`import 'dotenv/config'\`
 5. 安装依赖：
 
 \`\`\`bash
@@ -500,7 +610,7 @@ ${pm} start
 默认会：
 
 - \`docker compose up\` 拉起本地依赖
-${orm === 'prisma' ? '- 执行 \`prisma generate\` / migrate 或 db push\n' : ''}${enableWeb ? '- 启动 HTTP 服务（`src/web.ts`）\n' : ''}${enableWebsocket ? '- 挂载 WebSocket（`src/ws.ts` → `/ws`）\n' : ''}${opts.hasCron ? '- 启动 cron（`aomex cron:start`）\n' : ''}
+${orm === 'drizzle' ? '- 执行 \`drizzle-kit migrate\` 或 \`push\`\n' : ''}${orm === 'prisma' ? '- 执行 \`prisma generate\` / migrate 或 db push\n' : ''}${enableWeb ? '- 启动 HTTP 服务（`src/web.ts`）\n' : ''}${enableWebsocket ? '- 挂载 WebSocket（`src/ws.ts` → `/ws`）\n' : ''}${opts.hasCron ? '- 启动 cron（`aomex cron:start`）\n' : ''}
 ${docsSection}## 常用脚本
 
 ${buildScriptsTable(readme, true)}
@@ -558,7 +668,7 @@ Node.js server scaffolded with [aomex](https://aomex.js.org). Read the docs befo
 1. Node.js version: \`package.json\` → \`engines.node\`; shared runtime flags: \`node.config.json\` (start with \`--config-file=node.config.json\`)
 2. Install [Docker](https://www.docker.com/) or [OrbStack](https://orbstack.dev/) (local \`docker-compose.yml\` for DB / Redis)
 3. Copy env: \`cp .env.example .env\` (edit as needed)
-4. **Who loads \`.env\`**: local \`start\` / \`aomex\` preload \`dotenv/config\` via \`node.config.json\` \`import\`; Docker deploy uses compose \`env_file\` (\`.dockerignore\` excludes \`.env*\`); Prisma CLI imports \`dotenv/config\` in \`prisma.config.ts\`
+4. **Who loads \`.env\`**: local \`start\` / \`aomex\` preload \`dotenv/config\` via \`node.config.json\` \`import\`; Docker deploy uses compose \`env_file\` (\`.dockerignore\` excludes \`.env*\`); Drizzle / Prisma CLI import \`dotenv/config\` in \`drizzle.config.ts\` / \`prisma.config.ts\`
 5. Install deps:
 
 \`\`\`bash
@@ -574,7 +684,7 @@ ${pm} start
 This will:
 
 - \`docker compose up\` local dependencies
-${orm === 'prisma' ? '- run \`prisma generate\` / migrate or db push\n' : ''}${enableWeb ? '- start HTTP (`src/web.ts`)\n' : ''}${enableWebsocket ? '- attach WebSocket (`src/ws.ts` → `/ws`)\n' : ''}${opts.hasCron ? '- start cron (`aomex cron:start`)\n' : ''}
+${orm === 'drizzle' ? '- run \`drizzle-kit migrate\` or \`push\`\n' : ''}${orm === 'prisma' ? '- run \`prisma generate\` / migrate or db push\n' : ''}${enableWeb ? '- start HTTP (`src/web.ts`)\n' : ''}${enableWebsocket ? '- attach WebSocket (`src/ws.ts` → `/ws`)\n' : ''}${opts.hasCron ? '- start cron (`aomex cron:start`)\n' : ''}
 ${docsSection}## Scripts
 
 ${buildScriptsTable(readme, false)}

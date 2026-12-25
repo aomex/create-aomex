@@ -28,6 +28,16 @@ export const PRISMA_VERSION = stripRange(
   pkg.devDependencies['prisma'] ?? pkg.devDependencies['@prisma/client'] ?? '',
 );
 
+/** drizzle-orm 钉版（peer 要求 >=0.45 <1） */
+export const DRIZZLE_ORM_VERSION = stripRange(
+  pkg.devDependencies['drizzle-orm'] ?? '',
+);
+
+/** drizzle-kit 钉版 */
+export const DRIZZLE_KIT_VERSION = stripRange(
+  pkg.devDependencies['drizzle-kit'] ?? '',
+);
+
 /** 快照 / 类型检查用到的 @aomex-contrib/* */
 export const AOMEX_CONTRIB_VERSIONS: Record<string, string> =
   Object.fromEntries(
@@ -58,4 +68,14 @@ if (!AOMEX_VERSION) {
 }
 if (!PRISMA_VERSION) {
   throw new Error('package.json 缺少 prisma，无法解析 PRISMA_VERSION');
+}
+if (!DRIZZLE_ORM_VERSION) {
+  throw new Error(
+    'package.json 缺少 drizzle-orm，无法解析 DRIZZLE_ORM_VERSION',
+  );
+}
+if (!DRIZZLE_KIT_VERSION) {
+  throw new Error(
+    'package.json 缺少 drizzle-kit，无法解析 DRIZZLE_KIT_VERSION',
+  );
 }

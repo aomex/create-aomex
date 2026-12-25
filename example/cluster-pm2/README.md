@@ -20,7 +20,7 @@
 1. Node.js 版本见 `package.json` → `engines.node`；共用运行参数见 `node.config.json`（启动需 `--config-file=node.config.json`）
 2. 安装 [Docker](https://www.docker.com/) 或 [OrbStack](https://orbstack.dev/)（本地 `docker-compose.yml` 用于数据库 / Redis）
 3. 复制环境变量：`cp .env.example .env`（按需修改）
-4. **`.env` 由谁加载**：本地 `start` / `aomex` 经 `node.config.json` 的 `import` 预加载 `dotenv/config`；Docker 部署靠 compose `env_file`（`.dockerignore` 排除 `.env*`）；Prisma CLI 在 `prisma.config.ts` 里同样 `import 'dotenv/config'`
+4. **`.env` 由谁加载**：本地 `start` / `aomex` 经 `node.config.json` 的 `import` 预加载 `dotenv/config`；Docker 部署靠 compose `env_file`（`.dockerignore` 排除 `.env*`）；Drizzle / Prisma CLI 分别在 `drizzle.config.ts` / `prisma.config.ts` 里 `import 'dotenv/config'`
 5. 安装依赖：
 
 ```bash

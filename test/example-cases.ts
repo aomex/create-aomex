@@ -102,7 +102,7 @@ const fromBare = (
 /**
  * 示例策略（不做全笛卡尔积）：
  * 1. bare-minimum / kitchen-sink / recommended
- * 2. ORM：prisma-mysql / mongoose
+ * 2. ORM：drizzle-mysql / prisma-mysql / mongoose
  * 3. 文档 UI：docs-ui-scalar（router OpenAPI 字段加满）
  * 4. WebSocket 专场：websocket
  * 5. 时区：timezone-shanghai
@@ -115,6 +115,10 @@ export const exampleCases: ExampleCase[] = [
   { name: 'kitchen-sink', options: kitchenSink },
   { name: 'recommended', options: recommended },
 
+  fromBare('drizzle-mysql', {
+    orm: 'drizzle',
+    prismaDatabase: 'mysql',
+  }),
   fromBare('prisma-mysql', {
     orm: 'prisma',
     prismaDatabase: 'mysql',

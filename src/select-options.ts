@@ -11,6 +11,7 @@ import {
   OAUTH2_VENDOR_PRESETS,
   OAUTH_ENTRIES,
   hasPlatform,
+  isDrizzleDatabase,
   normalizeOAuth2VendorPresets,
   normalizePlatforms,
   parseAuthSelection,
@@ -23,6 +24,7 @@ import {
   type OAuth2Preset,
   type OAuth2VendorPreset,
   type OAuthEntry,
+  type DrizzleDatabase,
   type Orm,
   type PackageManager,
   type Platform,
@@ -123,6 +125,7 @@ export const selectOptions = async (
     (await select<Orm>({
       message: '使用哪种 ORM',
       choices: [
+        { name: 'Drizzle', value: 'drizzle' },
         { name: 'Prisma', value: 'prisma' },
         { name: 'Mongoose', value: 'mongoose' },
         { name: '无', value: 'none' },
@@ -131,7 +134,22 @@ export const selectOptions = async (
     }));
 
   let prismaDatabase: PrismaDatabase | undefined;
-  if (orm === 'prisma') {
+  if (orm === 'drizzle') {
+    const dbArg = argv['db'] as string | undefined;
+    prismaDatabase =
+      dbArg && isDrizzleDatabase(dbArg)
+        ? dbArg
+        : await select<DrizzleDatabase>({
+            message: 'Drizzle 数据库',
+            choices: [
+              { name: 'MySQL', value: 'mysql' },
+              { name: 'PostgreSQL', value: 'postgresql' },
+              { name: 'SQLite', value: 'sqlite' },
+            ],
+            default: 'mysql',
+            loop: false,
+          });
+  } else if (orm === 'prisma') {
     prismaDatabase =
       (argv['db'] as PrismaDatabase | undefined) ??
       (await select<PrismaDatabase>({

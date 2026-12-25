@@ -4,11 +4,23 @@ export type { DefaultLanguage };
 
 export type PackageManager = 'pnpm' | 'npm' | 'yarn';
 
-export type Orm = 'prisma' | 'mongoose' | 'none';
+export type Orm = 'drizzle' | 'prisma' | 'mongoose' | 'none';
 
 /** Prisma 官方 datasource.provider */
 export type PrismaDatabase =
   'postgresql' | 'mysql' | 'sqlite' | 'sqlserver' | 'mongodb' | 'cockroachdb';
+
+/** Drizzle 脚手架支持的 SQL 方言（与本地 compose 对齐） */
+export type DrizzleDatabase = 'postgresql' | 'mysql' | 'sqlite';
+
+export const DRIZZLE_DATABASES: readonly DrizzleDatabase[] = [
+  'mysql',
+  'postgresql',
+  'sqlite',
+] as const;
+
+export const isDrizzleDatabase = (value: string): value is DrizzleDatabase =>
+  (DRIZZLE_DATABASES as readonly string[]).includes(value);
 
 /** 可选认证策略（空数组表示均不启用，但仍生成 auth 中间件） */
 export type AuthStrategy = 'bearer' | 'jwt' | 'api-key' | 'session' | 'oauth2';
@@ -214,6 +226,7 @@ export interface ScaffoldOptions {
   /** 启用的平台：Web / Console / Websocket（默认 Web+Console） */
   platforms: Platform[];
   orm: Orm;
+  /** Prisma / Drizzle 选用的数据库；mongoose / none 不用 */
   prismaDatabase?: PrismaDatabase;
   /** 启用的认证策略，可多选；空数组仍生成 auth.md.ts（策略注释保留） */
   auth: AuthStrategy[];
